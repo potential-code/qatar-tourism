@@ -6,7 +6,7 @@ import { localised } from '@/i18n/localised'
 import { journeyQuery, unitQuery } from '../queries/learning.queries'
 import type { ProgrammeCode } from '../types'
 import { CourseLayout } from './course/CourseLayout'
-import { UnitAbout, UnitIntro } from './course/UnitIntro'
+import { UnitIntro } from './course/UnitIntro'
 import { LoadError } from './LoadError'
 import { UnitContent } from './units/UnitContent'
 import { WithProgramme } from './WithProgramme'
@@ -79,7 +79,6 @@ function UnitView({ code, programme }: { code: string; programme: ProgrammeCode 
             <article className="flex min-w-0 flex-col gap-6">
               <UnitIntro unit={data} position={meta.position} recommended={meta.recommended} />
               <UnitContent unit={data} programme={programme} completed={completed} />
-              <UnitAbout unit={data} lang={i18n.language} />
               {meta.navigation}
             </article>
           )}
@@ -90,7 +89,6 @@ function UnitView({ code, programme }: { code: string; programme: ProgrammeCode 
           <article className="flex min-w-0 flex-col gap-6">
             <UnitIntro unit={data} position={null} recommended={false} />
             <UnitContent unit={data} programme={programme} completed={completed} />
-            <UnitAbout unit={data} lang={i18n.language} />
           </article>
         </>
       )}

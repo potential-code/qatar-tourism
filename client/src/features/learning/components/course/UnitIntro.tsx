@@ -1,6 +1,5 @@
 import { CheckCircle2, Clock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { tr } from '@/i18n/localised'
 import type { Unit } from '../../types'
 import { ItemIcon } from '../ItemIcon'
 
@@ -54,37 +53,5 @@ export function UnitIntro({
         )}
       </div>
     </header>
-  )
-}
-
-/** Completion rule and package format for the open unit. */
-export function UnitAbout({ unit, lang }: { unit: Unit; lang: string }) {
-  const { t } = useTranslation('learner')
-  return (
-    <section
-      aria-labelledby="unit-about-title"
-      className="rounded-xl border border-teal/10 bg-sand/60 p-5"
-    >
-      <h2 id="unit-about-title" className="mb-3 font-display text-xl font-normal text-ink">
-        {t('learning.unit.about')}
-      </h2>
-      <dl className="grid gap-4 text-sm sm:grid-cols-2">
-        <div>
-          <dt className="text-muted-foreground">{t('learning.unit.completion')}</dt>
-          <dd className="text-ink">{unit.completionText}</dd>
-        </div>
-        {unit.package ? (
-          <div>
-            <dt className="text-muted-foreground">{t('learning.unit.format')}</dt>
-            <dd className="text-ink">
-              {t('learning.unit.formatValue', {
-                label: tr(unit.package.label, lang),
-                version: unit.package.version,
-              })}
-            </dd>
-          </div>
-        ) : null}
-      </dl>
-    </section>
   )
 }

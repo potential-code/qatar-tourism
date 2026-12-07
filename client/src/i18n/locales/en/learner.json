@@ -160,7 +160,7 @@
       "noVoice": "There is no voice track. The narration is shown as captions and in the transcript.",
       "watched": "Watched {{n}}%",
       "completeAt": ". Complete at {{n}}% watched.",
-      "answerQuestions": ". Answer the three questions below to complete the unit.",
+      "answerQuestions": ". Answer the three questions in the next block to complete the unit.",
       "progressAria": "Video watched"
     },
     "branching": {
@@ -181,12 +181,23 @@
       "retry": "Retry the scenario",
       "bestBefore": "Completed before with a best score of {{score}}. You can retry at any time."
     },
+    "blocks": {
+      "label": "Learning blocks",
+      "nav": "Blocks in this unit",
+      "step": "{{n}}/{{total}}",
+      "video": "Watch the video",
+      "questions": "Check your understanding",
+      "next": "Next: {{title}}"
+    },
     "formative": {
       "title": "Check your understanding",
       "summary": "{{correct}} of {{total}} answered correctly",
       "question": "Question {{n}}",
       "tryAgain": "Try again",
-      "check": "Check answer"
+      "check": "Check answer",
+      "progress": "Question {{n}} of {{total}}",
+      "next": "Next question",
+      "previous": "Previous question"
     },
     "resource": {
       "saved": "Saved",
