@@ -2,6 +2,7 @@ import { THRESHOLDS } from '@shared/constants'
 import { useQuery } from '@tanstack/react-query'
 import { AlertTriangle, CheckCircle2, ClipboardCheck, CornerUpLeft, Inbox } from 'lucide-react'
 import { useDeferredValue, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { StatCard } from '@/components/data/StatCard'
 import { DemoBadge } from '@/components/layout/DemoBadge'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -15,24 +16,9 @@ import { QueueList } from './QueueList'
 
 const PAGE_SIZE = 25
 
-const EMPTY: Record<QueueStatus, { title: string; description: string }> = {
-  open: {
-    title: 'Nothing waiting to be marked',
-    description: 'New submissions from your learners appear here, oldest first.',
-  },
-  returned: {
-    title: 'No returned submissions',
-    description: 'Work you return for revision appears here until the learner resubmits.',
-  },
-  approved: { title: 'No approved submissions yet', description: 'Approved work is listed here.' },
-  all: {
-    title: 'No submissions assigned to you',
-    description: 'Submissions assigned to you will appear here.',
-  },
-}
-
 /** Trainer marking queue (brief §10): only submissions within this trainer's scope. */
 export function MarkingQueuePage() {
+  const { t } = useTranslation('review')
   const [status, setStatus] = useState<QueueStatus>('open')
   const [programme, setProgramme] = useState<'all' | 'A' | 'B'>('all')
   const [search, setSearch] = useState('')
@@ -60,30 +46,30 @@ export function MarkingQueuePage() {
     <div className="flex flex-col gap-8">
       <PageHeader
         image="marking"
-        title="Assignments"
-        description={`Mark the submissions assigned to you with the rubric. The pass mark is ${THRESHOLDS.assignmentPass}. Learners see only your final marks, never drafts.`}
+        title={t('queue.title')}
+        description={t('queue.description', { pass: THRESHOLDS.assignmentPass })}
         actions={<DemoBadge compact />}
       />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard
-          label="To mark"
+          label={t('queue.stats.toMark')}
           value={counts?.open ?? 0}
           icon={Inbox}
           isLoading={query.isPending}
           onClick={() => pick('open')}
         />
         <StatCard
-          label="Overdue"
+          label={t('queue.stats.overdue')}
           value={counts?.overdue ?? 0}
           icon={AlertTriangle}
           tone="maroon"
           isLoading={query.isPending}
-          description={`Waiting ${THRESHOLDS.markingOverdueDays} days or more`}
+          description={t('queue.stats.overdueHint', { days: THRESHOLDS.markingOverdueDays })}
           onClick={() => pick('open')}
         />
         <StatCard
-          label="Returned for revision"
+          label={t('queue.stats.returned')}
           value={counts?.returned ?? 0}
           icon={CornerUpLeft}
           tone="neutral"
@@ -91,7 +77,7 @@ export function MarkingQueuePage() {
           onClick={() => pick('returned')}
         />
         <StatCard
-          label="Approved"
+          label={t('queue.stats.approved')}
           value={counts?.approved ?? 0}
           icon={CheckCircle2}
           tone="neutral"
@@ -102,7 +88,7 @@ export function MarkingQueuePage() {
 
       <section aria-labelledby="queue-heading" className="flex flex-col gap-4">
         <h2 id="queue-heading" className="sr-only">
-          Marking queue
+          {t('queue.heading')}
         </h2>
         <QueueFilters
           status={status}
@@ -127,21 +113,23 @@ export function MarkingQueuePage() {
             ))}
           </div>
         ) : query.isError ? (
-          <LoadError what="The marking queue" onRetry={() => query.refetch()} />
+          <LoadError what={t('queue.loadErrorWhat')} onRetry={() => query.refetch()} />
         ) : query.data.items.length === 0 ? (
           <EmptyState
             className="rounded-xl border bg-card"
             icon={deferredSearch ? ClipboardCheck : Inbox}
-            title={deferredSearch ? 'No matching learners' : EMPTY[status].title}
+            title={
+              deferredSearch ? t('queue.empty.noMatchTitle') : t(`queue.empty.${status}.title`)
+            }
             description={
               deferredSearch
-                ? `No submission matches "${deferredSearch}". Search by learner ID, such as L0004, or by name.`
-                : EMPTY[status].description
+                ? t('queue.empty.noMatchBody', { search: deferredSearch })
+                : t(`queue.empty.${status}.description`)
             }
             action={
               deferredSearch ? (
                 <Button variant="outline" onClick={() => setSearch('')}>
-                  Clear search
+                  {t('queue.empty.clearSearch')}
                 </Button>
               ) : undefined
             }
@@ -153,12 +141,11 @@ export function MarkingQueuePage() {
               scoreColumn={status === 'returned' || status === 'approved'}
             />
             <nav
-              aria-label="Pages"
+              aria-label={t('queue.pagesLabel')}
               className="flex flex-wrap items-center justify-between gap-3 text-sm"
             >
               <span className="text-muted-foreground">
-                {query.data.total} {query.data.total === 1 ? 'submission' : 'submissions'}, page{' '}
-                {page} of {pages}
+                {t('queue.pageSummary', { count: query.data.total, page, pages })}
               </span>
               <span className="flex gap-2">
                 <Button
@@ -167,7 +154,7 @@ export function MarkingQueuePage() {
                   disabled={page <= 1}
                   onClick={() => setPage((p) => p - 1)}
                 >
-                  Previous
+                  {t('queue.previous')}
                 </Button>
                 <Button
                   variant="outline"
@@ -175,7 +162,7 @@ export function MarkingQueuePage() {
                   disabled={page >= pages}
                   onClick={() => setPage((p) => p + 1)}
                 >
-                  Next
+                  {t('queue.next')}
                 </Button>
               </span>
             </nav>

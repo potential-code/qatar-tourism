@@ -10,6 +10,8 @@ import { DemoFillButton } from '@/components/DemoFillButton'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
+import { errorText } from '@/features/learning/utils/errorText'
+import { tr as seedText } from '@/i18n/localised'
 import { ApiError } from '@/lib/api-error'
 import { FieldGroupFrame } from '../components/FieldGroup'
 import { OnboardingLayout } from '../components/OnboardingLayout'
@@ -93,7 +95,9 @@ export function ProfileWizard() {
       await saveDraft.mutateAsync(draftPayload(draft, (step + 1) as Step))
       goTo((step + 1) as Step)
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : t('profile.wizard.saveFailed'))
+      toast.error(
+        error instanceof ApiError ? errorText(error.message) : t('profile.wizard.saveFailed'),
+      )
     }
   }
 
@@ -129,7 +133,11 @@ export function ProfileWizard() {
       toast.success(t('profile.wizard.complete'))
       await navigate({ to: result.next === 'A' ? ('/learner' as never) : '/onboarding/welcome' })
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : t('profile.wizard.profileSaveFailed'))
+      toast.error(
+        error instanceof ApiError
+          ? errorText(error.message)
+          : t('profile.wizard.profileSaveFailed'),
+      )
     }
   }
 
@@ -182,7 +190,9 @@ export function ProfileWizard() {
   }
 
   return (
-    <OnboardingLayout aside={<WhyWeAskPanel step={step} name={profile.fullName} />}>
+    <OnboardingLayout
+      aside={<WhyWeAskPanel step={step} name={seedText(profile.fullName, i18n.language)} />}
+    >
       <div className="grid gap-8">
         <div className="grid gap-5">
           <WizardProgress

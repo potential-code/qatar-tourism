@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { CheckCircle2, Info, PackageOpen, Play, RotateCcw, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { Badge } from '@/components/ui/badge'
@@ -14,6 +15,7 @@ import { useInvalidateLearning } from '@/features/learning/queries/learning.quer
 import { useScormRuntime } from '../hooks/useScormRuntime'
 import { scormStateQuery, useScormRestart } from '../queries/scorm.queries'
 import { secondsLabel } from '../utils/duration'
+import { cmiLabel } from '../utils/labels'
 import { LibraryScormPlayer } from './LibraryScormPlayer'
 import { ScormStatusLine } from './ScormStatusLine'
 
@@ -49,6 +51,7 @@ function SinglePackagePlayer({
   programme: ProgrammeCode
   title: string
 }) {
+  const { t } = useTranslation('content')
   const state = useQuery(scormStateQuery(programme, code))
   const runtime = useScormRuntime(code, programme)
   const restart = useScormRestart(code)
@@ -74,9 +77,9 @@ function SinglePackagePlayer({
 
   useEffect(() => {
     if (runtime.lastCommit?.completedNow) {
-      toast.success(`Passed. ${title} is complete and your progress is updated.`)
+      toast.success(t('single.passedToast', { title }))
     }
-  }, [runtime.lastCommit?.completedNow, title])
+  }, [runtime.lastCommit?.completedNow, title, t])
 
   if (state.isLoading) return <Skeleton className="aspect-[16/10] w-full rounded-xl" />
   if (state.error || !state.data) {
@@ -123,7 +126,7 @@ function SinglePackagePlayer({
           setRunning(true)
         }
       },
-      onError: () => toast.error('Could not restart. Try again.'),
+      onError: () => toast.error(t('player.restartError')),
     })
 
   const canResume = cmi.entry === 'resume'
@@ -132,11 +135,10 @@ function SinglePackagePlayer({
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <Badge className="bg-teal text-white">
-          <PackageOpen aria-hidden /> {pkg.formatLabel}
+          <PackageOpen aria-hidden /> {t('single.formatLabel')}
         </Badge>
         <span className="text-xs text-muted-foreground">
-          Package version {pkg.version}. Built as a standards-compatible sample, not exported from
-          Articulate.
+          {t('single.versionLine', { version: pkg.version })}
         </span>
       </div>
 
@@ -145,12 +147,12 @@ function SinglePackagePlayer({
           <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-sand px-4 py-2.5">
             <ScormStatusLine status={runtime.status} />
             <Button size="sm" variant="outline" onClick={close}>
-              <X aria-hidden /> Close and return
+              <X aria-hidden /> {t('player.closeReturn')}
             </Button>
           </div>
           <iframe
             ref={frameRef}
-            title={`${title}: SCORM 2004 sample package`}
+            title={t('single.iframeTitle', { title })}
             src={pkg.launchUrl ?? ''}
             sandbox="allow-scripts allow-same-origin"
             className="block h-[78dvh] min-h-[34rem] w-full bg-sand md:h-[44rem]"
@@ -161,56 +163,62 @@ function SinglePackagePlayer({
           <div className="flex flex-col gap-3">
             <h2 className="font-display text-2xl font-normal text-ink">
               {unit.status === 'completed'
-                ? 'Module passed'
+                ? t('single.passed')
                 : canResume
-                  ? 'Continue where you left off'
-                  : 'Ready to launch'}
+                  ? t('player.continue')
+                  : t('player.ready')}
             </h2>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-4">
               <div>
-                <dt className="text-muted-foreground">Completion</dt>
-                <dd className="font-medium text-ink capitalize">{cmi.completionStatus}</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Success</dt>
-                <dd className="font-medium text-ink capitalize">{cmi.successStatus}</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Score</dt>
-                <dd className="font-medium text-ink">
-                  {cmi.scoreRaw !== null ? `${cmi.scoreRaw}%` : 'Not yet'}
+                <dt className="text-muted-foreground">{t('player.completion')}</dt>
+                <dd className="font-medium text-ink capitalize">
+                  {cmiLabel(t, cmi.completionStatus)}
                 </dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">Time in module</dt>
-                <dd className="font-medium text-ink">{secondsLabel(cmi.totalTimeSeconds)}</dd>
+                <dt className="text-muted-foreground">{t('player.success')}</dt>
+                <dd className="font-medium text-ink capitalize">
+                  {cmiLabel(t, cmi.successStatus)}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">{t('player.score')}</dt>
+                <dd className="font-medium text-ink">
+                  {cmi.scoreRaw !== null ? `${cmi.scoreRaw}%` : t('player.notYet')}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">{t('single.time')}</dt>
+                <dd className="font-medium text-ink">{secondsLabel(cmi.totalTimeSeconds, t)}</dd>
               </div>
             </dl>
             {unit.status === 'completed' ? (
               <p className="inline-flex items-center gap-2 text-sm font-medium text-teal">
-                <CheckCircle2 aria-hidden className="size-4" /> Passed with at least 80 percent.
-                Your progress was updated once.
+                <CheckCircle2 aria-hidden className="size-4" /> {t('single.passedNote')}
               </p>
             ) : null}
             <p className="flex items-start gap-2 text-xs text-muted-foreground">
               <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-              Captions: this package has no audio or video, so there is nothing to caption. Closing
-              saves your place.
+              {t('single.captions')}
             </p>
           </div>
           <div className="flex flex-wrap gap-3 md:flex-col">
             <Button size="lg" onClick={launch}>
               <Play aria-hidden />{' '}
-              {canResume ? 'Resume' : unit.status === 'completed' ? 'Open again' : 'Launch'}
+              {canResume
+                ? t('player.resume')
+                : unit.status === 'completed'
+                  ? t('player.openAgain')
+                  : t('player.launch')}
             </Button>
             {canResume || unit.status === 'completed' ? (
               <Button size="lg" variant="outline" onClick={() => setConfirmRestart(true)}>
-                <RotateCcw aria-hidden /> Restart
+                <RotateCcw aria-hidden /> {t('single.restart')}
               </Button>
             ) : null}
             <Button asChild size="lg" variant="ghost">
               <Link to="/learner/learning" search={{ programme }}>
-                Return to my path
+                {t('player.returnPath')}
               </Link>
             </Button>
           </div>
@@ -220,9 +228,9 @@ function SinglePackagePlayer({
       <ConfirmDialog
         open={confirmRestart}
         onOpenChange={setConfirmRestart}
-        title="Restart the module?"
-        description="Your saved place and answers in this package will be cleared and it will start from the beginning. A pass you already achieved stays recorded."
-        confirmLabel="Restart from the beginning"
+        title={t('single.restartTitle')}
+        description={t('single.restartBody')}
+        confirmLabel={t('player.restartConfirm')}
         pending={restart.isPending}
         onConfirm={doRestart}
       />

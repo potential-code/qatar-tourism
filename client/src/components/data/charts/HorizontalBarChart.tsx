@@ -15,7 +15,13 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart'
 import { exactNumber } from '@/lib/analytics/format'
-import { BAR_RADIUS, CATEGORY_AXIS_PROPS, GRID_PROPS, MAX_BAR_SIZE } from './axes'
+import {
+  BAR_RADIUS,
+  CATEGORY_AXIS_PROPS,
+  GRID_PROPS,
+  MAX_BAR_SIZE,
+  useChartDirection,
+} from './axes'
 import type { ColumnDatum } from './ColumnChart'
 import { barTipLabel } from './labels'
 import { seriesColor } from './palette'
@@ -43,18 +49,28 @@ export function HorizontalBarChart({
     () => ({ value: { label, theme: { light: color.light, dark: color.dark } } }),
     [label, color.light, color.dark],
   )
-  const TipLabel = React.useMemo(() => barTipLabel(valueFormatter), [valueFormatter])
+  const dir = useChartDirection()
+  const TipLabel = React.useMemo(
+    () => barTipLabel(valueFormatter, dir.rtl),
+    [valueFormatter, dir.rtl],
+  )
 
   return (
     <ChartContainer config={config} className="aspect-auto w-full" style={{ height }}>
       <BarChart
         data={data as ColumnDatum[]}
         layout="vertical"
-        margin={{ top: 4, right: 56, left: 0, bottom: 4 }}
+        margin={dir.margin({ top: 4, right: 56, left: 0, bottom: 4 })}
       >
         <CartesianGrid {...GRID_PROPS} vertical horizontal={false} />
-        <XAxis type="number" hide />
-        <YAxis type="category" dataKey="label" {...CATEGORY_AXIS_PROPS} width={categoryWidth} />
+        <XAxis type="number" hide {...dir.barValueXAxis} />
+        <YAxis
+          type="category"
+          dataKey="label"
+          {...CATEGORY_AXIS_PROPS}
+          {...dir.barCategoryYAxis}
+          width={categoryWidth}
+        />
         <ChartTooltip
           cursor={{ fill: 'hsl(var(--muted))', fillOpacity: 0.5 }}
           content={<ChartTooltipContent indicator="dot" />}

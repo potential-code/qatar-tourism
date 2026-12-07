@@ -1,5 +1,6 @@
 import type { AdminAuditQuery } from '@shared/schemas/admin-governance'
 import { queryOptions } from '@tanstack/react-query'
+import i18n from '@/i18n'
 import { downloadCsv } from '@/lib/download'
 import * as governance from '@/services/admin/governance.service'
 
@@ -54,6 +55,34 @@ export const auditQuery = (query: Partial<AdminAuditQuery>) =>
 export async function exportAuditLog(query: Partial<AdminAuditQuery>) {
   const { page: _page, pageSize: _size, ...filters } = defined(query)
   const result = await governance.exportAuditCsv(filters)
-  downloadCsv(result.csv, result.filename)
+  downloadCsv(localiseAuditHeaders(result.csv), result.filename)
   return result.filename
+}
+
+/** The audit CSV columns, in the order `exportAuditCsv` writes them (`mgmt:audit.csv.*`). */
+const AUDIT_CSV_COLUMNS = [
+  'timestamp',
+  'actor',
+  'role',
+  'action',
+  'objectType',
+  'object',
+  'outcome',
+  'reason',
+  'before',
+  'after',
+] as const
+
+/**
+ * The service writes English headers; in Arabic the header row is swapped for the active
+ * language. The UTF-8 BOM and every data row are kept as they are.
+ */
+function localiseAuditHeaders(csv: string): string {
+  if ((i18n.resolvedLanguage ?? i18n.language) !== 'ar') return csv
+  const bom = csv.startsWith('\uFEFF') ? '\uFEFF' : ''
+  const body = csv.slice(bom.length)
+  const end = body.search(/\r?\n/)
+  const rest = end === -1 ? '' : body.slice(end)
+  const header = AUDIT_CSV_COLUMNS.map((key) => i18n.t(`mgmt:audit.csv.${key}`)).join(',')
+  return `\uFEFF${header}${rest}`
 }

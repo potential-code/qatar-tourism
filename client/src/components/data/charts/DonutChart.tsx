@@ -13,6 +13,7 @@
  * comparison. `foldToOther` does the folding.
  */
 import * as React from 'react'
+import { useTranslation } from 'react-i18next'
 import { Cell, Pie, PieChart } from 'recharts'
 import {
   type ChartConfig,
@@ -31,7 +32,7 @@ export interface DonutChartProps {
   /** Figure shown in the hole. Omit for a plain donut. */
   centerValue?: React.ReactNode
   centerLabel?: React.ReactNode
-  /** Label the tail slice is folded into. */
+  /** Label the tail slice is folded into. Defaults to "Other" in the active language. */
   otherLabel?: string
 }
 
@@ -40,8 +41,10 @@ export function DonutChart({
   height = 260,
   centerValue,
   centerLabel,
-  otherLabel = 'Other',
+  otherLabel: otherLabelProp,
 }: DonutChartProps) {
+  const { t } = useTranslation()
+  const otherLabel = otherLabelProp ?? t('chart.other')
   const slices = React.useMemo(
     () => foldToOther(data, 3, otherLabel),
     // eslint-disable-next-line react-hooks/exhaustive-deps

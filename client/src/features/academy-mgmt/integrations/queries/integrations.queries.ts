@@ -1,5 +1,7 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import i18n from '@/i18n'
+import { tr } from '@/i18n/localised'
 import { ApiError } from '@/lib/api-error'
 import * as crm from '@/services/crm.service'
 import * as crmMapping from '@/services/crm-mapping.service'
@@ -61,13 +63,17 @@ export const scenarioQuery = () =>
     queryFn: () => crmScenario.getCrmScenario(),
   })
 
+/** The first validation message of a failed change, in the active language (seed dictionaries). */
 export const errorMessage = (error: unknown): string =>
-  error instanceof ApiError
-    ? (error.details as { issues?: { message: string }[] } | undefined)?.issues?.[0]?.message ||
-      error.message
-    : error instanceof Error
-      ? error.message
-      : 'The change could not be saved.'
+  tr(
+    error instanceof ApiError
+      ? (error.details as { issues?: { message: string }[] } | undefined)?.issues?.[0]?.message ||
+          error.message
+      : error instanceof Error
+        ? error.message
+        : 'The change could not be saved.',
+    i18n.language,
+  )
 
 /**
  * A mutation that refreshes everything on this page, the audit trail and the dashboard cards, and
@@ -83,7 +89,7 @@ export function useIntegrationMutation<TInput = void, TResult = unknown>(
     onSuccess: (result) => {
       client.invalidateQueries({ queryKey: ['admin'] })
       const text = typeof success === 'function' ? success(result) : success
-      if (text) toast.success(text)
+      if (text) toast.success(tr(text, i18n.language))
     },
     onError: (error) => toast.error(errorMessage(error)),
   })

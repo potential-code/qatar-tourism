@@ -13,8 +13,8 @@ export const qatarTimeLabel = () => i18n.t('time.qatarTime', { ns: 'learner' })
 
 /**
  * Locale of the active language. Arabic uses ar-QA with Latin digits (`nu-latn`) so dates match
- * the data tables, which always show Latin digits. Trainer and admin are pinned to English, so
- * they never reach the Arabic branch.
+ * the data tables, which always show Latin digits. Every portal follows the chosen language. In
+ * components prefer `useLocale()` (`@/lib/format/useLocale`), which re-renders on a switch.
  */
 export function activeLocale(): string {
   return (i18n.resolvedLanguage ?? i18n.language) === 'ar' ? 'ar-QA-u-nu-latn' : 'en-GB'

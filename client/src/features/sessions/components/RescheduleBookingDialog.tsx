@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { errorText } from '@/features/learning/utils/errorText'
 import { ApiError } from '@/lib/api-error'
 import { cn } from '@/lib/utils'
 import { useSessionFormat } from '../hooks/useSessionFormat'
@@ -64,7 +65,7 @@ export function RescheduleBookingDialog({
       setTarget('')
       onOpenChange(false)
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : t('moveDialog.failed'))
+      toast.error(error instanceof ApiError ? errorText(error.message) : t('moveDialog.failed'))
     }
   }
 

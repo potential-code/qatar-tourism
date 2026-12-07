@@ -9,9 +9,12 @@
 export {
   BAR_RADIUS,
   CATEGORY_AXIS_PROPS,
+  type ChartDirection,
+  type ChartMargin,
   DOT_RING,
   GRID_PROPS,
   MAX_BAR_SIZE,
+  useChartDirection,
   VALUE_AXIS_PROPS,
 } from './axes'
 export { ChartCard, type ChartCardProps } from './ChartCard'

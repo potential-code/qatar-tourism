@@ -1,10 +1,12 @@
 import { ROLEPLAY_SCORING, type RolePlayCriterion } from '@shared/constants'
 import type { RolePlayScenario } from '@shared/content/scenarios'
 import type { CriterionFeedback } from '@shared/types/db'
+import { roleplayCopy } from './copy-ar'
 import {
   countQuestions,
   detect,
   firstSentenceWith,
+  foldArabic,
   type SignalKey,
   sentences,
   wordCount,
@@ -17,6 +19,11 @@ import {
  *
  * Inputs are the learner's replies only. Accent, voice, name or any demographic
  * characteristic is never read, so it can never affect a score.
+ *
+ * Replies may be English or Arabic (signals.ts reads both). `lang` only sets the language of the
+ * feedback prose: 'ar' returns the Arabic of every strength, suggestion and retry tip
+ * (copy-ar.ts). The demo database stores the English and the learner screens translate it at
+ * render time, so Arabic is never stored.
  */
 
 export type ScoreResult = {
@@ -145,13 +152,23 @@ function accuracy(turns: readonly string[]): Draft {
   }
 }
 
+/** "two", "both" or "either" in Arabic (folded spelling, see signals.ts). */
+const TWO_AR =
+  /(?<![\p{L}\p{M}])[وف]?(?:خياران|خيارين|بديلان|بديلين|اقتراحان|اقتراحين|كلا|كلاهما|كليهما|اما|اثنان|اثنين)(?![\p{L}\p{M}])/u
+
 function solution(turns: readonly string[]): Draft {
   const optionTurns = countWith(turns, 'options')
   const followUp = countWith(turns, 'followUp')
   const last = turns[turns.length - 1] ?? ''
   let score = 0
   if (optionTurns > 0) score += 1
-  if (optionTurns > 1 || /\b(two|both|either)\b/i.test(turns.join(' '))) score += 1
+  if (
+    optionTurns > 1 ||
+    /\b(two|both|either)\b/i.test(turns.join(' ')) ||
+    TWO_AR.test(foldArabic(turns.join(' ')))
+  ) {
+    score += 1
+  }
   if (followUp > 0) score += 1
   if (detect(last).has('followUp') || detect(last).has('checkUnderstanding')) score += 1
   return {
@@ -192,7 +209,9 @@ const ORDER: RolePlayCriterion[] = [
 export function scoreConversation(
   scenario: RolePlayScenario,
   learnerTurns: readonly string[],
+  lang: string = 'en',
 ): ScoreResult {
+  const say = (text: string) => roleplayCopy(text, lang)
   const turns = learnerTurns.map((turn) => turn.trim()).filter(Boolean)
   const drafts: Record<RolePlayCriterion, Draft> = {
     empathy_professionalism: empathy(turns),
@@ -206,7 +225,7 @@ export function scoreConversation(
     key,
     score: drafts[key].score,
     evidence: drafts[key].evidence,
-    suggestion: drafts[key].suggestion,
+    suggestion: say(drafts[key].suggestion),
   }))
   const scores = Object.fromEntries(ORDER.map((key) => [key, drafts[key].score])) as Record<
     RolePlayCriterion,
@@ -223,11 +242,12 @@ export function scoreConversation(
     scores,
     total,
     percent: Math.round((total / ROLEPLAY_SCORING.maxTotal) * 100),
-    strength:
+    strength: say(
       scores[best] >= 2
         ? drafts[best].strength
         : 'You completed every turn of the conversation, which gives you a baseline to build on.',
-    improve: drafts[weakest].suggestion,
-    retry: RETRY_TIPS[weakest](scenario),
+    ),
+    improve: say(drafts[weakest].suggestion),
+    retry: say(RETRY_TIPS[weakest](scenario)),
   }
 }

@@ -17,10 +17,3 @@ export const reportSearchSchema = filterSearchSchema.extend({
   view: z.enum(REPORT_VIEWS).optional().catch(undefined),
 })
 export type ReportSearch = z.infer<typeof reportSearchSchema>
-
-export const VIEW_LABELS: Record<(typeof REPORT_VIEWS)[number], string> = {
-  active: 'Active learners (last 30 days)',
-  inactive: 'Inactive 14 days or more',
-  upcoming: 'Upcoming sessions',
-  pending: 'Awaiting a trainer mark',
-}

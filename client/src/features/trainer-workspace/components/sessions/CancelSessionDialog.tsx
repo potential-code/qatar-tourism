@@ -1,5 +1,6 @@
 import { Ban } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -13,6 +14,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import type { SessionInfo } from '@/features/sessions/types'
 import { newActionKey } from '@/features/sessions/utils/session-labels'
+import { tr } from '@/i18n/localised'
 import { ApiError } from '@/lib/api-error'
 import { qatarRange } from '@/lib/format/qatar-time'
 import { useCancelSession } from '../../queries/trainer.queries'
@@ -32,6 +34,8 @@ export function CancelSessionDialog({
   onDone: (result: ChangeResult) => void
 }) {
   const cancel = useCancelSession()
+  const { t, i18n } = useTranslation('trainer')
+  const lang = i18n.language
   const [reason, setReason] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [key, setKey] = useState(newActionKey)
@@ -47,10 +51,7 @@ export function CancelSessionDialog({
 
   async function confirm() {
     setError(null)
-    if (reason.trim().length < 5)
-      return setError(
-        'Give a reason of at least 5 characters. Learners see it in their notification.',
-      )
+    if (reason.trim().length < 5) return setError(t('sessions.reschedule.errReason'))
     try {
       const result = await cancel.mutateAsync({
         id: session.id,
@@ -60,11 +61,7 @@ export function CancelSessionDialog({
       close(false)
       onDone({ kind: 'cancel', sessionId: session.id, conflicts: [], ...result })
     } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : 'The connection failed. Press Cancel session again: learners will not be notified twice.',
-      )
+      setError(err instanceof ApiError ? tr(err.message, lang) : t('sessions.cancel.errConnection'))
     }
   }
 
@@ -73,16 +70,18 @@ export function CancelSessionDialog({
       <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader className="text-start">
           <DialogTitle className="font-display text-2xl font-normal">
-            Cancel this session?
+            {t('sessions.cancel.title')}
           </DialogTitle>
           <DialogDescription>
-            {session.title}, {qatarRange(session.startsAt, session.endsAt)}. The session and its
-            history are kept. Every reservation is released and no learner is marked complete.
+            {t('sessions.cancel.description', {
+              title: tr(session.title, lang),
+              range: qatarRange(session.startsAt, session.endsAt),
+            })}
           </DialogDescription>
         </DialogHeader>
         <AffectedSummary sessionId={session.id} />
         <div className="grid gap-2">
-          <Label htmlFor="cancel-reason">Reason</Label>
+          <Label htmlFor="cancel-reason">{t('sessions.cancel.reason')}</Label>
           <Textarea
             id="cancel-reason"
             value={reason}
@@ -97,10 +96,11 @@ export function CancelSessionDialog({
         ) : null}
         <DialogFooter className="gap-2">
           <Button variant="ghost" onClick={() => close(false)}>
-            Keep session
+            {t('sessions.cancel.keep')}
           </Button>
           <Button variant="destructive" onClick={confirm} disabled={cancel.isPending}>
-            <Ban aria-hidden /> {cancel.isPending ? 'Cancelling' : 'Cancel session'}
+            <Ban aria-hidden />{' '}
+            {cancel.isPending ? t('sessions.cancel.pending') : t('sessions.cancel.confirm')}
           </Button>
         </DialogFooter>
       </DialogContent>

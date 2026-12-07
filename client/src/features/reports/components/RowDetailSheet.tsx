@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowUpRight, EyeOff } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import {
   Sheet,
   SheetContent,
@@ -8,6 +9,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import type { ReportPage, ReportRow } from '../queries/reports.queries'
+import { reportText } from '../utils/text'
 import { CertificateActions } from './CertificateActions'
 import { ReportCell } from './ReportCell'
 
@@ -17,12 +19,12 @@ function drillDown(report: string, row: ReportRow) {
     return {
       to: '/admin/manage/users/$userId',
       params: { userId: row.learnerId },
-      label: 'Open learner record',
+      label: 'detail.openLearner' as const,
     }
   if (report === 'trainers')
-    return { to: '/admin/manage/trainers', params: {}, label: 'Open trainer management' }
+    return { to: '/admin/manage/trainers', params: {}, label: 'detail.openTrainers' as const }
   if (report === 'sessions')
-    return { to: '/admin/manage/sessions', params: {}, label: 'Open session management' }
+    return { to: '/admin/manage/sessions', params: {}, label: 'detail.openSessions' as const }
   return null
 }
 
@@ -38,8 +40,12 @@ export function RowDetailSheet({
   row: ReportRow | null
   onOpenChange: (open: boolean) => void
 }) {
+  const { t, i18n } = useTranslation('reports')
+  const lang = i18n.language
   const columns = data?.columns ?? []
-  const title = row ? String(row.name ?? row.title ?? row.event ?? row.code ?? 'Record') : ''
+  const title = row
+    ? reportText(String(row.name ?? row.title ?? row.event ?? row.code ?? t('detail.record')), lang)
+    : ''
   const subtitle = row
     ? String(row.learnerCode ?? row.code ?? row.trainerCode ?? row.eventId ?? '')
     : ''
@@ -49,12 +55,12 @@ export function RowDetailSheet({
     <Sheet open={Boolean(row)} onOpenChange={onOpenChange}>
       <SheetContent className="w-full gap-0 overflow-y-auto sm:max-w-md">
         <SheetHeader className="border-b bg-sand-deep/60 p-6">
-          <p className="text-xs text-muted-foreground">{data?.title}</p>
+          <p className="text-xs text-muted-foreground">{reportText(data?.title ?? '', lang)}</p>
           <SheetTitle className="font-display text-2xl font-normal text-ink">{title}</SheetTitle>
           {subtitle ? (
             <SheetDescription className="font-mono text-xs">{subtitle}</SheetDescription>
           ) : (
-            <SheetDescription className="sr-only">Record details</SheetDescription>
+            <SheetDescription className="sr-only">{t('detail.recordDetails')}</SheetDescription>
           )}
         </SheetHeader>
         {row ? (
@@ -65,7 +71,7 @@ export function RowDetailSheet({
                   key={column.key}
                   className="grid grid-cols-[150px_1fr] items-start gap-3 border-b border-border/50 pb-3 last:border-0"
                 >
-                  <dt className="text-muted-foreground">{column.header}</dt>
+                  <dt className="text-muted-foreground">{reportText(column.header, lang)}</dt>
                   <dd className="min-w-0 break-words text-ink">
                     <ReportCell column={column} value={row[column.key]} />
                   </dd>
@@ -75,8 +81,11 @@ export function RowDetailSheet({
             {data?.hiddenColumns.length ? (
               <p className="flex items-start gap-2 rounded-lg bg-sand-deep p-3 text-xs text-muted-foreground">
                 <EyeOff className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-                Hidden for your role by field permissions: {data.hiddenColumns.join(', ')}. These
-                fields are never sent to the browser or included in exports.
+                {t('detail.hidden', {
+                  columns: data.hiddenColumns
+                    .map((header) => reportText(header, lang))
+                    .join(lang === 'ar' ? '، ' : ', '),
+                })}
               </p>
             ) : null}
             {report === 'certification' && typeof row.code === 'string' ? (
@@ -88,8 +97,8 @@ export function RowDetailSheet({
                 params={target.params as never}
                 className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground shadow-sm transition hover:-translate-y-0.5 hover:bg-teal-deep"
               >
-                {target.label}
-                <ArrowUpRight className="size-4" aria-hidden />
+                {t(target.label)}
+                <ArrowUpRight className="size-4 rtl:-scale-x-100" aria-hidden />
               </Link>
             ) : null}
           </div>

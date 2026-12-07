@@ -32,11 +32,11 @@ const CODE_TONE: Record<string, string> = {
  * reader); a gold rail fills and lights each step's node, and the big numerals drift at their own
  * pace. Narrow screens and reduced motion get a vertical timeline.
  *
- * RTL decision (Arabic): the sideways pan is left-to-right only. A pinned horizontal track that
- * scrubs from its start to its end would need every offset, the rail fill and the per-step
- * parallax mirrored, and a mistake leaves readers scrolling away from the content. In Arabic the
- * section therefore uses the same vertical timeline as narrow screens (every pinned-only class is
- * gated with `ltr:`, and the GSAP setup is skipped), which reads naturally right-to-left.
+ * RTL (Arabic): the same pinned pan, mirrored. The track starts at the right edge (step 1 on the
+ * right) and pans rightwards (`x` is positive), every `containerAnimation` trigger is written from
+ * the right ("left 100%" becomes "right 0%"), the image and numeral parallax run the other way,
+ * the rail fills from the right and its nodes light right to left. Narrow screens and reduced
+ * motion get the vertical timeline in both directions.
  */
 export function HowItWorks() {
   const wrap = useRef<HTMLDivElement>(null)
@@ -48,13 +48,17 @@ export function HowItWorks() {
   useEffect(() => {
     const section = wrap.current
     const strip = track.current
-    if (!section || !strip || dir === 'rtl') return
+    if (!section || !strip) return
+    const rtl = dir === 'rtl'
+    /** Mirrors a horizontal value or trigger position for right-to-left. */
+    const flip = (ltr: number) => (rtl ? -ltr : ltr)
+    const at = (ltr: string, mirrored: string) => (rtl ? mirrored : ltr)
     const media = gsap.matchMedia()
     media.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
       const distance = () => strip.scrollWidth - window.innerWidth
       const nodes = gsap.utils.toArray<HTMLElement>('[data-node]', rail.current ?? undefined)
       const pan = gsap.to(strip, {
-        x: () => -distance(),
+        x: () => flip(-distance()),
         ease: 'none',
         scrollTrigger: {
           trigger: section,
@@ -75,7 +79,7 @@ export function HowItWorks() {
       if (fill) {
         gsap.fromTo(
           fill,
-          { scaleX: 0 },
+          { scaleX: 0, transformOrigin: rtl ? 'right center' : 'left center' },
           {
             scaleX: 1,
             ease: 'none',
@@ -95,8 +99,8 @@ export function HowItWorks() {
         const enter = {
           trigger: panel,
           containerAnimation: pan,
-          start: 'left 100%',
-          end: 'left 45%',
+          start: at('left 100%', 'right 0%'),
+          end: at('left 45%', 'right 55%'),
           scrub: true,
         }
         if (frame) {
@@ -122,7 +126,11 @@ export function HowItWorks() {
               autoAlpha: 1,
               rotateX: 0,
               ease: 'power3.out',
-              scrollTrigger: { ...enter, start: 'left 85%', end: 'left 35%' },
+              scrollTrigger: {
+                ...enter,
+                start: at('left 85%', 'right 15%'),
+                end: at('left 35%', 'right 65%'),
+              },
             },
           )
         }
@@ -133,22 +141,22 @@ export function HowItWorks() {
         const scrub = {
           trigger: panel,
           containerAnimation: pan,
-          start: 'left right',
-          end: 'right left',
+          start: at('left right', 'right left'),
+          end: at('right left', 'left right'),
           scrub: true,
         }
         if (image) {
           gsap.fromTo(
             image,
-            { scale: 1.22, xPercent: -6 },
-            { scale: 1.02, xPercent: 6, ease: 'none', scrollTrigger: scrub },
+            { scale: 1.22, xPercent: flip(-6) },
+            { scale: 1.02, xPercent: flip(6), ease: 'none', scrollTrigger: scrub },
           )
         }
         if (numeral)
           gsap.fromTo(
             numeral,
-            { xPercent: 40 },
-            { xPercent: -40, ease: 'none', scrollTrigger: scrub },
+            { xPercent: flip(40) },
+            { xPercent: flip(-40), ease: 'none', scrollTrigger: scrub },
           )
       }
       ScrollTrigger.refresh()
@@ -174,15 +182,15 @@ export function HowItWorks() {
       <ScrollReveal query="(prefers-reduced-motion: no-preference) and (max-width: 1023px)">
         <div
           ref={wrap}
-          className="relative lg:motion-safe:ltr:flex lg:motion-safe:ltr:min-h-[100dvh] lg:motion-safe:ltr:items-center"
+          className="relative lg:motion-safe:flex lg:motion-safe:min-h-[100dvh] lg:motion-safe:items-center"
         >
           {/* Inside the pinned element, so the star lattice stays put while the steps pan. */}
           <CornerPattern side="b" tone="dark" />
           <div
             ref={track}
-            className="mx-auto flex max-w-[1400px] flex-col gap-16 px-4 py-24 md:px-8 lg:py-32 lg:motion-safe:ltr:mx-0 lg:motion-safe:ltr:w-max lg:motion-safe:ltr:max-w-none lg:motion-safe:ltr:flex-row lg:motion-safe:ltr:items-center lg:motion-safe:ltr:gap-16 lg:motion-safe:ltr:py-0 lg:motion-safe:ltr:ps-[max(2rem,calc((100vw-1400px)/2+2rem))] lg:motion-safe:ltr:pe-[8vw]"
+            className="mx-auto flex max-w-[1400px] flex-col gap-16 px-4 py-24 md:px-8 lg:py-32 lg:motion-safe:mx-0 lg:motion-safe:w-max lg:motion-safe:max-w-none lg:motion-safe:flex-row lg:motion-safe:items-center lg:motion-safe:gap-16 lg:motion-safe:py-0 lg:motion-safe:ps-[max(2rem,calc((100vw-1400px)/2+2rem))] lg:motion-safe:pe-[8vw]"
           >
-            <div className="flex max-w-md shrink-0 flex-col justify-center gap-6 lg:motion-safe:ltr:w-[30rem]">
+            <div className="flex max-w-md shrink-0 flex-col justify-center gap-6 lg:motion-safe:w-[30rem]">
               <Eyebrow className="rtl:tracking-normal" index="03" tone="light">
                 {t('steps.eyebrow')}
               </Eyebrow>
@@ -195,15 +203,15 @@ export function HowItWorks() {
               </h2>
               <p className="text-lg text-white/80 leading-relaxed">{t('steps.intro')}</p>
             </div>
-            <ol className="relative grid gap-14 border-white/15 border-s ps-8 md:grid-cols-2 md:border-none md:ps-0 lg:motion-safe:ltr:flex lg:motion-safe:ltr:gap-16">
+            <ol className="relative grid gap-14 border-white/15 border-s ps-8 md:grid-cols-2 md:border-none md:ps-0 lg:motion-safe:flex lg:motion-safe:gap-16">
               {STEPS.map((step, index) => (
                 <li
                   key={step.key}
                   data-step
                   data-reveal="card"
                   className={cn(
-                    'relative grid shrink-0 content-start gap-0 lg:motion-safe:ltr:w-[25rem]',
-                    index % 2 === 1 && 'lg:motion-safe:ltr:translate-y-10',
+                    'relative grid shrink-0 content-start gap-0 lg:motion-safe:w-[25rem]',
+                    index % 2 === 1 && 'lg:motion-safe:translate-y-10',
                   )}
                 >
                   <span
@@ -224,7 +232,7 @@ export function HowItWorks() {
                         STEP_TONE[index % STEP_TONE.length]?.arch,
                       )}
                     />
-                    <ArchFrame className="aspect-[4/5] overflow-hidden bg-teal shadow-xl lg:motion-safe:ltr:aspect-auto lg:motion-safe:ltr:h-[min(50dvh,480px)]">
+                    <ArchFrame className="aspect-[4/5] overflow-hidden bg-teal shadow-xl lg:motion-safe:aspect-auto lg:motion-safe:h-[min(50dvh,480px)]">
                       <img
                         src={step.image}
                         alt={t(`steps.${step.key}.alt`)}
@@ -265,7 +273,7 @@ export function HowItWorks() {
             <aside
               aria-label={t('requirements.aria')}
               data-reveal="card"
-              className="grid shrink-0 content-center gap-5 lg:motion-safe:ltr:w-[28rem]"
+              className="grid shrink-0 content-center gap-5 lg:motion-safe:w-[28rem]"
             >
               <p className="font-display text-3xl rtl:leading-[1.4]">{t('requirements.title')}</p>
               <dl className="grid gap-3">
@@ -296,7 +304,7 @@ export function HowItWorks() {
           <div
             ref={rail}
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-10 hidden lg:motion-safe:ltr:block"
+            className="pointer-events-none absolute inset-x-0 bottom-10 hidden lg:motion-safe:block"
           >
             <div className="relative mx-auto flex max-w-[1100px] items-center justify-between px-8">
               <span className="absolute inset-x-8 top-1/2 h-px -translate-y-1/2 bg-white/20" />

@@ -1,4 +1,5 @@
 import type { PathItemKind } from '@shared/constants'
+import i18n from '@/i18n'
 import type { DraftItem, PathItem } from '../types'
 
 /** Pure helpers for the builder's local draft state. */
@@ -36,10 +37,17 @@ const identity = (item: {
   title: string
 }) => `${item.kind}|${item.courseId ?? ''}|${item.scenarioKey ?? ''}|${item.title}`
 
+/** One part of a change detail, so the screen can word it in the active language. */
+export type ChangePart =
+  | { code: 'nowRequired' | 'nowOptional' | 'noteChanged' | 'orderChanged' }
+  | { code: 'movedTo'; level: number; stage: string }
+
 export type Change = {
   type: 'added' | 'removed' | 'changed' | 'moved'
   title: string
+  /** English detail (kept as the default version note). */
   detail?: string
+  parts?: ChangePart[]
 }
 
 /** Indices (into `seq`) of one longest increasing subsequence: the items that kept their order. */
@@ -80,15 +88,31 @@ export function diffItems(published: readonly PathItem[], draft: readonly DraftI
     common.push({ item, beforeIndex })
     const old = published[beforeIndex] as PathItem
     const diffs: string[] = []
-    if (old.required !== item.required) diffs.push(item.required ? 'now required' : 'now optional')
-    if (old.stage !== item.stage || old.level !== item.level)
+    const parts: ChangePart[] = []
+    if (old.required !== item.required) {
+      diffs.push(item.required ? 'now required' : 'now optional')
+      parts.push({ code: item.required ? 'nowRequired' : 'nowOptional' })
+    }
+    if (old.stage !== item.stage || old.level !== item.level) {
       diffs.push(`moved to Level ${item.level}, ${item.stage}`)
-    if ((old.note ?? '') !== (item.note ?? '')) diffs.push('note changed')
-    if (diffs.length) changes.push({ type: 'changed', title: item.title, detail: diffs.join(', ') })
+      parts.push({ code: 'movedTo', level: item.level, stage: item.stage })
+    }
+    if ((old.note ?? '') !== (item.note ?? '')) {
+      diffs.push('note changed')
+      parts.push({ code: 'noteChanged' })
+    }
+    if (diffs.length)
+      changes.push({ type: 'changed', title: item.title, detail: diffs.join(', '), parts })
   }
   const kept = stableIndices(common.map((c) => c.beforeIndex))
   common.forEach((c, i) => {
-    if (!kept.has(i)) changes.push({ type: 'moved', title: c.item.title, detail: 'order changed' })
+    if (!kept.has(i))
+      changes.push({
+        type: 'moved',
+        title: c.item.title,
+        detail: 'order changed',
+        parts: [{ code: 'orderChanged' }],
+      })
   })
   for (const [index, item] of published.entries()) {
     if (!draft.some((d) => identity(d) === beforeIds[index]))
@@ -101,6 +125,13 @@ export function diffItems(published: readonly PathItem[], draft: readonly DraftI
 export function completionRule(items: readonly DraftItem[]) {
   const required = items.filter((i) => i.required).length
   const optional = items.length - required
+  if ((i18n.resolvedLanguage ?? i18n.language) === 'ar') {
+    const t = i18n.getFixedT(null, 'integrations')
+    return t('paths.completion.rule', {
+      count: required,
+      optional: optional ? t('paths.completion.optional', { count: optional }) : '',
+    })
+  }
   return `Complete all ${required} required ${required === 1 ? 'item' : 'items'} in order of their gates${optional ? `; ${optional} optional ${optional === 1 ? 'item does' : 'items do'} not block completion` : ''}.`
 }
 

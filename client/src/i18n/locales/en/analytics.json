@@ -1,0 +1,60 @@
+{
+  "page": {
+    "title": "AI Analytics",
+    "assistant": "Demo analytics assistant",
+    "description": "Ask questions in plain English. Answers are computed read-only from the same governed metrics as the Dashboard, restricted to your authorised data.",
+    "dashboard": "Dashboard"
+  },
+  "conversation": {
+    "region": "Conversation",
+    "history": "Chat history",
+    "noQuestions": "No questions yet",
+    "questionCount_one": "{{count}} question this session",
+    "questionCount_other": "{{count}} questions this session",
+    "newConversation": "New conversation",
+    "emptyTitle": "Ask about the Academy",
+    "emptyBody": "Pick a suggested question or type your own. The assistant reads the governed metrics only and never changes data.",
+    "unreachable": "The assistant could not be reached.",
+    "tryAgain": "Try again",
+    "suggested": "Suggested prompts",
+    "thinking": "Reading the governed metrics",
+    "errorTitle": "The assistant could not answer",
+    "errorBody": "{{error}}. Your question is still in the thread; try again.",
+    "networkError": "Network error"
+  },
+  "composer": {
+    "label": "Ask a question about the Academy data",
+    "placeholder": "Ask about enrolments, completion, improvement, marking, attendance or certification",
+    "send": "Send question"
+  },
+  "bubble": {
+    "answer": "Answer",
+    "clarify": "Clarifying question",
+    "unsupported": "Not available",
+    "refused": "Not permitted",
+    "shown": "Shown in the results canvas",
+    "show": "Show in the results canvas"
+  },
+  "canvas": {
+    "region": "Results canvas",
+    "viewRecords": "View underlying records",
+    "tableCaption": "{{title}} data",
+    "filters": "Applied filters",
+    "noFilters": "None. The whole Academy.",
+    "sampleSize": "Sample size",
+    "sampleValue": "{{value}} {{label}}",
+    "notApplicable": "Not applicable",
+    "definition": "Metric definition",
+    "period": "Period",
+    "generated": "Generated",
+    "generatedNote": "{{time}}. Computed read-only from the demo records; the same governed metrics as the Dashboard and Reports.",
+    "emptyTitle": "Results canvas",
+    "emptyBody": "Answers appear here with a chart, the data table, the filters applied, the metric definition, the period, the sample size and a link to the underlying records. Start with one of the supported questions."
+  },
+  "table": {
+    "none": "None"
+  },
+  "chart": {
+    "points": "{{value}} pp"
+  }
+}

@@ -1,4 +1,10 @@
+import type { Competency } from '@shared/constants/enums'
 import { COMPETENCY_LABELS } from '@shared/content/assessments'
+import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
+import i18n from '@/i18n'
+import { tr } from '@/i18n/localised'
+import { activeLocale } from '@/lib/format/qatar-time'
 
 export { COMPETENCY_LABELS }
 
@@ -30,9 +36,61 @@ export const PREREQUISITES: Record<string, string> = {
   'B:post': 'Baseline done, the core lessons and one AI practice conversation.',
 }
 
+/** `integrations:assess.labels.prerequisites.*` key for each PREREQUISITES entry. */
+const PREREQUISITE_KEYS: Record<string, 'none' | 'aPost' | 'bPost'> = {
+  'A:pre': 'none',
+  'B:pre': 'none',
+  'A:post': 'aPost',
+  'B:post': 'bPost',
+}
+
+/**
+ * The label maps above in the active language (same keys). English output is the English maps
+ * unchanged; Arabic comes from `integrations:assess.labels.*` and, for competencies, `tr()`.
+ */
+export function useAssessLabels() {
+  const { t, i18n: inst } = useTranslation('integrations')
+  const lang = inst.language
+  return useMemo(() => {
+    const competency = Object.fromEntries(
+      Object.entries(COMPETENCY_LABELS).map(([k, v]) => [k, tr(v, lang)]),
+    ) as Record<Competency, string>
+    return {
+      competency,
+      difficulty: {
+        easy: t('assess.labels.difficulty.easy'),
+        medium: t('assess.labels.difficulty.medium'),
+        hard: t('assess.labels.difficulty.hard'),
+      },
+      language: { en: t('assess.labels.language.en'), ar: t('assess.labels.language.ar') },
+      type: {
+        single: t('assess.labels.type.single'),
+        multiple: t('assess.labels.type.multiple'),
+        scenario: t('assess.labels.type.scenario'),
+      },
+      status: {
+        draft: t('assess.labels.status.draft'),
+        published: t('assess.labels.status.published'),
+      },
+      kind: { pre: t('assess.labels.kind.pre'), post: t('assess.labels.kind.post') },
+      kindShort: { pre: t('assess.labels.kindShort.pre'), post: t('assess.labels.kindShort.post') },
+      feedback: {
+        immediate: t('assess.labels.feedback.immediate'),
+        after_submission: t('assess.labels.feedback.after_submission'),
+        after_pass: t('assess.labels.feedback.after_pass'),
+      },
+      policy: { best: t('assess.labels.policy.best'), latest: t('assess.labels.policy.latest') },
+      prerequisite: (key: string) => {
+        const k = PREREQUISITE_KEYS[key]
+        return k ? t(`assess.labels.prerequisites.${k}`) : PREREQUISITES[key]
+      },
+    }
+  }, [t, lang])
+}
+
 export const instant = (iso: string | null) =>
   iso
-    ? new Intl.DateTimeFormat('en-GB', {
+    ? new Intl.DateTimeFormat(activeLocale(), {
         timeZone: 'Asia/Qatar',
         day: 'numeric',
         month: 'short',
@@ -41,4 +99,4 @@ export const instant = (iso: string | null) =>
         minute: '2-digit',
         hour12: false,
       }).format(new Date(iso))
-    : 'Not yet'
+    : String(i18n.t('assess.labels.notYet', { ns: 'integrations' }))

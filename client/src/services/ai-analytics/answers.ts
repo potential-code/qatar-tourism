@@ -13,6 +13,7 @@ import {
   programmeAWaitlist,
 } from './answers-29oct'
 import type { Intent } from './intents'
+import { type AnswerLang, DAYS, type Writer, writer } from './lang'
 
 /** The parts of an answer an intent builder decides; the controller adds id, time and labels. */
 export type Built = Pick<
@@ -28,76 +29,103 @@ export type Built = Pick<
   | 'records'
 >
 
-const n = (value: number) => value.toLocaleString('en-GB')
-const pctText = (value: number) => `${value.toLocaleString('en-GB', { maximumFractionDigits: 1 })}%`
-const signed = (value: number) =>
-  `${value >= 0 ? '+' : ''}${value.toLocaleString('en-GB', { maximumFractionDigits: 1 })}`
-
-function listSentence(items: string[]): string {
-  if (items.length <= 1) return items.join('')
-  return `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`
+function programmeFilter(x: Writer, programme: ProgrammeCode | null) {
+  return programme ? [{ label: x.t('Programme'), value: x.t(PROGRAMME_LABELS[programme]) }] : []
 }
 
-function programmeFilter(programme: ProgrammeCode | null) {
-  return programme ? [{ label: 'Programme', value: PROGRAMME_LABELS[programme] }] : []
-}
+const allTime = (x: Writer, ref: string) =>
+  x.ar
+    ? `كل النشاط المُدرج والمسجّل حتى تاريخ التقرير التجريبي، ${ref} (بتوقيت قطر).`
+    : `All seeded and recorded activity up to the demo reporting date, ${ref} (Qatar time).`
 
-const allTime = (_facts: Facts, ref: string) =>
-  `All seeded and recorded activity up to the demo reporting date, ${ref} (Qatar time).`
+/** "Metric: definition" in the language. */
+const defined = (x: Writer, metric: { label: string; definition: string }) =>
+  `${x.t(metric.label)}: ${x.t(metric.definition)}`
+
+/** Noun forms for Arabic counts used in prose. */
+const TRAINERS = {
+  one: 'مدرّب واحد',
+  two: 'مدرّبان',
+  few: 'مدرّبين',
+  many: 'مدرّبًا',
+  other: 'مدرّب',
+}
+const SUBMISSIONS = {
+  one: 'تسليم واحد',
+  two: 'تسليمان',
+  few: 'تسليمات',
+  many: 'تسليمًا',
+  other: 'تسليم',
+}
 
 /** Minimum enrolments for an organisation to be ranked, so a tiny base cannot top a list. */
 const MIN_ORG_SAMPLE = 15
 
+/**
+ * Builds one intent's answer in `lang`. Figures are computed once from the facts; only the words
+ * change with the language, so an Arabic answer carries the same numbers as the English one.
+ */
 export function build(
   intent: Intent,
   programme: ProgrammeCode | null,
   facts: Facts,
   ref: string,
+  lang: AnswerLang = 'en',
 ): Built {
+  const x = writer(lang)
+  const { n, t } = x
+  const pctText = x.pct
+  const signed = x.signed
   const rows = cohort(facts, programme ? { programme } : {})
-  const period = allTime(facts, ref)
+  const period = allTime(x, ref)
 
   switch (intent) {
     case 'certificates_expiring':
-      return certificatesExpiring(programme, ref)
+      return certificatesExpiring(programme, ref, lang)
     case 'program_a_waitlist':
-      return programmeAWaitlist(programme, ref)
+      return programmeAWaitlist(programme, ref, lang)
     case 'assessment_pass_rates':
-      return assessmentPassRates(facts, ref)
+      return assessmentPassRates(facts, ref, lang)
     case 'crm_failed_events':
-      return crmFailedEvents(ref)
+      return crmFailedEvents(ref, lang)
     case 'programme_distribution': {
       const all = cohort(facts, {})
       const dist = m.distribution(all)
-      const parts = dist.map((d) => `${PROGRAMME_LABELS[d.programme]} has ${n(d.enrolments)}`)
+      const parts = dist.map((d) =>
+        x.ar
+          ? `${t(PROGRAMME_LABELS[d.programme])}: ${n(d.enrolments)}`
+          : `${PROGRAMME_LABELS[d.programme]} has ${n(d.enrolments)}`,
+      )
       return {
-        title: 'Learners by programme',
-        prose: `There are ${n(m.uniqueLearners(all))} unique learners and ${n(all.length)} programme enrolments. ${listSentence(parts)}.`,
+        title: t('Learners by programme'),
+        prose: x.ar
+          ? `يبلغ عدد المتعلّمين الفريدين ${n(m.uniqueLearners(all))}، وعدد التسجيلات في البرامج ${n(all.length)}. ${x.list(parts)}.`
+          : `There are ${n(m.uniqueLearners(all))} unique learners and ${n(all.length)} programme enrolments. ${x.list(parts)}.`,
         chart: {
           type: 'column',
-          label: 'Enrolments',
+          label: t('Enrolments'),
           unit: 'count',
-          data: dist.map((d) => ({ label: PROGRAMME_LABELS[d.programme], value: d.enrolments })),
+          data: dist.map((d) => ({ label: t(PROGRAMME_LABELS[d.programme]), value: d.enrolments })),
         },
         table: {
           columns: [
-            { key: 'programme', header: 'Programme' },
-            { key: 'enrolments', header: 'Enrolments', numeric: true },
-            { key: 'learners', header: 'Unique learners', numeric: true },
-            { key: 'share', header: 'Share of enrolments', numeric: true },
+            { key: 'programme', header: t('Programme') },
+            { key: 'enrolments', header: t('Enrolments'), numeric: true },
+            { key: 'learners', header: t('Unique learners'), numeric: true },
+            { key: 'share', header: t('Share of enrolments'), numeric: true },
           ],
           rows: dist.map((d) => ({
-            programme: PROGRAMME_LABELS[d.programme],
+            programme: t(PROGRAMME_LABELS[d.programme]),
             enrolments: d.enrolments,
             learners: d.learners,
             share: pctText(all.length ? Math.round((d.enrolments / all.length) * 1000) / 10 : 0),
           })),
         },
-        filters: [{ label: 'Cohort', value: 'All programmes' }],
-        definition: `${METRICS.enrolments.label}: ${METRICS.enrolments.definition} ${METRICS.uniqueLearners.label}: ${METRICS.uniqueLearners.definition}`,
+        filters: [{ label: t('Cohort'), value: t('All programmes') }],
+        definition: `${defined(x, METRICS.enrolments)} ${defined(x, METRICS.uniqueLearners)}`,
         period,
-        sampleSize: { label: 'Enrolments', value: all.length },
-        records: { label: 'View all learners', report: 'learners', search: {} },
+        sampleSize: { label: t('Enrolments'), value: all.length },
+        records: { label: t('View all learners'), report: 'learners', search: {} },
       }
     }
 
@@ -109,50 +137,62 @@ export function build(
       const bottom = ranked.slice(0, 5)
       const first = bottom[0]
       return {
-        title: 'Lowest completion rate by organisation',
-        prose: first
-          ? `${first.organisationName} has the lowest completion rate at ${pctText(first.rate)} (${n(first.completed)} of ${n(first.enrolments)} enrolments). ${bottom
-              .slice(1, 3)
-              .map((o) => `${o.organisationName} follows at ${pctText(o.rate)}`)
-              .join(
-                '; ',
-              )}. Organisations with fewer than ${MIN_ORG_SAMPLE} enrolments are not ranked.`
-          : 'No organisation has enough enrolments to rank.',
+        title: t('Lowest completion rate by organisation'),
+        prose: !first
+          ? t('No organisation has enough enrolments to rank.')
+          : x.ar
+            ? `${t(first.organisationName)} لديها أدنى معدل إكمال بنسبة ${pctText(first.rate)} (${n(first.completed)} مكتملة من أصل ${n(first.enrolments)} من التسجيلات). ${bottom
+                .slice(1, 3)
+                .map((o) => `تليها ${t(o.organisationName)} بنسبة ${pctText(o.rate)}`)
+                .join('؛ ')}. لا تُصنَّف الجهات التي لديها أقل من ${MIN_ORG_SAMPLE} تسجيلًا.`
+            : `${first.organisationName} has the lowest completion rate at ${pctText(first.rate)} (${n(first.completed)} of ${n(first.enrolments)} enrolments). ${bottom
+                .slice(1, 3)
+                .map((o) => `${o.organisationName} follows at ${pctText(o.rate)}`)
+                .join(
+                  '; ',
+                )}. Organisations with fewer than ${MIN_ORG_SAMPLE} enrolments are not ranked.`,
         chart: {
           type: 'bar',
-          label: 'Completion rate',
+          label: t('Completion rate'),
           unit: 'percent',
-          data: bottom.map((o) => ({ label: o.organisationName, value: o.rate })),
+          data: bottom.map((o) => ({ label: t(o.organisationName), value: o.rate })),
         },
         table: {
           columns: [
-            { key: 'organisation', header: 'Organisation' },
-            { key: 'type', header: 'Type' },
-            { key: 'enrolments', header: 'Enrolments', numeric: true },
-            { key: 'completed', header: 'Completed', numeric: true },
-            { key: 'rate', header: 'Completion rate', numeric: true },
+            { key: 'organisation', header: t('Organisation') },
+            { key: 'type', header: t('Type') },
+            { key: 'enrolments', header: t('Enrolments'), numeric: true },
+            { key: 'completed', header: t('Completed'), numeric: true },
+            { key: 'rate', header: t('Completion rate'), numeric: true },
           ],
           rows: bottom.map((o) => ({
-            organisation: o.organisationName,
-            type: labelOf(ORGANISATION_TYPE_LABELS, o.organisationType),
+            organisation: t(o.organisationName),
+            type: x.maybe(labelOf(ORGANISATION_TYPE_LABELS, o.organisationType)),
             enrolments: o.enrolments,
             completed: o.completed,
             rate: pctText(o.rate),
           })),
         },
         filters: [
-          ...programmeFilter(programme),
-          { label: 'Minimum sample', value: `${MIN_ORG_SAMPLE} enrolments per organisation` },
+          ...programmeFilter(x, programme),
+          {
+            label: t('Minimum sample'),
+            value: x.ar
+              ? `${MIN_ORG_SAMPLE} تسجيلًا لكل جهة`
+              : `${MIN_ORG_SAMPLE} enrolments per organisation`,
+          },
         ],
-        definition: `${METRICS.completionRate.label}: ${METRICS.completionRate.definition}`,
+        definition: defined(x, METRICS.completionRate),
         period,
         sampleSize: {
-          label: 'Enrolments in ranked organisations',
+          label: t('Enrolments in ranked organisations'),
           value: ranked.reduce((sum, o) => sum + o.enrolments, 0),
         },
         records: first
           ? {
-              label: `View ${first.organisationName} learners`,
+              label: x.ar
+                ? `عرض متعلّمي ${t(first.organisationName)}`
+                : `View ${first.organisationName} learners`,
               report: 'learners',
               search: { organisationId: first.organisationId, ...(programme ? { programme } : {}) },
             }
@@ -166,36 +206,41 @@ export function build(
       const imp = m.improvement(subset)
       const o = imp.overall
       return {
-        title: `Pre and post scores, ${PROGRAMME_LABELS[code]}`,
-        prose:
-          o.n === 0
+        title: x.ar
+          ? `الدرجات القبلية والبعدية، ${t(PROGRAMME_LABELS[code])}`
+          : `Pre and post scores, ${PROGRAMME_LABELS[code]}`,
+        prose: x.ar
+          ? o.n === 0
+            ? `لا توجد بعدُ درجات قبلية وبعدية مقترنة في ${t(PROGRAMME_LABELS[code])}.`
+            : `عدد متعلّمي ${t(PROGRAMME_LABELS[code])} الذين لديهم درجة قبلية وبعدية مقترنة: ${n(o.n)}. بلغ متوسط درجاتهم ${o.pre} قبل التعلّم و${o.post} بعده، أي بزيادة ${signed(o.gain)} نقطة مئوية (إصدار التقييم ${o.versions.join('، ')}). أكبر زيادة في الكفايات كانت في ${t([...imp.competencies].sort((a, b) => b.gain - a.gain)[0]?.label ?? '') || 'غير متاح'}.`
+          : o.n === 0
             ? `${PROGRAMME_LABELS[code]} has no paired pre and post scores yet.`
             : `${n(o.n)} ${PROGRAMME_LABELS[code]} learners have a paired pre and post score. They averaged ${o.pre} before and ${o.post} after: a gain of ${signed(o.gain)} percentage points (assessment version ${o.versions.join(', ')}). The largest competency gain is ${[...imp.competencies].sort((a, b) => b.gain - a.gain)[0]?.label ?? 'not available'}.`,
         chart: {
           type: 'grouped',
           unit: 'percent',
           series: [
-            { key: 'pre', label: 'Pre' },
-            { key: 'post', label: 'Post' },
+            { key: 'pre', label: t('Pre') },
+            { key: 'post', label: t('Post') },
           ],
-          data: imp.competencies.map((c) => ({ label: c.label, pre: c.pre, post: c.post })),
+          data: imp.competencies.map((c) => ({ label: t(c.label), pre: c.pre, post: c.post })),
         },
         table: {
           columns: [
-            { key: 'competency', header: 'Competency' },
-            { key: 'pre', header: 'Pre average', numeric: true },
-            { key: 'post', header: 'Post average', numeric: true },
-            { key: 'gain', header: 'Gain (pp)', numeric: true },
+            { key: 'competency', header: t('Competency') },
+            { key: 'pre', header: t('Pre average'), numeric: true },
+            { key: 'post', header: t('Post average'), numeric: true },
+            { key: 'gain', header: t('Gain (pp)'), numeric: true },
           ],
           rows: [
             ...imp.competencies.map((c) => ({
-              competency: c.label,
+              competency: t(c.label),
               pre: pctText(c.pre),
               post: pctText(c.post),
               gain: signed(c.gain),
             })),
             {
-              competency: 'Overall score',
+              competency: t('Overall score'),
               pre: pctText(o.pre),
               post: pctText(o.post),
               gain: signed(o.gain),
@@ -203,14 +248,17 @@ export function build(
           ],
         },
         filters: [
-          { label: 'Programme', value: PROGRAMME_LABELS[code] },
-          { label: 'Assessment version', value: o.versions.join(', ') || 'v1 / v1' },
+          { label: t('Programme'), value: t(PROGRAMME_LABELS[code]) },
+          {
+            label: t('Assessment version'),
+            value: o.versions.join(x.ar ? '، ' : ', ') || 'v1 / v1',
+          },
         ],
-        definition: `${METRICS.improvement.label}: ${METRICS.improvement.definition}`,
+        definition: defined(x, METRICS.improvement),
         period,
-        sampleSize: { label: 'Paired learners', value: o.n },
+        sampleSize: { label: t('Paired learners'), value: o.n },
         records: {
-          label: 'View assessment records',
+          label: t('View assessment records'),
           report: 'assessments',
           search: { programme: code },
         },
@@ -222,38 +270,49 @@ export function build(
       const total = backlog.reduce((sum, b) => sum + b.submissions, 0)
       const top = backlog[0]
       return {
-        title: 'Trainers with unmarked assignments',
-        prose: top
-          ? `${backlog.length} trainers have unmarked assignments: ${n(total)} submissions in total. ${top.trainerName} has the most (${top.submissions}, oldest waiting ${top.oldestDays} days). ${n(backlog.reduce((s, b) => s + b.overdue, 0))} submissions have waited more than ${THRESHOLDS.markingOverdueDays} days.`
-          : 'No trainer has unmarked assignments.',
+        title: t('Trainers with unmarked assignments'),
+        prose: !top
+          ? t('No trainer has unmarked assignments.')
+          : x.ar
+            ? `${x.count(backlog.length, TRAINERS)} لديهم مهام غير مصحّحة، بإجمالي ${x.count(total, SUBMISSIONS)}. لدى ${t(top.trainerName)} العدد الأكبر (${n(top.submissions)}، وأقدمها ينتظر منذ ${x.count(top.oldestDays, DAYS)}). ${x.count(
+                backlog.reduce((s, b) => s + b.overdue, 0),
+                SUBMISSIONS,
+              )} انتظرت أكثر من ${x.count(THRESHOLDS.markingOverdueDays, DAYS)}.`
+            : `${backlog.length} trainers have unmarked assignments: ${n(total)} submissions in total. ${top.trainerName} has the most (${top.submissions}, oldest waiting ${top.oldestDays} days). ${n(backlog.reduce((s, b) => s + b.overdue, 0))} submissions have waited more than ${THRESHOLDS.markingOverdueDays} days.`,
         chart: {
           type: 'bar',
-          label: 'Unmarked submissions',
+          label: t('Unmarked submissions'),
           unit: 'count',
-          data: backlog.map((b) => ({ label: b.trainerName, value: b.submissions })),
+          data: backlog.map((b) => ({ label: t(b.trainerName), value: b.submissions })),
         },
         table: {
           columns: [
-            { key: 'trainer', header: 'Trainer' },
-            { key: 'submissions', header: 'Unmarked', numeric: true },
-            { key: 'overdue', header: `Over ${THRESHOLDS.markingOverdueDays} days`, numeric: true },
-            { key: 'oldest', header: 'Oldest wait (days)', numeric: true },
-            { key: 'drafts', header: 'Draft session scores', numeric: true },
+            { key: 'trainer', header: t('Trainer') },
+            { key: 'submissions', header: t('Unmarked'), numeric: true },
+            {
+              key: 'overdue',
+              header: x.ar
+                ? `أكثر من ${x.count(THRESHOLDS.markingOverdueDays, DAYS)}`
+                : `Over ${THRESHOLDS.markingOverdueDays} days`,
+              numeric: true,
+            },
+            { key: 'oldest', header: t('Oldest wait (days)'), numeric: true },
+            { key: 'drafts', header: t('Draft session scores'), numeric: true },
           ],
           rows: backlog.map((b) => ({
-            trainer: `${b.trainerName} (${b.trainerCode})`,
+            trainer: `${t(b.trainerName)} (${b.trainerCode})`,
             submissions: b.submissions,
             overdue: b.overdue,
             oldest: b.oldestDays,
             drafts: b.draftScores,
           })),
         },
-        filters: programmeFilter(programme),
-        definition: `${METRICS.pendingAssessments.label}: ${METRICS.pendingAssessments.definition}`,
+        filters: programmeFilter(x, programme),
+        definition: defined(x, METRICS.pendingAssessments),
         period,
-        sampleSize: { label: 'Unmarked submissions', value: total },
+        sampleSize: { label: t('Unmarked submissions'), value: total },
         records: {
-          label: 'View pending submissions',
+          label: t('View pending submissions'),
           report: 'assignments',
           search: { view: 'pending', ...(programme ? { programme } : {}) },
         },
@@ -264,27 +323,31 @@ export function build(
       const byFormat = m.attendanceByFormat(facts, rows)
       const overall = m.attendanceRate(facts, rows)
       return {
-        title: 'Attendance by delivery format',
-        prose: `Overall attendance is ${pctText(overall.rate)} (${n(overall.present)} of ${n(overall.due)} due bookings). ${byFormat
-          .map((f) => `${f.label}: ${pctText(f.rate)} of ${n(f.due)}`)
-          .join('. ')}. Cancelled sessions are excluded.`,
+        title: t('Attendance by delivery format'),
+        prose: x.ar
+          ? `تبلغ نسبة الحضور الإجمالية ${pctText(overall.rate)} (${n(overall.present)} من أصل ${n(overall.due)} من الحجوزات المستحقة). ${byFormat
+              .map((f) => `${t(f.label)}: ${pctText(f.rate)} من ${n(f.due)}`)
+              .join('. ')}. الجلسات الملغاة مستثناة.`
+          : `Overall attendance is ${pctText(overall.rate)} (${n(overall.present)} of ${n(overall.due)} due bookings). ${byFormat
+              .map((f) => `${f.label}: ${pctText(f.rate)} of ${n(f.due)}`)
+              .join('. ')}. Cancelled sessions are excluded.`,
         chart: {
           type: 'column',
-          label: 'Attendance rate',
+          label: t('Attendance rate'),
           unit: 'percent',
-          data: byFormat.map((f) => ({ label: f.label, value: f.rate })),
+          data: byFormat.map((f) => ({ label: t(f.label), value: f.rate })),
         },
         table: {
           columns: [
-            { key: 'format', header: 'Format' },
-            { key: 'due', header: 'Due bookings', numeric: true },
-            { key: 'present', header: 'Attended or late', numeric: true },
-            { key: 'absent', header: 'Absent', numeric: true },
-            { key: 'excused', header: 'Excused', numeric: true },
-            { key: 'rate', header: 'Attendance rate', numeric: true },
+            { key: 'format', header: t('Format') },
+            { key: 'due', header: t('Due bookings'), numeric: true },
+            { key: 'present', header: t('Attended or late'), numeric: true },
+            { key: 'absent', header: t('Absent'), numeric: true },
+            { key: 'excused', header: t('Excused'), numeric: true },
+            { key: 'rate', header: t('Attendance rate'), numeric: true },
           ],
           rows: byFormat.map((f) => ({
-            format: f.label,
+            format: t(f.label),
             due: f.due,
             present: f.present,
             absent: f.absent,
@@ -292,11 +355,13 @@ export function build(
             rate: pctText(f.rate),
           })),
         },
-        filters: programmeFilter(programme),
-        definition: `${METRICS.attendanceRate.label}: ${METRICS.attendanceRate.definition}`,
-        period: `Sessions that have started by the demo reporting date (${ref}).`,
-        sampleSize: { label: 'Due bookings', value: overall.due },
-        records: { label: 'View sessions and attendance', report: 'sessions', search: {} },
+        filters: programmeFilter(x, programme),
+        definition: defined(x, METRICS.attendanceRate),
+        period: x.ar
+          ? `الجلسات التي بدأت حتى تاريخ التقرير التجريبي (${ref}).`
+          : `Sessions that have started by the demo reporting date (${ref}).`,
+        sampleSize: { label: t('Due bookings'), value: overall.due },
+        records: { label: t('View sessions and attendance'), report: 'sessions', search: {} },
       }
     }
 
@@ -315,37 +380,41 @@ export function build(
       )
       const earlier = a.length - certified - ready.length - awaiting.length
       return {
-        title: 'Program A certification readiness',
-        prose: `${n(ready.length)} Program A learners meet every certification condition and are ready for a certificate. ${n(awaiting.length)} more are one step away: their practical assignment is awaiting a trainer's review. ${n(certified)} already hold an issued certificate. Programs B and C do not certify.`,
+        title: t('Program A certification readiness'),
+        prose: x.ar
+          ? `عدد متعلّمي البرنامج A الذين استوفوا جميع شروط الاعتماد وأصبحوا جاهزين لإصدار الشهادة: ${n(ready.length)}. ويبعد ${n(awaiting.length)} من المتعلّمين خطوة واحدة فقط: مهمتهم العملية بانتظار مراجعة المدرّب. ويحمل ${n(certified)} من المتعلّمين شهادة صادرة بالفعل. لا يمنح البرنامجان B وC شهادات.`
+          : `${n(ready.length)} Program A learners meet every certification condition and are ready for a certificate. ${n(awaiting.length)} more are one step away: their practical assignment is awaiting a trainer's review. ${n(certified)} already hold an issued certificate. Programs B and C do not certify.`,
         chart: {
           type: 'column',
-          label: 'Program A enrolments',
+          label: t('Program A enrolments'),
           unit: 'count',
           data: [
-            { label: 'Certified', value: certified },
-            { label: 'Ready to issue', value: ready.length },
-            { label: 'Awaiting review', value: awaiting.length },
-            { label: 'Earlier stages', value: earlier },
+            { label: t('Certified'), value: certified },
+            { label: t('Ready to issue'), value: ready.length },
+            { label: t('Awaiting review'), value: awaiting.length },
+            { label: t('Earlier stages'), value: earlier },
           ],
         },
         table: {
           columns: [
-            { key: 'learner', header: 'Learner' },
-            { key: 'state', header: 'Readiness' },
-            { key: 'next', header: 'Remaining step' },
+            { key: 'learner', header: t('Learner') },
+            { key: 'state', header: t('Readiness') },
+            { key: 'next', header: t('Remaining step') },
           ],
           rows: [...ready, ...awaiting].slice(0, 12).map((row) => ({
-            learner: `${row.learnerName} (${row.learnerCode})`,
-            state: meetsAll(row) ? 'Ready to issue' : 'Awaiting review',
-            next: meetsAll(row) ? 'Issue certificate' : 'Assignment review',
+            learner: `${t(row.learnerName)} (${row.learnerCode})`,
+            state: t(meetsAll(row) ? 'Ready to issue' : 'Awaiting review'),
+            next: t(meetsAll(row) ? 'Issue certificate' : 'Assignment review'),
           })),
         },
-        filters: [{ label: 'Programme', value: 'Program A' }],
-        definition: `Ready = foundation quiz ${THRESHOLDS.foundationQuizPass}+, trainer-led session passed, practical assignment approved at ${THRESHOLDS.assignmentPass}+ and final assessment ${THRESHOLDS.finalAssessmentPass}+, with no issued certificate. ${METRICS.certificates.label}: ${METRICS.certificates.definition}`,
+        filters: [{ label: t('Programme'), value: t('Program A') }],
+        definition: x.ar
+          ? `جاهز = اختبار التأسيس ${THRESHOLDS.foundationQuizPass}+، واجتياز الجلسة بقيادة المدرّب، واعتماد المهمة العملية بدرجة ${THRESHOLDS.assignmentPass}+، والتقييم النهائي ${THRESHOLDS.finalAssessmentPass}+، دون شهادة صادرة. ${defined(x, METRICS.certificates)}`
+          : `Ready = foundation quiz ${THRESHOLDS.foundationQuizPass}+, trainer-led session passed, practical assignment approved at ${THRESHOLDS.assignmentPass}+ and final assessment ${THRESHOLDS.finalAssessmentPass}+, with no issued certificate. ${METRICS.certificates.label}: ${METRICS.certificates.definition}`,
         period,
-        sampleSize: { label: 'Program A enrolments', value: a.length },
+        sampleSize: { label: t('Program A enrolments'), value: a.length },
         records: {
-          label: 'View Program A awaiting review',
+          label: t('View Program A awaiting review'),
           report: 'program-a',
           search: { rowStatus: 'Awaiting review' },
         },
@@ -355,33 +424,37 @@ export function build(
     case 'inactive_two_weeks': {
       const inactive = m.inactiveLearners(rows, facts.asOf)
       const byProgramme = m.PROGRAMMES.map((code) => ({
-        label: PROGRAMME_LABELS[code],
+        label: t(PROGRAMME_LABELS[code]),
         value: inactive.filter((i) => i.row.programme === code).length,
       })).filter((d) => d.value > 0)
       return {
-        title: 'Learners inactive for two weeks',
-        prose: `${n(inactive.length)} learners with an open enrolment have had no recorded activity for ${THRESHOLDS.inactiveLearnerDays} days or more. ${byProgramme.map((d) => `${d.label}: ${n(d.value)}`).join(', ')}. The longest gap is ${inactive[0]?.days ?? 0} days.`,
-        chart: { type: 'column', label: 'Inactive learners', unit: 'count', data: byProgramme },
+        title: t('Learners inactive for two weeks'),
+        prose: x.ar
+          ? `${n(inactive.length)} من المتعلّمين ذوي التسجيل المفتوح لم يُسجَّل لهم أي نشاط منذ ${x.count(THRESHOLDS.inactiveLearnerDays, DAYS)} أو أكثر. ${byProgramme.map((d) => `${d.label}: ${n(d.value)}`).join('، ')}. أطول انقطاع ${x.count(inactive[0]?.days ?? 0, DAYS)}.`
+          : `${n(inactive.length)} learners with an open enrolment have had no recorded activity for ${THRESHOLDS.inactiveLearnerDays} days or more. ${byProgramme.map((d) => `${d.label}: ${n(d.value)}`).join(', ')}. The longest gap is ${inactive[0]?.days ?? 0} days.`,
+        chart: { type: 'column', label: t('Inactive learners'), unit: 'count', data: byProgramme },
         table: {
           columns: [
-            { key: 'learner', header: 'Learner' },
-            { key: 'programme', header: 'Programme' },
-            { key: 'stage', header: 'Current stage' },
-            { key: 'days', header: 'Days inactive', numeric: true },
+            { key: 'learner', header: t('Learner') },
+            { key: 'programme', header: t('Programme') },
+            { key: 'stage', header: t('Current stage') },
+            { key: 'days', header: t('Days inactive'), numeric: true },
           ],
           rows: inactive.slice(0, 12).map(({ row, days }) => ({
-            learner: `${row.learnerName} (${row.learnerCode})`,
-            programme: PROGRAMME_LABELS[row.programme],
-            stage: row.currentStage,
+            learner: `${t(row.learnerName)} (${row.learnerCode})`,
+            programme: t(PROGRAMME_LABELS[row.programme]),
+            stage: x.maybe(row.currentStage),
             days,
           })),
         },
-        filters: programmeFilter(programme),
-        definition: `${METRICS.inactiveLearners.label}: ${METRICS.inactiveLearners.definition}`,
-        period: `Activity up to the demo reporting date (${ref}).`,
-        sampleSize: { label: 'Inactive learners', value: inactive.length },
+        filters: programmeFilter(x, programme),
+        definition: defined(x, METRICS.inactiveLearners),
+        period: x.ar
+          ? `النشاط حتى تاريخ التقرير التجريبي (${ref}).`
+          : `Activity up to the demo reporting date (${ref}).`,
+        sampleSize: { label: t('Inactive learners'), value: inactive.length },
         records: {
-          label: 'View inactive learners',
+          label: t('View inactive learners'),
           report: 'learners',
           search: { view: 'inactive', ...(programme ? { programme } : {}) },
         },
@@ -398,35 +471,37 @@ export function build(
         )
       const top = scored.filter((row) => row.post?.score === scored[0]?.post?.score)
       return {
-        title: 'Best assessment scores',
-        prose: `${n(top.length)} learners share the top post-assessment score of ${scored[0]?.post?.score ?? 0}. The average post score across ${n(scored.length)} learners is ${m.improvement(scored).overall.post}.`,
+        title: t('Best assessment scores'),
+        prose: x.ar
+          ? `${n(top.length)} من المتعلّمين يتشاركون أعلى درجة في التقييم البعدي وهي ${scored[0]?.post?.score ?? 0}. ويبلغ متوسط الدرجة البعدية لدى ${n(scored.length)} من المتعلّمين ${m.improvement(scored).overall.post}.`
+          : `${n(top.length)} learners share the top post-assessment score of ${scored[0]?.post?.score ?? 0}. The average post score across ${n(scored.length)} learners is ${m.improvement(scored).overall.post}.`,
         chart: {
           type: 'column',
-          label: 'Learners',
+          label: t('Learners'),
           unit: 'count',
           data: [100, 80, 60, 40, 20, 0].map((score) => ({
-            label: `Score ${score}`,
+            label: x.ar ? `الدرجة ${score}` : `Score ${score}`,
             value: scored.filter((row) => row.post?.score === score).length,
           })),
         },
         table: {
           columns: [
-            { key: 'learner', header: 'Learner' },
-            { key: 'programme', header: 'Programme' },
-            { key: 'post', header: 'Post score', numeric: true },
+            { key: 'learner', header: t('Learner') },
+            { key: 'programme', header: t('Programme') },
+            { key: 'post', header: t('Post score'), numeric: true },
           ],
           rows: scored.slice(0, 10).map((row) => ({
-            learner: `${row.learnerName} (${row.learnerCode})`,
-            programme: PROGRAMME_LABELS[row.programme],
+            learner: `${t(row.learnerName)} (${row.learnerCode})`,
+            programme: t(PROGRAMME_LABELS[row.programme]),
             post: row.post?.score ?? null,
           })),
         },
-        filters: programmeFilter(programme),
-        definition: 'Latest submitted post-assessment score (percent) per enrolment.',
+        filters: programmeFilter(x, programme),
+        definition: t('Latest submitted post-assessment score (percent) per enrolment.'),
         period,
-        sampleSize: { label: 'Learners with a post score', value: scored.length },
+        sampleSize: { label: t('Learners with a post score'), value: scored.length },
         records: {
-          label: 'View assessment records',
+          label: t('View assessment records'),
           report: 'assessments',
           search: { sort: 'score', direction: 'desc' },
         },
@@ -440,42 +515,47 @@ export function build(
         .sort((a, b) => b.rate - a.rate || b.enrolments - a.enrolments)
         .slice(0, 5)
       return {
-        title: 'Highest completion rate by organisation',
-        prose: ranked[0]
-          ? `${ranked[0].organisationName} leads with ${pctText(ranked[0].rate)} completion (${n(ranked[0].completed)} of ${n(ranked[0].enrolments)}). Organisations with fewer than ${MIN_ORG_SAMPLE} enrolments are not ranked.`
-          : 'No organisation has enough enrolments to rank.',
+        title: t('Highest completion rate by organisation'),
+        prose: !ranked[0]
+          ? t('No organisation has enough enrolments to rank.')
+          : x.ar
+            ? `تتصدّر ${t(ranked[0].organisationName)} بمعدل إكمال ${pctText(ranked[0].rate)} (${n(ranked[0].completed)} من أصل ${n(ranked[0].enrolments)}). لا تُصنَّف الجهات التي لديها أقل من ${MIN_ORG_SAMPLE} تسجيلًا.`
+            : `${ranked[0].organisationName} leads with ${pctText(ranked[0].rate)} completion (${n(ranked[0].completed)} of ${n(ranked[0].enrolments)}). Organisations with fewer than ${MIN_ORG_SAMPLE} enrolments are not ranked.`,
         chart: {
           type: 'bar',
-          label: 'Completion rate',
+          label: t('Completion rate'),
           unit: 'percent',
-          data: ranked.map((o) => ({ label: o.organisationName, value: o.rate })),
+          data: ranked.map((o) => ({ label: t(o.organisationName), value: o.rate })),
         },
         table: {
           columns: [
-            { key: 'organisation', header: 'Organisation' },
-            { key: 'enrolments', header: 'Enrolments', numeric: true },
-            { key: 'completed', header: 'Completed', numeric: true },
-            { key: 'rate', header: 'Completion rate', numeric: true },
+            { key: 'organisation', header: t('Organisation') },
+            { key: 'enrolments', header: t('Enrolments'), numeric: true },
+            { key: 'completed', header: t('Completed'), numeric: true },
+            { key: 'rate', header: t('Completion rate'), numeric: true },
           ],
           rows: ranked.map((o) => ({
-            organisation: o.organisationName,
+            organisation: t(o.organisationName),
             enrolments: o.enrolments,
             completed: o.completed,
             rate: pctText(o.rate),
           })),
         },
         filters: [
-          ...programmeFilter(programme),
-          { label: 'Minimum sample', value: `${MIN_ORG_SAMPLE} enrolments` },
+          ...programmeFilter(x, programme),
+          {
+            label: t('Minimum sample'),
+            value: x.ar ? `${MIN_ORG_SAMPLE} تسجيلًا` : `${MIN_ORG_SAMPLE} enrolments`,
+          },
         ],
-        definition: `${METRICS.completionRate.label}: ${METRICS.completionRate.definition}`,
+        definition: defined(x, METRICS.completionRate),
         period,
         sampleSize: {
-          label: 'Enrolments in ranked organisations',
+          label: t('Enrolments in ranked organisations'),
           value: ranked.reduce((s, o) => s + o.enrolments, 0),
         },
         records: {
-          label: 'View completed enrolments',
+          label: t('View completed enrolments'),
           report: 'learners',
           search: { rowStatus: 'Completed' },
         },
@@ -490,39 +570,41 @@ export function build(
       const best = pairs[0]?.gain ?? 0
       const leaders = pairs.filter((p) => p.gain === best)
       return {
-        title: 'Largest improvement',
-        prose: `${n(leaders.length)} learners share the largest gain of ${signed(best)} percentage points between pre and post${leaders.some((l) => l.row.learnerCode === 'L0005') ? ', including Sara Mansour (60 to 100)' : ''}. The average gain across ${n(pairs.length)} paired learners is ${signed(m.improvement(pairs.map((p) => p.row)).overall.gain)} points.`,
+        title: t('Largest improvement'),
+        prose: x.ar
+          ? `${n(leaders.length)} من المتعلّمين يتشاركون أكبر زيادة وهي ${signed(best)} نقطة مئوية بين التقييمين القبلي والبعدي${leaders.some((l) => l.row.learnerCode === 'L0005') ? `، ومنهم ${t('Sara Mansour')} (من 60 إلى 100)` : ''}. ويبلغ متوسط الزيادة لدى ${n(pairs.length)} من المتعلّمين ذوي الدرجات المقترنة ${signed(m.improvement(pairs.map((p) => p.row)).overall.gain)} نقطة.`
+          : `${n(leaders.length)} learners share the largest gain of ${signed(best)} percentage points between pre and post${leaders.some((l) => l.row.learnerCode === 'L0005') ? ', including Sara Mansour (60 to 100)' : ''}. The average gain across ${n(pairs.length)} paired learners is ${signed(m.improvement(pairs.map((p) => p.row)).overall.gain)} points.`,
         chart: {
           type: 'column',
-          label: 'Learners',
+          label: t('Learners'),
           unit: 'count',
           data: [80, 60, 40, 20, 0].map((gain) => ({
-            label: `${signed(gain)} pp`,
+            label: x.ar ? `${signed(gain)} نقطة` : `${signed(gain)} pp`,
             value: pairs.filter((p) => p.gain === gain).length,
           })),
         },
         table: {
           columns: [
-            { key: 'learner', header: 'Learner' },
-            { key: 'programme', header: 'Programme' },
-            { key: 'pre', header: 'Pre', numeric: true },
-            { key: 'post', header: 'Post', numeric: true },
-            { key: 'gain', header: 'Gain (pp)', numeric: true },
+            { key: 'learner', header: t('Learner') },
+            { key: 'programme', header: t('Programme') },
+            { key: 'pre', header: t('Pre'), numeric: true },
+            { key: 'post', header: t('Post'), numeric: true },
+            { key: 'gain', header: t('Gain (pp)'), numeric: true },
           ],
           rows: pairs.slice(0, 10).map((p) => ({
-            learner: `${p.row.learnerName} (${p.row.learnerCode})`,
-            programme: PROGRAMME_LABELS[p.row.programme],
+            learner: `${t(p.row.learnerName)} (${p.row.learnerCode})`,
+            programme: t(PROGRAMME_LABELS[p.row.programme]),
             pre: p.row.pre?.score ?? null,
             post: p.row.post?.score ?? null,
             gain: signed(p.gain),
           })),
         },
-        filters: programmeFilter(programme),
-        definition: `${METRICS.improvement.label}: ${METRICS.improvement.definition}`,
+        filters: programmeFilter(x, programme),
+        definition: defined(x, METRICS.improvement),
         period,
-        sampleSize: { label: 'Paired learners', value: pairs.length },
+        sampleSize: { label: t('Paired learners'), value: pairs.length },
         records: {
-          label: 'View assessment records',
+          label: t('View assessment records'),
           report: 'assessments',
           search: { sort: 'improvement', direction: 'desc' },
         },

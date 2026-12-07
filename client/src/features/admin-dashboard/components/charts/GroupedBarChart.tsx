@@ -5,6 +5,7 @@ import {
   CATEGORY_AXIS_PROPS,
   GRID_PROPS,
   seriesColor,
+  useChartDirection,
   VALUE_AXIS_PROPS,
 } from '@/components/data/charts'
 import {
@@ -34,6 +35,7 @@ export function GroupedBarChart({
   valueFormatter?: (value: number) => string
   slots?: readonly number[]
 }) {
+  const dir = useChartDirection()
   const config = React.useMemo<ChartConfig>(() => {
     const next: ChartConfig = {}
     series.forEach((item, index) => {
@@ -47,13 +49,24 @@ export function GroupedBarChart({
     <ChartContainer config={config} className="aspect-auto w-full" style={{ height }}>
       <BarChart
         data={data as Array<Record<string, string | number>>}
-        margin={{ top: 20, right: 8, left: 0, bottom: 0 }}
+        margin={dir.margin({ top: 20, right: 8, left: 0, bottom: 0 })}
         barGap={4}
         barCategoryGap="22%"
       >
         <CartesianGrid {...GRID_PROPS} />
-        <XAxis dataKey="label" {...CATEGORY_AXIS_PROPS} interval={0} tick={{ fontSize: 11 }} />
-        <YAxis {...VALUE_AXIS_PROPS} domain={[0, 100]} tickFormatter={valueFormatter} />
+        <XAxis
+          dataKey="label"
+          {...CATEGORY_AXIS_PROPS}
+          {...dir.categoryXAxis}
+          interval={0}
+          tick={{ fontSize: 11 }}
+        />
+        <YAxis
+          {...VALUE_AXIS_PROPS}
+          {...dir.valueYAxis}
+          domain={[0, 100]}
+          tickFormatter={valueFormatter}
+        />
         <ChartTooltip
           cursor={{ fill: 'var(--muted)', fillOpacity: 0.5 }}
           content={<ChartTooltipContent indicator="dot" />}

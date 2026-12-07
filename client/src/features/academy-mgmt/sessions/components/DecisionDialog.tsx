@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -10,6 +11,7 @@ import {
 } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { tr } from '@/i18n/localised'
 import type { ChangeRequest } from '../queries/sessions.queries'
 
 /** Confirms an approve or decline, with an optional note that the learner also sees. */
@@ -26,25 +28,32 @@ export function DecisionDialog({
   onOpenChange: (open: boolean) => void
   onConfirm: (note: string | undefined) => void
 }) {
+  const { t, i18n } = useTranslation('mgmt')
   const [note, setNote] = useState('')
   useEffect(() => {
     if (request) setNote('')
   }, [request])
   const approve = decision === 'approved'
+  const names = {
+    name: tr(request?.learner.name, i18n.language),
+    title: tr(request?.session.title, i18n.language),
+  }
   return (
     <Dialog open={Boolean(request)} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{approve ? 'Approve this request?' : 'Decline this request?'}</DialogTitle>
+          <DialogTitle>
+            {approve ? t('sessions.decision.approveTitle') : t('sessions.decision.declineTitle')}
+          </DialogTitle>
           <DialogDescription>
             {approve
-              ? `${request?.learner.name}'s place on ${request?.session.title} is released and offered to the waitlist. They can then book another eligible session.`
-              : `${request?.learner.name} keeps their place on ${request?.session.title}.`}{' '}
-            They get an in-app notification and a simulated demo email.
+              ? t('sessions.decision.approveBody', names)
+              : t('sessions.decision.declineBody', names)}{' '}
+            {t('sessions.decision.notify')}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-2">
-          <Label htmlFor="decision-note">Note to the learner (optional)</Label>
+          <Label htmlFor="decision-note">{t('sessions.decision.noteLabel')}</Label>
           <Textarea
             id="decision-note"
             value={note}
@@ -54,10 +63,10 @@ export function DecisionDialog({
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t('sessions.decision.cancel')}
           </Button>
           <Button disabled={pending} onClick={() => onConfirm(note.trim() || undefined)}>
-            {approve ? 'Approve request' : 'Decline request'}
+            {approve ? t('sessions.decision.approveButton') : t('sessions.decision.declineButton')}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -4,12 +4,14 @@ import { useQuery } from '@tanstack/react-query'
 import { Plus, Route as RouteIcon } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { DemoBadge } from '@/components/layout/DemoBadge'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Stagger, StaggerItem } from '@/components/motion'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
+import { tr } from '@/i18n/localised'
 import { cn } from '@/lib/utils'
 import { pathsListQuery } from '../queries/paths.queries'
 import type { MatchPreview as MatchPreviewData, RuleRow } from '../types'
@@ -30,6 +32,7 @@ export function PathsOverview({
   programme: ProgrammeCode
   onProgrammeChange: (programme: ProgrammeCode) => void
 }) {
+  const { t, i18n } = useTranslation('integrations')
   const reduce = useReducedMotion()
   const query = useQuery(pathsListQuery())
   const [creating, setCreating] = useState(false)
@@ -42,17 +45,17 @@ export function PathsOverview({
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
-        title="Learning path management"
-        description="Several paths per programme, assigned by profile rules with explicit priority. Edit a draft, preview it with a learner's profile, then publish a new version."
+        title={t('paths.overview.title')}
+        description={t('paths.overview.description')}
         breadcrumbs={[
-          { label: 'Academy Management', to: '/admin/manage' },
-          { label: 'Learning path management' },
+          { label: t('paths.common.academyManagement'), to: '/admin/manage' },
+          { label: t('paths.overview.title') },
         ]}
         actions={
           <>
             <DemoBadge compact />
             <Button onClick={() => setCreating(true)} disabled={!query.data}>
-              <Plus aria-hidden /> New path variant
+              <Plus aria-hidden /> {t('paths.overview.newVariant')}
             </Button>
           </>
         }
@@ -60,7 +63,7 @@ export function PathsOverview({
 
       <div
         role="tablist"
-        aria-label="Programme"
+        aria-label={t('paths.overview.programmeTabs')}
         className="relative inline-flex w-fit gap-1 rounded-full border bg-card p-1 shadow-xs"
       >
         {PROGRAMMES.map((code) => {
@@ -88,7 +91,9 @@ export function PathsOverview({
                 />
               ) : null}
               <span className="relative">
-                {PROGRAMME_LABELS[code]}
+                {i18n.language === 'ar'
+                  ? t('paths.common.programmeLabel', { code })
+                  : PROGRAMME_LABELS[code]}
                 {count !== undefined ? (
                   <span
                     className={cn(
@@ -96,7 +101,7 @@ export function PathsOverview({
                       active ? 'text-white/75' : 'text-muted-foreground',
                     )}
                   >
-                    {count} {count === 1 ? 'path' : 'paths'}
+                    {t('paths.overview.pathCount', { count })}
                   </span>
                 ) : null}
               </span>
@@ -119,26 +124,34 @@ export function PathsOverview({
       ) : query.isError ? (
         <EmptyState
           variant="destructive"
-          title="Learning paths could not be loaded"
-          description={query.error.message}
-          action={<Button onClick={() => query.refetch()}>Try again</Button>}
+          title={t('paths.overview.loadError')}
+          description={tr(query.error.message, i18n.language)}
+          action={<Button onClick={() => query.refetch()}>{t('paths.common.retry')}</Button>}
         />
       ) : (
         <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <div className="grid gap-6">
             <div className="flex items-baseline justify-between gap-3">
-              <h2 className="font-display text-2xl text-ink">{PROGRAMME_TITLES[programme]}</h2>
+              <h2 className="font-display text-2xl text-ink">
+                {tr(PROGRAMME_TITLES[programme], i18n.language)}
+              </h2>
               <p className="text-sm text-muted-foreground">
-                {paths.length} {paths.length === 1 ? 'path' : 'paths'}, {rules.length} assignment{' '}
-                {rules.length === 1 ? 'rule' : 'rules'}
+                {t('paths.overview.summary', {
+                  paths: t('paths.overview.pathCount', { count: paths.length }),
+                  rules: t('paths.overview.ruleCount', { count: rules.length }),
+                })}
               </p>
             </div>
             {paths.length === 0 ? (
               <EmptyState
                 icon={RouteIcon}
-                title="No paths yet"
-                description="Create a path variant to start building this programme's journey."
-                action={<Button onClick={() => setCreating(true)}>New path variant</Button>}
+                title={t('paths.overview.emptyTitle')}
+                description={t('paths.overview.emptyDescription')}
+                action={
+                  <Button onClick={() => setCreating(true)}>
+                    {t('paths.overview.newVariant')}
+                  </Button>
+                }
               />
             ) : (
               <Stagger key={programme} className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
@@ -158,10 +171,9 @@ export function PathsOverview({
 
           <aside className="grid gap-4 rounded-xl border bg-card p-5 shadow-xs xl:sticky xl:top-20">
             <div className="grid gap-1">
-              <h2 className="font-display text-xl text-ink">Preview the match</h2>
+              <h2 className="font-display text-xl text-ink">{t('paths.overview.previewTitle')}</h2>
               <p className="text-sm text-muted-foreground">
-                Which path a learner receives under the published Program {programme} rules, and
-                why.
+                {t('paths.overview.previewBody', { programme })}
               </p>
             </div>
             <MatchPreview key={programme} programme={programme} onOverride={setOverriding} />

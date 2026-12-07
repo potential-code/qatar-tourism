@@ -2,6 +2,7 @@ import { cancellationModalCopy, rescheduleModalCopy } from '@shared/content/noti
 import { Link } from '@tanstack/react-router'
 import { CheckCircle2, Mail } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 import { SimulatedTag } from '@/components/layout/SimulatedTag'
 import { spring } from '@/components/motion/variants'
 import { Button } from '@/components/ui/button'
@@ -13,6 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { tr } from '@/i18n/localised'
 import { qatarRange } from '@/lib/format/qatar-time'
 
 export type ChangeResult = {
@@ -41,12 +43,25 @@ export function ChangeResultModal({
   onClose: () => void
 }) {
   const reduce = useReducedMotion()
+  const { t, i18n } = useTranslation('trainer')
+  const lang = i18n.language
   if (!result) return null
   const copy =
     result.kind === 'reschedule'
       ? rescheduleModalCopy(result.affected)
       : cancellationModalCopy(result.affected)
   const [headline, ...rest] = copy.split('. ')
+  // English is the brief §11 copy verbatim; Arabic has its own keys with the same meaning.
+  const title =
+    lang === 'ar'
+      ? t(
+          result.kind === 'reschedule'
+            ? 'sessions.result.rescheduledTitle'
+            : 'sessions.result.cancelledTitle',
+        )
+      : `${headline}.`
+  const body =
+    lang === 'ar' ? t('sessions.result.body', { count: result.affected }) : rest.join('. ')
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -60,48 +75,40 @@ export function ChangeResultModal({
           >
             <CheckCircle2 aria-hidden className="size-7" />
           </motion.span>
-          <DialogTitle className="font-display text-2xl font-normal">{headline}.</DialogTitle>
-          <DialogDescription className="text-ink-soft">{rest.join('. ')}</DialogDescription>
+          <DialogTitle className="font-display text-2xl font-normal">{title}</DialogTitle>
+          <DialogDescription className="text-ink-soft">{body}</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-2 rounded-xl bg-sand p-4 text-sm text-ink-soft">
           <p className="flex items-center gap-2">
-            <Mail aria-hidden className="size-4 text-teal" /> Event {result.eventId}
-            <SimulatedTag label="Demo email, not sent" />
+            <Mail aria-hidden className="size-4 text-teal" />{' '}
+            {t('sessions.result.event', { eventId: result.eventId })}
+            <SimulatedTag label={t('sessions.result.demoEmail')} />
           </p>
           {result.waitlistNotified > 0 ? (
-            <p>
-              {result.waitlistNotified} waitlisted learners received a separate waitlist update.
-            </p>
+            <p>{t('sessions.result.waitlist', { count: result.waitlistNotified })}</p>
           ) : null}
-          {result.replayed ? (
-            <p>
-              This change was already confirmed. Nothing new was sent, so no learner received a
-              duplicate.
-            </p>
-          ) : null}
+          {result.replayed ? <p>{t('sessions.result.replayed')}</p> : null}
           {result.conflicts && result.conflicts.length > 0 ? (
-            <p>
-              Booking conflicts at the new time: {result.conflicts.join(', ')}. They can confirm or
-              choose another eligible session in My sessions.
-            </p>
+            <p>{t('sessions.result.conflicts', { names: result.conflicts.join(', ') })}</p>
           ) : null}
           {result.alternatives ? (
             result.alternatives.length > 0 ? (
               <div>
-                <p className="font-medium text-ink">Alternatives offered to learners</p>
+                <p className="font-medium text-ink">{t('sessions.result.alternatives')}</p>
                 <ul className="mt-1 list-disc ps-5">
                   {result.alternatives.map((a) => (
                     <li key={a.id}>
-                      {a.title}, {qatarRange(a.startsAt, a.endsAt)}, {a.seatsRemaining} seats left
+                      {t('sessions.result.alternative', {
+                        title: tr(a.title, lang),
+                        range: qatarRange(a.startsAt, a.endsAt),
+                        count: a.seatsRemaining,
+                      })}
                     </li>
                   ))}
                 </ul>
               </div>
             ) : (
-              <p>
-                No other open sessions in this programme right now. Learners will see new sessions
-                as they are published.
-              </p>
+              <p>{t('sessions.result.noAlternatives')}</p>
             )
           ) : null}
         </div>
@@ -112,7 +119,7 @@ export function ChangeResultModal({
               params={{ sessionId: result.sessionId }}
               onClick={onClose}
             >
-              View affected learners
+              {t('sessions.result.viewAffected')}
             </Link>
           </Button>
           <Button asChild>
@@ -121,7 +128,7 @@ export function ChangeResultModal({
               search={{ eventId: result.eventId }}
               onClick={onClose}
             >
-              View notification log
+              {t('sessions.result.viewLog')}
             </Link>
           </Button>
         </DialogFooter>

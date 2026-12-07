@@ -1,7 +1,9 @@
 import { PROGRAMME_LABELS } from '@shared/schemas/admin-labels'
 import { CalendarCheck, ClipboardList, Hourglass, MonitorPlay, Users } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Meter } from '@/components/data'
 import { EmptyState } from '@/components/ui/empty-state'
+import { tr } from '@/i18n/localised'
 import { qatarDateTime } from '@/lib/format/qatar-time'
 import type { Overview } from '../../queries/analytics.queries'
 import { count } from '../../utils/format'
@@ -21,11 +23,12 @@ export function OperationsPanels({ data, openReport }: { data: Overview; openRep
 }
 
 function CapacityPanel({ data, openReport }: { data: Overview; openReport: OpenReport }) {
+  const { t, i18n } = useTranslation('admin')
   const sessions = data.nearingCapacity
   return (
     <PanelCard
-      title="Sessions nearing capacity"
-      description="Upcoming sessions at 80% of seats or more."
+      title={t('capacity.title')}
+      description={t('capacity.description')}
       info={{
         label: data.definitions.sessionsNearingCapacity.label,
         definition: data.definitions.sessionsNearingCapacity.definition,
@@ -36,8 +39,8 @@ function CapacityPanel({ data, openReport }: { data: Overview; openReport: OpenR
         <EmptyState
           size="sm"
           icon={CalendarCheck}
-          title="Plenty of seats"
-          description="No upcoming session in this cohort is above 80% full."
+          title={t('capacity.emptyTitle')}
+          description={t('capacity.emptyBody')}
         />
       ) : (
         <ul className="grid gap-4">
@@ -47,17 +50,22 @@ function CapacityPanel({ data, openReport }: { data: Overview; openReport: OpenR
                 label={
                   <span className="flex items-center gap-1.5">
                     {s.format === 'online' ? (
-                      <MonitorPlay className="size-3.5 text-teal" aria-label="Online" />
+                      <MonitorPlay
+                        className="size-3.5 text-teal"
+                        aria-label={t('capacity.online')}
+                      />
                     ) : (
-                      <Users className="size-3.5 text-teal" aria-label="In person" />
+                      <Users className="size-3.5 text-teal" aria-label={t('capacity.inPerson')} />
                     )}
-                    <span className="truncate">{s.title}</span>
+                    <span className="truncate">{tr(s.title, i18n.language)}</span>
                   </span>
                 }
                 value={s.confirmed}
                 max={s.capacity}
-                toneLabel={s.confirmed >= s.capacity ? 'Full' : 'Nearly full'}
-                caption={`${s.code} · ${qatarDateTime(s.startsAt, { year: false })} · ${s.confirmed} of ${s.capacity} seats${s.waitlisted ? ` · ${s.waitlisted} waitlisted` : ''}`}
+                toneLabel={
+                  s.confirmed >= s.capacity ? t('capacity.full') : t('capacity.nearlyFull')
+                }
+                caption={`${s.code} · ${qatarDateTime(s.startsAt, { year: false })} · ${t('capacity.seats', { confirmed: s.confirmed, capacity: s.capacity })}${s.waitlisted ? ` · ${t('capacity.waitlisted', { value: s.waitlisted })}` : ''}`}
               />
             </li>
           ))}
@@ -65,15 +73,15 @@ function CapacityPanel({ data, openReport }: { data: Overview; openReport: OpenR
       )}
       {data.nextFullest.length ? (
         <div className="mt-5 border-t pt-4">
-          <p className="mb-3 text-xs font-medium text-muted-foreground">Next most booked</p>
+          <p className="mb-3 text-xs font-medium text-muted-foreground">{t('capacity.nextMost')}</p>
           <ul className="grid gap-3">
             {data.nextFullest.map((s) => (
               <li key={s.sessionId}>
                 <Meter
-                  label={<span className="truncate text-xs">{s.title}</span>}
+                  label={<span className="truncate text-xs">{tr(s.title, i18n.language)}</span>}
                   value={s.confirmed}
                   max={s.capacity}
-                  caption={`${s.code} · ${qatarDateTime(s.startsAt, { year: false, label: false })} · ${s.confirmed} of ${s.capacity} seats`}
+                  caption={`${s.code} · ${qatarDateTime(s.startsAt, { year: false, label: false })} · ${t('capacity.seats', { confirmed: s.confirmed, capacity: s.capacity })}`}
                 />
               </li>
             ))}
@@ -81,19 +89,20 @@ function CapacityPanel({ data, openReport }: { data: Overview; openReport: OpenR
         </div>
       ) : null}
       <PanelLink onClick={() => openReport('sessions', { view: 'upcoming' })}>
-        View upcoming sessions
+        {t('capacity.view')}
       </PanelLink>
     </PanelCard>
   )
 }
 
 function BacklogPanel({ data, openReport }: { data: Overview; openReport: OpenReport }) {
+  const { t, i18n } = useTranslation('admin')
   const rows = data.backlog
   const max = Math.max(1, ...rows.map((r) => r.total))
   return (
     <PanelCard
-      title="Trainer marking backlog"
-      description="Submissions and draft session scores awaiting each trainer."
+      title={t('backlog.title')}
+      description={t('backlog.description')}
       info={{
         label: data.definitions.markingBacklog.label,
         definition: data.definitions.markingBacklog.definition,
@@ -104,8 +113,8 @@ function BacklogPanel({ data, openReport }: { data: Overview; openReport: OpenRe
         <EmptyState
           size="sm"
           icon={ClipboardList}
-          title="Nothing to mark"
-          description="Every submission in this cohort has been marked."
+          title={t('backlog.emptyTitle')}
+          description={t('backlog.emptyBody')}
         />
       ) : (
         <ul className="grid gap-3">
@@ -114,7 +123,7 @@ function BacklogPanel({ data, openReport }: { data: Overview; openReport: OpenRe
               key={r.trainerId}
               className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1"
             >
-              <span className="truncate text-sm text-ink">{r.trainerName}</span>
+              <span className="truncate text-sm text-ink">{tr(r.trainerName, i18n.language)}</span>
               <span className="text-sm font-semibold tabular-nums">{r.total}</span>
               <div className="col-span-2 h-1.5 overflow-hidden rounded-full bg-maroon-mist">
                 <div
@@ -123,27 +132,31 @@ function BacklogPanel({ data, openReport }: { data: Overview; openReport: OpenRe
                 />
               </div>
               <span className="col-span-2 text-[11px] text-muted-foreground">
-                {r.submissions} submissions, {r.draftScores} draft scores · oldest {r.oldestDays}{' '}
-                days
-                {r.overdue ? ` · ${r.overdue} overdue` : ''}
+                {t('backlog.detail', {
+                  submissions: r.submissions,
+                  drafts: r.draftScores,
+                  days: r.oldestDays,
+                })}
+                {r.overdue ? t('backlog.overdue', { value: r.overdue }) : ''}
               </span>
             </li>
           ))}
         </ul>
       )}
       <PanelLink onClick={() => openReport('assignments', { view: 'pending' })}>
-        View pending submissions
+        {t('backlog.view')}
       </PanelLink>
     </PanelCard>
   )
 }
 
 function InactivePanel({ data, openReport }: { data: Overview; openReport: OpenReport }) {
+  const { t, i18n } = useTranslation('admin')
   const { count: total, sample } = data.inactive
   return (
     <PanelCard
-      title="Learners inactive 14 days"
-      description="Open enrolments with no recorded activity for two weeks."
+      title={t('inactive.title')}
+      description={t('inactive.description')}
       info={{
         label: data.definitions.inactiveLearners.label,
         definition: data.definitions.inactiveLearners.definition,
@@ -153,7 +166,7 @@ function InactivePanel({ data, openReport }: { data: Overview; openReport: OpenR
       <p className="font-display text-5xl leading-none font-light tabular-nums text-maroon-deep">
         {count(total)}
       </p>
-      <p className="mt-1 text-sm text-muted-foreground">learners to re-engage</p>
+      <p className="mt-1 text-sm text-muted-foreground">{t('inactive.caption')}</p>
       {sample.length ? (
         <ul className="mt-4 grid gap-2">
           {sample.map((s) => (
@@ -162,21 +175,21 @@ function InactivePanel({ data, openReport }: { data: Overview; openReport: OpenR
               className="flex items-center justify-between gap-2 text-sm"
             >
               <span className="min-w-0 truncate">
-                <span className="font-medium text-ink">{s.learnerName}</span>{' '}
+                <span className="font-medium text-ink">{tr(s.learnerName, i18n.language)}</span>{' '}
                 <span className="text-xs text-muted-foreground">
-                  {s.learnerCode} · {PROGRAMME_LABELS[s.programme]}
+                  {s.learnerCode} · {tr(PROGRAMME_LABELS[s.programme], i18n.language)}
                 </span>
               </span>
               <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
                 <Hourglass className="size-3" aria-hidden />
-                {s.days} days
+                {t('inactive.days', { count: s.days })}
               </span>
             </li>
           ))}
         </ul>
       ) : null}
       <PanelLink onClick={() => openReport('learners', { view: 'inactive' })}>
-        View inactive learners
+        {t('inactive.view')}
       </PanelLink>
     </PanelCard>
   )

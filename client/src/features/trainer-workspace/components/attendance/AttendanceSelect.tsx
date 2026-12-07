@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { ATTENDANCE_LABEL } from '@/features/sessions/utils/session-labels'
+import { useSessionLabels } from '../../utils/labels'
 
 export function AttendanceSelect({
   value,
@@ -19,6 +19,7 @@ export function AttendanceSelect({
   disabled?: boolean
   label: string
 }) {
+  const labels = useSessionLabels()
   return (
     <Select value={value} onValueChange={(v) => onChange(v as AttendanceValue)} disabled={disabled}>
       <SelectTrigger className="h-9 w-36" aria-label={label}>
@@ -27,7 +28,7 @@ export function AttendanceSelect({
       <SelectContent>
         {ATTENDANCE_VALUES.map((v) => (
           <SelectItem key={v} value={v}>
-            {ATTENDANCE_LABEL[v]}
+            {labels.attendance(v)}
           </SelectItem>
         ))}
       </SelectContent>

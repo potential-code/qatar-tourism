@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PersonAvatar } from '@/components/data/PersonAvatar'
 import { SimulatedTag } from '@/components/layout/SimulatedTag'
+import { tr } from '@/i18n/localised'
 import { cn } from '@/lib/utils'
 import { useSessionFormat } from '../hooks/useSessionFormat'
 import type { SessionInfo } from '../types'
@@ -29,7 +30,8 @@ function Fact({
 
 /** Every booking fact the brief asks for (§6): date, Qatar time, duration, format, place, trainer, seats, prerequisite. */
 export function SessionFacts({ session, className }: { session: SessionInfo; className?: string }) {
-  const { t } = useTranslation('sessions')
+  const { t, i18n } = useTranslation('sessions')
+  const lang = i18n.language
   const format = useSessionFormat()
   const local = format.localHint(session.startsAt)
   const Format = session.format === 'online' ? MonitorPlay : MapPin
@@ -47,7 +49,9 @@ export function SessionFacts({ session, className }: { session: SessionInfo; cla
         {session.format === 'online' ? (
           <SimulatedTag label={t('facts.simulatedRoom')} className="mt-1" />
         ) : session.accessNote ? (
-          <span className="block text-xs text-muted-foreground">{session.accessNote}</span>
+          <span className="block text-xs text-muted-foreground">
+            {tr(session.accessNote, lang)}
+          </span>
         ) : null}
       </Fact>
       <Fact icon={Users} label={t('facts.seats')}>
@@ -65,15 +69,18 @@ export function SessionFacts({ session, className }: { session: SessionInfo; cla
       <Fact icon={Lock} label={t('facts.prerequisite')}>
         {session.prerequisite === 'a_level1_complete'
           ? t('facts.level1')
-          : (session.prerequisite ?? t('facts.none'))}
+          : (tr(session.prerequisite, lang) ?? t('facts.none'))}
       </Fact>
       <div className="flex items-center gap-3">
         <PersonAvatar name={session.trainer.name} src={session.trainer.avatarPath} tone="maroon" />
         <div className="min-w-0">
           <p className="text-xs text-muted-foreground">{t('facts.trainer')}</p>
           <p className="truncate text-sm text-ink">
-            {session.trainer.name}
-            <span className="text-muted-foreground">, {session.trainer.headline}</span>
+            {tr(session.trainer.name, lang)}
+            <span className="text-muted-foreground">
+              {t('location.sep')}
+              {tr(session.trainer.headline, lang)}
+            </span>
           </p>
         </div>
       </div>

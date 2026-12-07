@@ -1,0 +1,76 @@
+{
+  "inbox": {
+    "title": "Notifications",
+    "unreadLabel": "Notifications, {{n}} unread",
+    "markAll": "Mark all read",
+    "loadFailed": "Notifications could not be loaded.",
+    "tryAgain": "Try again",
+    "empty": "You have no notifications yet.",
+    "unread": "Unread: ",
+    "demoEmail": "A matching demo email is generated for each message. No external emails are sent."
+  },
+  "delivery": {
+    "simulated": "Simulated",
+    "queued": "Queued",
+    "sent": "Delivered in app",
+    "failed": "Failed",
+    "simulatedEmail": "Simulated: no email sent"
+  },
+  "kind": {
+    "session_rescheduled": "Session rescheduled",
+    "session_cancelled": "Session cancelled",
+    "session_waitlist_update": "Waitlist update",
+    "waitlist_promoted": "Waitlist seat confirmed"
+  },
+  "event": {
+    "label": "Event {{id}}",
+    "learners_one": "{{count}} learners",
+    "learners_other": "{{count}} learners",
+    "example": "Example message. Each learner receives it with their own name.",
+    "messagesFor": "Messages for event {{id}}",
+    "columns": {
+      "learnerId": "Learner ID",
+      "displayName": "Display name",
+      "channel": "Channel",
+      "deliveryState": "Delivery state",
+      "read": "Read"
+    },
+    "channelEmail": "Demo email",
+    "channelInApp": "In-app",
+    "read": "Read",
+    "unread": "Unread",
+    "notApplicable": "Not applicable"
+  },
+  "log": {
+    "title": "Notification log",
+    "breadcrumbSessions": "My sessions",
+    "description": "In-app notifications and demo emails created by session changes, with their delivery state.",
+    "simulatedNote": "Demo emails have been generated in the notification log; no external emails were sent.",
+    "eventChip": "Event {{id}}",
+    "clearEvent": "Clear event filter",
+    "oneSession": "One session only",
+    "clearSession": "Clear session filter",
+    "statEvents": "Events",
+    "statInApp": "In-app notifications",
+    "statEmails": "Demo emails, simulated",
+    "statEmailsHint": "Not sent to any inbox",
+    "emptyTitle": "No notifications yet",
+    "emptyBody": "Reschedule or cancel a session and the messages it creates appear here."
+  },
+  "demoControls": {
+    "switchPortal": "Switch portal",
+    "switchHint": "Presenter aid. Signs in as a seeded demo account; not part of public registration.",
+    "learners": "Learners",
+    "trainers": "Trainers",
+    "admin": "Academy admin",
+    "current": "current",
+    "switched": "Signed in as {{name}} for the demo.",
+    "switchFailed": "The demo account could not be opened. Try again.",
+    "reset": "Reset demo",
+    "resetTitle": "Reset demo data?",
+    "resetBody": "This restores every fictional record to the original snapshot. Changes made during the walkthrough, including new learners, assessments, bookings, marks and notifications, are replaced. No real data is affected.",
+    "resetDone": "Demo data reset",
+    "resetSignedOut": "Demo data reset. The account you registered is not in the snapshot, so sign in again.",
+    "resetFailed": "The demo data could not be reset. Nothing was changed."
+  }
+}

@@ -439,5 +439,16 @@
       },
       "disclaimer": "SAMPLE — NOT VALID. A dummy status page for a training completion record with fictional data. It is not a guide licence, permit or official qualification."
     }
+  },
+  "licenceReview": {
+    "button": "Request licence review in CRM",
+    "pending": "Review request pending until the CRM acknowledges it. Training results do not change the licence.",
+    "title": "Request licence review",
+    "description": "Sends a simulated review request to the CRM, which stays the authority for licence status. The request stays pending until the CRM acknowledges it. Passing training does not grant a licence.",
+    "confirm": "Send request to CRM",
+    "sent": "Review request sent (simulated)",
+    "sentBody": "Pending until the CRM acknowledges it. Added to the CRM sync log.",
+    "failed": "The request could not be sent",
+    "statusLabel": "Status to review"
   }
 }

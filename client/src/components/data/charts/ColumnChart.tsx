@@ -15,7 +15,14 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart'
 import { exactNumber } from '@/lib/analytics/format'
-import { BAR_RADIUS, CATEGORY_AXIS_PROPS, GRID_PROPS, MAX_BAR_SIZE, VALUE_AXIS_PROPS } from './axes'
+import {
+  BAR_RADIUS,
+  CATEGORY_AXIS_PROPS,
+  GRID_PROPS,
+  MAX_BAR_SIZE,
+  useChartDirection,
+  VALUE_AXIS_PROPS,
+} from './axes'
 import { columnCapLabel } from './labels'
 import { seriesColor } from './palette'
 
@@ -49,13 +56,21 @@ export function ColumnChart({
     [label, color.light, color.dark],
   )
   const CapLabel = React.useMemo(() => columnCapLabel(valueFormatter), [valueFormatter])
+  const dir = useChartDirection()
 
   return (
     <ChartContainer config={config} className="aspect-auto w-full" style={{ height }}>
-      <BarChart data={data as ColumnDatum[]} margin={{ top: 20, right: 12, left: 0, bottom: 0 }}>
+      <BarChart
+        data={data as ColumnDatum[]}
+        margin={dir.margin({ top: 20, right: 12, left: 0, bottom: 0 })}
+      >
         <CartesianGrid {...GRID_PROPS} />
-        <XAxis dataKey="label" {...CATEGORY_AXIS_PROPS} />
-        <YAxis {...VALUE_AXIS_PROPS} tickFormatter={(value: number) => valueFormatter(value)} />
+        <XAxis dataKey="label" {...CATEGORY_AXIS_PROPS} {...dir.categoryXAxis} />
+        <YAxis
+          {...VALUE_AXIS_PROPS}
+          {...dir.valueYAxis}
+          tickFormatter={(value: number) => valueFormatter(value)}
+        />
         <ChartTooltip
           cursor={{ fill: 'hsl(var(--muted))', fillOpacity: 0.5 }}
           content={<ChartTooltipContent indicator="dot" />}

@@ -1,8 +1,8 @@
 import type { SessionStatus } from '@shared/constants'
 import { Ban, CalendarCheck2, CheckCheck, FilePen, Users } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { STATUS_LABEL } from '@/features/sessions/utils/session-labels'
 import { cn } from '@/lib/utils'
+import { useSessionLabels } from '../../utils/labels'
 
 const STYLE: Record<SessionStatus, { className: string; icon: typeof Ban }> = {
   draft: { className: 'border-stone bg-sand-deep text-ink-soft', icon: FilePen },
@@ -21,9 +21,10 @@ export function SessionStatusBadge({
   className?: string
 }) {
   const { className: tone, icon: Icon } = STYLE[status]
+  const labels = useSessionLabels()
   return (
     <Badge variant="outline" className={cn(tone, className)}>
-      <Icon aria-hidden /> {STATUS_LABEL[status]}
+      <Icon aria-hidden /> {labels.status(status)}
     </Badge>
   )
 }

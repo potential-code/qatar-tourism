@@ -39,7 +39,11 @@ export function CompetencySummary({
   } else if (baseline !== null) {
     const focus = data.filter((d) => d.baseline !== null && d.baseline < MAX)
     if (focus.length > 0) {
-      parts.push(t('progress.chart.summaryFocus', { names: focus.map(name).join(', ') }))
+      parts.push(
+        t('progress.chart.summaryFocus', {
+          names: focus.map(name).join(t('progress.chart.listSep')),
+        }),
+      )
     }
   }
   if (parts.length === 0) return null

@@ -27,6 +27,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useRefreshSession, useSession } from '@/hooks/useSession'
+import { tr } from '@/i18n/localised'
 import {
   type FacilitatorTargetView,
   facilitatorQuery,
@@ -46,7 +47,7 @@ const ICON: Record<string, typeof UserRound> = {
  * the administrator. A presenter aid, logged in DEVIATIONS.md (7 Dec 2026).
  */
 export function DemoControls() {
-  const { t } = useTranslation('learner')
+  const { t, i18n } = useTranslation('notifications')
   const { session, role } = useSession()
   const userId = session?.user.id
   const { data } = useQuery({ ...facilitatorQuery(userId ?? ''), enabled: Boolean(userId) })
@@ -65,10 +66,10 @@ export function DemoControls() {
       // The next user must not see the previous user's cached data.
       queryClient.clear()
       await refreshSession()
-      toast.success(t('shell.demo.switched', { name: result.name }))
+      toast.success(t('demoControls.switched', { name: tr(result.name, i18n.language) }))
       router.history.push(ROLE_HOME[result.role as Role] ?? '/')
     } catch {
-      toast.error(t('shell.demo.switchFailed'))
+      toast.error(t('demoControls.switchFailed'))
     }
   }
 
@@ -79,21 +80,21 @@ export function DemoControls() {
       queryClient.clear()
       await refreshSession()
       if (result.signedOut) {
-        toast.success(t('shell.demo.resetSignedOut'))
+        toast.success(t('demoControls.resetSignedOut'))
         router.history.push('/login')
         return
       }
-      toast.success(t('shell.demo.resetDone'))
+      toast.success(t('demoControls.resetDone'))
       router.history.push(role ? ROLE_HOME[role as Role] : '/')
     } catch {
-      toast.error(t('shell.demo.resetFailed'))
+      toast.error(t('demoControls.resetFailed'))
     }
   }
 
   const groups = [
-    { label: t('shell.demo.learners'), role: 'learner' },
-    { label: t('shell.demo.trainers'), role: 'trainer' },
-    { label: t('shell.demo.admin'), role: 'admin' },
+    { label: t('demoControls.learners'), role: 'learner' },
+    { label: t('demoControls.trainers'), role: 'trainer' },
+    { label: t('demoControls.admin'), role: 'admin' },
   ].map((g) => ({ ...g, items: data.targets.filter((x) => x.role === g.role) }))
 
   return (
@@ -110,15 +111,15 @@ export function DemoControls() {
             ) : (
               <ArrowLeftRight aria-hidden />
             )}
-            <span className="sr-only lg:not-sr-only">{t('shell.demo.switchPortal')}</span>
+            <span className="sr-only lg:not-sr-only">{t('demoControls.switchPortal')}</span>
             <ChevronDown aria-hidden className="size-3.5" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="max-h-[70dvh] w-80 overflow-y-auto">
           <DropdownMenuLabel className="grid gap-0.5">
-            <span className="font-medium">{t('shell.demo.switchPortal')}</span>
+            <span className="font-medium">{t('demoControls.switchPortal')}</span>
             <span className="text-xs font-normal text-muted-foreground">
-              {t('shell.demo.switchHint')}
+              {t('demoControls.switchHint')}
             </span>
           </DropdownMenuLabel>
           {groups.map((group) =>
@@ -145,7 +146,7 @@ export function DemoControls() {
                       )}
                       <span className="grid gap-0.5">
                         <span className="font-medium">
-                          {target.name}
+                          {tr(target.name, i18n.language)}
                           {target.code ? (
                             <span className="ms-1.5 text-xs text-muted-foreground">
                               {target.code}
@@ -153,12 +154,12 @@ export function DemoControls() {
                           ) : null}
                           {current ? (
                             <span className="ms-1.5 text-xs text-teal">
-                              {t('shell.demo.current')}
+                              {t('demoControls.current')}
                             </span>
                           ) : null}
                         </span>
                         <span className="text-xs text-muted-foreground">
-                          {target.description}
+                          {tr(target.description, i18n.language)}
                         </span>
                       </span>
                     </DropdownMenuItem>
@@ -176,14 +177,14 @@ export function DemoControls() {
         onClick={() => setConfirming(true)}
       >
         <RotateCcw aria-hidden />
-        <span className="sr-only lg:not-sr-only">{t('shell.demo.reset')}</span>
+        <span className="sr-only lg:not-sr-only">{t('demoControls.reset')}</span>
       </Button>
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}
-        title={t('shell.demo.resetTitle')}
-        description={t('shell.demo.resetBody')}
-        confirmLabel={t('shell.demo.reset')}
+        title={t('demoControls.resetTitle')}
+        description={t('demoControls.resetBody')}
+        confirmLabel={t('demoControls.reset')}
         pending={reset.isPending}
         onConfirm={() => void doReset()}
       />

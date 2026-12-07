@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   Select,
   SelectContent,
@@ -14,9 +15,9 @@ export function OptionSelect({
   value,
   onChange,
   options,
-  placeholder = 'Select',
+  placeholder,
   allowNone,
-  noneLabel = 'Any',
+  noneLabel,
   className,
   ariaLabel,
 }: {
@@ -30,6 +31,7 @@ export function OptionSelect({
   className?: string
   ariaLabel?: string
 }) {
+  const { t } = useTranslation('mgmt')
   return (
     <Select
       value={value ?? (allowNone ? NONE : undefined)}
@@ -40,10 +42,12 @@ export function OptionSelect({
         className={className ?? 'h-10 rounded-lg bg-white'}
         aria-label={ariaLabel}
       >
-        <SelectValue placeholder={placeholder} />
+        <SelectValue placeholder={placeholder ?? t('hub.select.placeholder')} />
       </SelectTrigger>
       <SelectContent>
-        {allowNone ? <SelectItem value={NONE}>{noneLabel}</SelectItem> : null}
+        {allowNone ? (
+          <SelectItem value={NONE}>{noneLabel ?? t('hub.select.any')}</SelectItem>
+        ) : null}
         {options.map((o) => (
           <SelectItem key={o.value} value={o.value}>
             {o.label}

@@ -86,4 +86,4 @@ export type ScormCommitBody = z.infer<typeof scormCommitBody>
 
 export const scormRestartBody = z.object({ programme: z.enum(PROGRAMME_CODES) })
 
-export const certificateCodeParam = z.object({ code: z.string().regex(/^QTA-DEMO-[A-Z]-\d{6}$/) })
+export const certificateCodeParam = z.object({ code: z.string().regex(/^QTA-DEMO-[A-Z]-(\d{6}|P\d{2}-\d{4})$/) })

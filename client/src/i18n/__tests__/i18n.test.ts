@@ -18,10 +18,27 @@ function keysOf(value: unknown, prefix = ''): string[] {
   )
 }
 
+/** i18next plural suffixes. Arabic uses all six; English uses one and other (or none). */
+const AR_PLURAL_FORMS = ['zero', 'one', 'two', 'few', 'many', 'other'] as const
+const PLURAL = /_(zero|one|two|few|many|other)$/
+
+/** Key paths with plural suffixes folded, so `x_one`/`x_few` and `x` count as one key `x`. */
+const baseKeys = (value: unknown) =>
+  [...new Set(keysOf(value).map((key) => key.replace(PLURAL, '')))].sort()
+
 describe('translation files', () => {
   for (const namespace of NAMESPACES) {
     test(`ar/${namespace}.json has exactly the keys of en/${namespace}.json`, () => {
-      expect(keysOf(resources.ar[namespace]).sort()).toEqual(keysOf(resources.en[namespace]).sort())
+      // Arabic has six plural forms where English has one or two: compare base keys.
+      expect(baseKeys(resources.ar[namespace])).toEqual(baseKeys(resources.en[namespace]))
+    })
+
+    test(`ar/${namespace}.json gives every plural key all six Arabic forms`, () => {
+      const keys = keysOf(resources.ar[namespace])
+      const plural = new Set(keys.filter((k) => PLURAL.test(k)).map((k) => k.replace(PLURAL, '')))
+      for (const base of plural) {
+        for (const form of AR_PLURAL_FORMS) expect(keys).toContain(`${base}_${form}`)
+      }
     })
 
     test(`ar/${namespace}.json has no empty values`, () => {
@@ -48,6 +65,15 @@ describe('translation files', () => {
         const ar = flat(resources.ar[namespace], key)
         if (typeof en === 'string' && typeof ar === 'string') {
           expect(placeholders(ar)).toEqual(placeholders(en))
+        }
+        // Arabic plural forms may drop {{count}} ("سجل واحد") but never invent a placeholder.
+        if (typeof en === 'string' && ar === undefined) {
+          for (const form of AR_PLURAL_FORMS) {
+            const variant = flat(resources.ar[namespace], `${key.replace(PLURAL, '')}_${form}`)
+            if (typeof variant !== 'string') continue
+            const allowed = new Set([...placeholders(en), '{{count}}'])
+            expect(placeholders(variant).filter((p) => !allowed.has(p))).toEqual([])
+          }
         }
       }
     }
@@ -120,30 +146,29 @@ describe('portal language scoping', () => {
     await setAppLanguage('en')
   })
 
-  test('only trainer and admin portals pin English', () => {
+  test('no portal pins a language: learner, trainer and admin follow the saved choice', () => {
     expect(portalLanguage('learner')).toBeNull()
-    expect(portalLanguage('trainer')).toBe('en')
-    expect(portalLanguage('admin')).toBe('en')
+    expect(portalLanguage('trainer')).toBeNull()
+    expect(portalLanguage('admin')).toBeNull()
   })
 
-  test('a pinned portal shows English LTR, keeps the saved choice, and restores it on leaving', async () => {
+  test('the saved Arabic choice stays Arabic and RTL with nothing pinned', () => {
+    expect(document.documentElement.lang).toBe('ar')
+    expect(document.documentElement.dir).toBe('rtl')
+    expect(storedLanguage()).toBe('ar')
+  })
+
+  test('the forced-language API still pins and restores when a screen uses it', async () => {
     await enterForcedLanguage('en')
     expect(document.documentElement.lang).toBe('en')
     expect(document.documentElement.dir).toBe('ltr')
     expect(storedLanguage()).toBe('ar')
 
-    await leaveForcedLanguage()
-    expect(document.documentElement.lang).toBe('ar')
-    expect(document.documentElement.dir).toBe('rtl')
-  })
-
-  test('a choice made while pinned is saved but not shown until the portal is left', async () => {
-    await setAppLanguage('en')
-    await enterForcedLanguage('en')
     await setAppLanguage('ar')
     expect(document.documentElement.dir).toBe('ltr')
-    expect(storedLanguage()).toBe('ar')
+
     await leaveForcedLanguage()
+    expect(document.documentElement.lang).toBe('ar')
     expect(document.documentElement.dir).toBe('rtl')
   })
 })

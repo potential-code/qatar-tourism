@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { AlertTriangle, MapPin, MonitorPlay } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { DemoFillButton } from '@/components/DemoFillButton'
 import { SimulatedTag } from '@/components/layout/SimulatedTag'
@@ -10,6 +11,7 @@ import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import type { SessionInfo } from '@/features/sessions/types'
 import { useAppForm } from '@/hooks/useAppForm'
+import { tr } from '@/i18n/localised'
 import { ApiError } from '@/lib/api-error'
 import { learnerLocal, qatarToIso } from '@/lib/format/qatar-time'
 import { cn } from '@/lib/utils'
@@ -37,6 +39,8 @@ export function SessionForm({ options, session }: { options: FormOptions; sessio
   const [publishOnSave, setPublishOnSave] = useState(false)
   const editing = Boolean(session)
   const isTrainer = options.trainers.length === 1
+  const { t, i18n } = useTranslation('trainer')
+  const lang = i18n.language
 
   const form = useAppForm({
     defaultValues: toFormValues(options, session),
@@ -52,23 +56,19 @@ export function SessionForm({ options, session }: { options: FormOptions; sessio
         const payload = toPayload(value)
         if (session) {
           await update.mutateAsync(payload)
-          toast.success('Session updated.')
+          toast.success(t('form.toast.updated'))
           await navigate({ to: '/trainer/sessions/$sessionId', params: { sessionId: session.id } })
         } else {
           const created = await create.mutateAsync({ session: payload, publish: publishOnSave })
           toast.success(
             publishOnSave
-              ? `${created.code} published to the eligible catalogue.`
-              : `${created.code} saved as a draft.`,
+              ? t('form.toast.published', { code: created.code })
+              : t('form.toast.draft', { code: created.code }),
           )
           await navigate({ to: '/trainer/sessions/$sessionId', params: { sessionId: created.id } })
         }
       } catch (err) {
-        setServerError(
-          err instanceof ApiError
-            ? err.message
-            : 'The session could not be saved. Check your connection and try again.',
-        )
+        setServerError(err instanceof ApiError ? tr(err.message, lang) : t('form.toast.saveFailed'))
       }
     },
   })
@@ -107,23 +107,28 @@ export function SessionForm({ options, session }: { options: FormOptions; sessio
         </p>
       ) : null}
 
-      <FormSection title="Session" description="What learners see in the catalogue.">
+      <FormSection title={t('form.session.title')} description={t('form.session.description')}>
         <div className="sm:col-span-2">
-          <form.AppField name="title">{(f) => <f.TextField label="Title" />}</form.AppField>
+          <form.AppField name="title">
+            {(f) => <f.TextField label={t('form.session.titleField')} />}
+          </form.AppField>
         </div>
         <form.AppField name="programmeId">
           {() => (
             <SelectField
-              label="Programme"
+              label={t('form.session.programme')}
               options={options.programmes.map((p) => ({
                 value: p.id,
-                label: `Program ${p.code}: ${p.title}`,
+                label: t('form.session.programmeOption', {
+                  code: p.code,
+                  title: tr(p.title, lang),
+                }),
               }))}
               disabled={editing && isTrainer}
               description={
                 editing && isTrainer
-                  ? 'Programme reassignment needs an admin.'
-                  : 'Only programmes you are approved for.'
+                  ? t('form.session.programmeLocked')
+                  : t('form.session.programmeApproved')
               }
             />
           )}
@@ -131,8 +136,11 @@ export function SessionForm({ options, session }: { options: FormOptions; sessio
         <form.AppField name="trainerId">
           {() => (
             <SelectField
-              label="Trainer"
-              options={options.trainers.map((t) => ({ value: t.id, label: `${t.code} ${t.name}` }))}
+              label={t('form.session.trainer')}
+              options={options.trainers.map((trainer) => ({
+                value: trainer.id,
+                label: `${trainer.code} ${tr(trainer.name, lang)}`,
+              }))}
               disabled={isTrainer}
             />
           )}
@@ -141,17 +149,22 @@ export function SessionForm({ options, session }: { options: FormOptions; sessio
           {(code) =>
             code === 'A' ? (
               <>
-                <form.AppField name="level">{(f) => <f.TextField label="Level" />}</form.AppField>
+                <form.AppField name="level">
+                  {(f) => <f.TextField label={t('form.session.level')} />}
+                </form.AppField>
                 <form.AppField name="stage">
-                  {(f) => <f.TextField label="Path stage" />}
+                  {(f) => <f.TextField label={t('form.session.stage')} />}
                 </form.AppField>
                 <div className="sm:col-span-2">
                   <form.AppField name="prerequisite">
                     {() => (
                       <SelectField
-                        label="Prerequisite"
-                        options={options.prerequisites}
-                        description="Locked sessions explain the missing prerequisite to learners."
+                        label={t('form.session.prerequisite')}
+                        options={options.prerequisites.map((o) => ({
+                          ...o,
+                          label: tr(o.label, lang),
+                        }))}
+                        description={t('form.session.prerequisiteNote')}
                       />
                     )}
                   </form.AppField>
@@ -159,39 +172,36 @@ export function SessionForm({ options, session }: { options: FormOptions; sessio
               </>
             ) : (
               <p className="rounded-lg bg-sand px-3 py-2 text-sm text-ink-soft sm:col-span-2">
-                Program {code} sessions are optional and never become required programme gates.
+                {t('form.session.optionalNote', { code })}
               </p>
             )
           }
         </form.Subscribe>
         <div className="sm:col-span-2">
           <form.AppField name="description">
-            {(f) => <f.TextareaField label="Description" rows={3} />}
+            {(f) => <f.TextareaField label={t('form.session.descriptionField')} rows={3} />}
           </form.AppField>
         </div>
       </FormSection>
 
-      <FormSection
-        title="Date and time"
-        description="Asia/Qatar is the default timezone. Learners also see their local time."
-      >
+      <FormSection title={t('form.time.title')} description={t('form.time.description')}>
         <form.AppField name="date">
-          {(f) => <f.TextField label="Date (Qatar)" type="date" />}
+          {(f) => <f.TextField label={t('form.time.date')} type="date" />}
         </form.AppField>
         <div className="grid gap-2">
-          <Label htmlFor="tz">Timezone</Label>
+          <Label htmlFor="tz">{t('form.time.timezone')}</Label>
           <input
             id="tz"
             readOnly
             value="Asia/Qatar (UTC+3)"
-            className="h-10 rounded-lg border bg-sand px-3 text-sm text-ink-soft"
+            className="h-10 w-full min-w-0 rounded-lg border bg-sand px-3 text-sm text-ink-soft"
           />
         </div>
         <form.AppField name="startTime">
-          {(f) => <f.TextField label="Start time" type="time" />}
+          {(f) => <f.TextField label={t('form.time.startTime')} type="time" />}
         </form.AppField>
         <form.AppField name="endTime">
-          {(f) => <f.TextField label="End time" type="time" />}
+          {(f) => <f.TextField label={t('form.time.endTime')} type="time" />}
         </form.AppField>
         <form.Subscribe
           selector={(s) =>
@@ -203,35 +213,32 @@ export function SessionForm({ options, session }: { options: FormOptions; sessio
           {(local) =>
             local ? (
               <p className="text-sm text-muted-foreground sm:col-span-2">
-                Learner-local preview: {local}
+                {t('form.time.learnerLocal', { local })}
               </p>
             ) : null
           }
         </form.Subscribe>
         <form.AppField name="capacity">
-          {(f) => <f.TextField label="Capacity (seats)" type="number" />}
+          {(f) => <f.TextField label={t('form.time.capacity')} type="number" />}
         </form.AppField>
         <div className="grid grid-cols-[1fr_8rem] gap-2">
           <form.AppField name="deadlineDate">
-            {(f) => <f.TextField label="Booking deadline" type="date" />}
+            {(f) => <f.TextField label={t('form.time.deadline')} type="date" />}
           </form.AppField>
           <form.AppField name="deadlineTime">
-            {(f) => <f.TextField label="Time" type="time" />}
+            {(f) => <f.TextField label={t('form.time.deadlineTime')} type="time" />}
           </form.AppField>
         </div>
       </FormSection>
 
-      <FormSection
-        title="Format and place"
-        description="In person needs a venue, room and access note. Live online needs a demo meeting room and join instructions."
-      >
+      <FormSection title={t('form.place.title')} description={t('form.place.description')}>
         <form.Field name="format">
           {(field) => (
             <RadioGroup
               value={field.state.value}
               onValueChange={(v) => field.handleChange(v as SessionFormValues['format'])}
               className="grid grid-cols-2 gap-3 sm:col-span-2"
-              aria-label="Format"
+              aria-label={t('form.place.format')}
             >
               {(['in_person', 'online'] as const).map((value) => {
                 const Icon = value === 'online' ? MonitorPlay : MapPin
@@ -245,9 +252,7 @@ export function SessionForm({ options, session }: { options: FormOptions; sessio
                   >
                     <RadioGroupItem id={`format-${value}`} value={value} />
                     <Icon aria-hidden className="size-5 text-teal" />
-                    <span className="text-sm font-medium">
-                      {value === 'online' ? 'Live online' : 'In person'}
-                    </span>
+                    <span className="text-sm font-medium">{t(`labels.format.${value}`)}</span>
                   </label>
                 )
               })}
@@ -259,12 +264,14 @@ export function SessionForm({ options, session }: { options: FormOptions; sessio
             format === 'in_person' ? (
               <>
                 <form.AppField name="venue">
-                  {(f) => <f.TextField label="Venue (fictional)" />}
+                  {(f) => <f.TextField label={t('form.place.venue')} />}
                 </form.AppField>
-                <form.AppField name="room">{(f) => <f.TextField label="Room" />}</form.AppField>
+                <form.AppField name="room">
+                  {(f) => <f.TextField label={t('form.place.room')} />}
+                </form.AppField>
                 <div className="sm:col-span-2">
                   <form.AppField name="accessNote">
-                    {(f) => <f.TextareaField label="Access note" rows={2} />}
+                    {(f) => <f.TextareaField label={t('form.place.accessNote')} rows={2} />}
                   </form.AppField>
                 </div>
               </>
@@ -274,19 +281,16 @@ export function SessionForm({ options, session }: { options: FormOptions; sessio
                   <form.AppField name="meetingRef">
                     {(f) => (
                       <f.TextField
-                        label="Demo meeting-room reference"
+                        label={t('form.place.meetingRef')}
                         placeholder="DEMO-ROOM-T01-4"
                       />
                     )}
                   </form.AppField>
-                  <SimulatedTag
-                    label="Simulated online classroom: no real meeting is created"
-                    className="w-fit"
-                  />
+                  <SimulatedTag label={t('form.place.simulated')} className="w-fit" />
                 </div>
                 <div className="sm:col-span-2">
                   <form.AppField name="joinInstructions">
-                    {(f) => <f.TextareaField label="Join instructions" rows={2} />}
+                    {(f) => <f.TextareaField label={t('form.place.joinInstructions')} rows={2} />}
                   </form.AppField>
                 </div>
               </>
@@ -295,19 +299,19 @@ export function SessionForm({ options, session }: { options: FormOptions; sessio
         </form.Subscribe>
       </FormSection>
 
-      <FormSection title="Policy and materials">
+      <FormSection title={t('form.policy.title')}>
         <div className="sm:col-span-2">
           <form.AppField name="cancellationPolicy">
-            {(f) => <f.TextareaField label="Cancellation policy" rows={2} />}
+            {(f) => <f.TextareaField label={t('form.policy.cancellationPolicy')} rows={2} />}
           </form.AppField>
         </div>
         <div className="sm:col-span-2">
           <form.AppField name="materials">
             {(f) => (
               <f.TextareaField
-                label="Materials (one per line)"
+                label={t('form.policy.materials')}
                 rows={3}
-                placeholder="Greeting practice card"
+                placeholder={t('form.policy.materialsPlaceholder')}
               />
             )}
           </form.AppField>
@@ -316,19 +320,19 @@ export function SessionForm({ options, session }: { options: FormOptions; sessio
 
       <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap justify-end gap-2 border-t bg-sand/90 px-4 py-3 backdrop-blur-md md:mx-0 md:rounded-xl md:border">
         <Button type="button" variant="ghost" onClick={() => window.history.back()}>
-          Discard
+          {t('form.footer.discard')}
         </Button>
         {editing ? (
           <form.AppForm>
-            <form.SubmitButton>Save changes</form.SubmitButton>
+            <form.SubmitButton>{t('form.footer.saveChanges')}</form.SubmitButton>
           </form.AppForm>
         ) : (
           <>
             <Button type="submit" variant="outline" onClick={() => setPublishOnSave(false)}>
-              Save as draft
+              {t('form.footer.saveDraft')}
             </Button>
             <Button type="submit" onClick={() => setPublishOnSave(true)}>
-              Publish to catalogue
+              {t('form.footer.publish')}
             </Button>
           </>
         )}

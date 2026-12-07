@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { CalendarClock, History, MapPin, Video } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { SimulatedTag } from '@/components/layout/SimulatedTag'
 import {
   Sheet,
@@ -10,6 +11,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
+import { tr } from '@/i18n/localised'
 import { ErrorPanel } from '../../hub/components/QueryStates'
 import { StatusPill } from '../../hub/components/StatusPill'
 import { humanise, qDateTime, qTime } from '../../hub/utils/format'
@@ -24,6 +26,8 @@ export function SessionSheet({
   session: SessionItem | null
   onClose: () => void
 }) {
+  const { t, i18n } = useTranslation('mgmt')
+  const lang = i18n.language
   const query = useQuery({
     ...adminSessionDetailQuery(session?.id ?? ''),
     enabled: Boolean(session),
@@ -35,12 +39,17 @@ export function SessionSheet({
           <>
             <SheetHeader className="border-b bg-sand/60 p-6">
               <p className="text-xs font-medium text-teal tabular-nums">
-                {session.code} | Program {session.programme}
-                {session.level ? ` | ${session.level}` : ''}
+                {session.code} | {t('sessions.page.programmeCode', { code: session.programme })}
+                {session.level ? ` | ${tr(session.level, lang)}` : ''}
               </p>
-              <SheetTitle className="font-display text-2xl font-normal">{session.title}</SheetTitle>
+              <SheetTitle className="font-display text-2xl font-normal">
+                {tr(session.title, lang)}
+              </SheetTitle>
               <SheetDescription>
-                With {session.trainerName} ({session.trainerCode})
+                {t('sessions.sheet.with', {
+                  name: tr(session.trainerName, lang),
+                  code: session.trainerCode,
+                })}
               </SheetDescription>
               <div className="flex flex-wrap gap-2 pt-1">
                 <StatusPill
@@ -57,9 +66,9 @@ export function SessionSheet({
                   {humanise(session.status)}
                 </StatusPill>
                 {session.isCompletionGate ? (
-                  <StatusPill tone="info">Completion gate</StatusPill>
+                  <StatusPill tone="info">{t('sessions.sheet.completionGate')}</StatusPill>
                 ) : (
-                  <StatusPill tone="muted">Optional, never a gate</StatusPill>
+                  <StatusPill tone="muted">{t('sessions.sheet.optional')}</StatusPill>
                 )}
               </div>
             </SheetHeader>
@@ -68,9 +77,12 @@ export function SessionSheet({
                 <div className="flex items-start gap-3">
                   <CalendarClock className="mt-0.5 size-4 text-teal" aria-hidden />
                   <div>
-                    <dt className="sr-only">When</dt>
+                    <dt className="sr-only">{t('sessions.sheet.when')}</dt>
                     <dd>
-                      {qDateTime(session.startsAt)} to {qTime(session.endsAt)} Qatar time
+                      {t('sessions.sheet.timeRange', {
+                        start: qDateTime(session.startsAt),
+                        end: qTime(session.endsAt),
+                      })}
                     </dd>
                   </div>
                 </div>
@@ -81,15 +93,22 @@ export function SessionSheet({
                     <MapPin className="mt-0.5 size-4 text-teal" aria-hidden />
                   )}
                   <div className="grid gap-1">
-                    <dt className="sr-only">Where</dt>
+                    <dt className="sr-only">{t('sessions.sheet.where')}</dt>
                     <dd>
                       {session.format === 'online' ? (
                         <span className="flex flex-wrap items-center gap-2">
-                          Live online, {session.meetingRef ?? 'demo meeting room'}{' '}
-                          <SimulatedTag label="Demo classroom adapter" />
+                          {t('sessions.sheet.liveOnline', {
+                            room: session.meetingRef ?? t('sessions.sheet.demoRoom'),
+                          })}{' '}
+                          <SimulatedTag label={t('sessions.sheet.demoAdapter')} />
                         </span>
                       ) : (
-                        `In person, ${[session.venue, session.room].filter(Boolean).join(', ')}`
+                        t('sessions.sheet.inPerson', {
+                          place: [session.venue, session.room]
+                            .filter(Boolean)
+                            .map((part) => tr(part, lang))
+                            .join(lang === 'ar' ? '، ' : ', '),
+                        })
                       )}
                     </dd>
                   </div>
@@ -107,31 +126,47 @@ export function SessionSheet({
                 <ErrorPanel error={query.error} onRetry={() => query.refetch()} />
               ) : (
                 <>
-                  <p className="text-sm leading-relaxed text-ink/80">{query.data.description}</p>
+                  <p className="text-sm leading-relaxed text-ink/80">
+                    {tr(query.data.description, lang)}
+                  </p>
                   {query.data.cancelledReason ? (
                     <p className="rounded-lg bg-maroon-mist px-3 py-2 text-sm text-maroon-deep">
-                      Cancelled: {query.data.cancelledReason}
+                      {t('sessions.sheet.cancelled', {
+                        reason: tr(query.data.cancelledReason, lang),
+                      })}
                     </p>
                   ) : null}
                   <section className="grid gap-2">
                     <h3 className="flex items-center gap-2 text-sm font-medium text-ink">
-                      <History className="size-4 text-teal" aria-hidden /> Reschedule history
+                      <History className="size-4 text-teal" aria-hidden />{' '}
+                      {t('sessions.sheet.history')}
                     </h3>
                     {query.data.reschedules.length === 0 ? (
-                      <p className="text-sm text-muted-foreground">Never rescheduled.</p>
+                      <p className="text-sm text-muted-foreground">
+                        {t('sessions.sheet.neverRescheduled')}
+                      </p>
                     ) : (
                       <ol className="grid gap-2">
                         {query.data.reschedules.map((r) => (
                           <li key={r.id} className="rounded-xl border p-3 text-sm">
                             <p className="font-medium">
-                              {qDateTime(r.previousStartsAt)} moved to {qDateTime(r.newStartsAt)}{' '}
-                              Qatar time
+                              {t('sessions.sheet.moved', {
+                                from: qDateTime(r.previousStartsAt),
+                                to: qDateTime(r.newStartsAt),
+                              })}
                             </p>
                             <p className="text-muted-foreground">
-                              {r.reason}. {r.affectedRsvps} learners notified by{' '}
-                              {r.changedBy ?? 'a trainer'}.
+                              {t('sessions.sheet.notified', {
+                                reason: tr(r.reason, lang),
+                                count: r.affectedRsvps,
+                                by: r.changedBy
+                                  ? tr(r.changedBy, lang)
+                                  : t('sessions.sheet.aTrainer'),
+                              })}
                             </p>
-                            <p className="text-xs text-muted-foreground">Event {r.eventId}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {t('sessions.sheet.event', { id: r.eventId })}
+                            </p>
                           </li>
                         ))}
                       </ol>
@@ -141,14 +176,12 @@ export function SessionSheet({
                 </>
               )}
               <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
-                Editing uses the trainer scheduling flow: create, reschedule and cancel run there
-                with conflict checks, notifications and the audit trail. Learner bookings are
-                reflected here and in{' '}
+                {t('sessions.sheet.editingNote')}{' '}
                 <Link
                   to={'/admin/reports/sessions' as never}
                   className="font-medium text-teal hover:underline"
                 >
-                  Sessions and attendance
+                  {t('sessions.sheet.editingLink')}
                 </Link>
                 .
               </p>

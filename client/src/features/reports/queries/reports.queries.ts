@@ -2,6 +2,7 @@ import type { ReportKey } from '@shared/schemas/admin-reports'
 import { keepPreviousData, queryOptions, useMutation } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { toApiFilters } from '@/features/admin-dashboard/utils/filters'
+import i18n from '@/i18n'
 import { downloadCsv } from '@/lib/download'
 import * as reports from '@/services/reports.service'
 import type { ReportSearch } from '../utils/search'
@@ -31,7 +32,8 @@ export const reportPageQuery = (report: ReportKey, search: ReportSearch) => {
     pageSize: search.pageSize ?? 25,
   }
   return queryOptions({
-    queryKey: ['reports', report, query] as const,
+    // The language is part of the key: an Arabic search also matches the Arabic labels.
+    queryKey: ['reports', report, query, i18n.language] as const,
     queryFn: () => reports.getReportPage(report, query),
     placeholderData: keepPreviousData,
   })
@@ -44,20 +46,22 @@ export const reportPageQuery = (report: ReportKey, search: ReportSearch) => {
 export function useExportReport(report: ReportKey, search: ReportSearch) {
   return useMutation({
     mutationFn: async () => {
-      const result = await reports.exportReportCsv(report, {
-        ...toApiFilters(search),
-        ...listParams(search),
-      })
+      const result = await reports.exportReportCsv(
+        report,
+        { ...toApiFilters(search), ...listParams(search) },
+        i18n.language,
+      )
       downloadCsv(result.csv, result.filename)
       return { filename: result.filename }
     },
     onSuccess: ({ filename }) =>
-      toast.success('Export ready', {
-        description: `${filename} downloaded (CSV, UTF-8). The export was recorded in the audit log.`,
+      toast.success(i18n.t('export.ready', { ns: 'reports' }), {
+        description: i18n.t('export.readyBody', { ns: 'reports', filename }),
       }),
     onError: (error) =>
-      toast.error('Export failed', {
-        description: error instanceof Error ? error.message : 'Try again.',
+      toast.error(i18n.t('export.failed', { ns: 'reports' }), {
+        description:
+          error instanceof Error ? error.message : i18n.t('export.tryAgain', { ns: 'reports' }),
       }),
   })
 }

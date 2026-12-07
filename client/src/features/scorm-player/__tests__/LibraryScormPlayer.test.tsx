@@ -116,7 +116,7 @@ describe('LibraryScormPlayer', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open the Arabic version' }))
     await waitFor(() => expect(frame()?.getAttribute('src')).toBe(`/content/${AR}/index.html`))
     expect(frame()?.getAttribute('lang')).toBe('ar')
-    expect(localStorage.getItem(CONTENT_LANGUAGE_KEY)).toBe('ar')
+    expect(localStorage.getItem(CONTENT_LANGUAGE_KEY)).toBe('ar@en')
 
     const ar = await scorm.getState('B', 'C08', AR)
     expect(ar.cmi.entry).toBe('resume')

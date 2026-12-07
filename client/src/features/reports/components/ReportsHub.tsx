@@ -22,11 +22,13 @@ import {
   Users,
 } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 import { DemoBadge, PageHeader } from '@/components/layout'
 import { cardHover, Stagger, StaggerItem } from '@/components/motion'
 import { overviewQuery } from '@/features/admin-dashboard/queries/analytics.queries'
 import { count } from '@/features/admin-dashboard/utils/format'
 import { REPORT_META, REPORT_ORDER } from '../utils/meta'
+import { reportText } from '../utils/text'
 
 const ICONS: Record<string, LucideIcon> = {
   'program-a': GraduationCap,
@@ -52,35 +54,40 @@ const ICONS: Record<string, LucideIcon> = {
 /** Reports landing page: the ten reports of brief §12, each with a live headline count. */
 export function ReportsHub() {
   const reduce = useReducedMotion()
+  const { t, i18n } = useTranslation('reports')
+  const lang = i18n.language
   const { data } = useQuery(overviewQuery({}))
   const headline: Partial<Record<ReportKey, string>> = data
     ? {
-        'program-a': `${count(data.distribution[0]?.enrolments ?? 0)} enrolments`,
-        'program-b': `${count(data.distribution[1]?.enrolments ?? 0)} enrolments`,
-        'program-c': `${count(data.distribution[2]?.enrolments ?? 0)} enrolments`,
-        learners: `${count(data.kpis.uniqueLearners)} learners, ${count(data.kpis.enrolments)} enrolments`,
-        trainers: '10 fictional trainers',
-        sessions: `${count(data.kpis.upcomingSessions)} upcoming sessions`,
-        assessments: `${count(data.improvement.overall.n)} paired pre/post`,
-        assignments: `${count(data.kpis.pendingAssessments)} awaiting a mark`,
-        certification: `${count(data.kpis.certificates)} A certificates`,
-        notifications: 'Simulated, queued, sent and failed',
-        cpd: 'Earned, pending and remaining',
-        approvals: 'Enrolment and external requests',
-        'external-review': 'Claimed and recognised CPD',
-        waitlist: 'Waiting for a seat',
-        'account-status': 'Locked and disabled',
-        content: 'English and Arabic packages',
-        'crm-sync': 'Simulated events and errors',
+        'program-a': t('hub.enrolments', { value: count(data.distribution[0]?.enrolments ?? 0) }),
+        'program-b': t('hub.enrolments', { value: count(data.distribution[1]?.enrolments ?? 0) }),
+        'program-c': t('hub.enrolments', { value: count(data.distribution[2]?.enrolments ?? 0) }),
+        learners: t('hub.learners', {
+          learners: count(data.kpis.uniqueLearners),
+          enrolments: count(data.kpis.enrolments),
+        }),
+        trainers: t('hub.trainers'),
+        sessions: t('hub.sessions', { value: count(data.kpis.upcomingSessions) }),
+        assessments: t('hub.assessments', { value: count(data.improvement.overall.n) }),
+        assignments: t('hub.assignments', { value: count(data.kpis.pendingAssessments) }),
+        certification: t('hub.certification', { value: count(data.kpis.certificates) }),
+        notifications: t('hub.notifications'),
+        cpd: t('hub.cpd'),
+        approvals: t('hub.approvals'),
+        'external-review': t('hub.externalReview'),
+        waitlist: t('hub.waitlist'),
+        'account-status': t('hub.accountStatus'),
+        content: t('hub.content'),
+        'crm-sync': t('hub.crmSync'),
       }
     : {}
 
   return (
     <>
       <PageHeader
-        title="Reports"
-        description="Searchable, sortable reports with row details and permitted CSV export. Every count reconciles with the Dashboard."
-        breadcrumbs={[{ label: 'Dashboard', to: '/admin' }, { label: 'Reports' }]}
+        title={t('hub.title')}
+        description={t('hub.description')}
+        breadcrumbs={[{ label: t('hub.dashboard'), to: '/admin' }, { label: t('hub.title') }]}
         actions={<DemoBadge compact />}
       />
       <Stagger className="grid grid-cols-3 gap-5 2xl:grid-cols-4">
@@ -104,8 +111,12 @@ export function ReportsHub() {
                     <Icon className="size-5" aria-hidden />
                   </span>
                   <div className="grid gap-1">
-                    <h2 className="font-display text-xl text-ink">{REPORT_META[key].title}</h2>
-                    <p className="text-sm text-muted-foreground">{REPORT_META[key].description}</p>
+                    <h2 className="font-display text-xl text-ink">
+                      {reportText(REPORT_META[key].title, lang)}
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                      {reportText(REPORT_META[key].description, lang)}
+                    </p>
                   </div>
                   <p className="mt-auto text-sm font-medium text-teal-deep tabular-nums">
                     {headline[key] ?? ' '}

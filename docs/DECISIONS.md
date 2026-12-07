@@ -188,3 +188,14 @@ The skeleton connects Drizzle through `postgres` (postgres.js) with `drizzle-orm
 `bun run db:seed` and `bun run db:reset` are the same operation, and so is `POST /api/demo/reset`: truncate every table, rebuild the deterministic dataset in one transaction, and restore the calling admin's session rows so they stay signed in. The only non-deterministic values are `demo_meta` timestamps. Both refuse `NODE_ENV=production` unless `ALLOW_DEMO_SEED=true`, which a hosted demo deployment sets deliberately.
 
 Tests run against `qatar_tourism_test` (`TEST_DATABASE_URL`). `server/__tests__/helpers/env.ts` forces `DATABASE_URL` to it for every test file, so no test can truncate the development database.
+
+## Arabic everywhere (7 Dec 2026)
+
+- **Every portal follows the chosen language.** Trainer and admin are no longer pinned to English (`portalLanguage()` returns null for all roles).
+- **Translated at render time.** Seed data stays English in IndexedDB; Arabic comes from i18n namespaces and keyed-by-English dictionaries in `shared/content/ar/*` through `tr()`/`localised()`. Text a presenter types is stored as typed.
+- **Names in Arabic script** in Arabic mode (people and organisations); emails, IDs and acronyms stay Latin; digits are Latin.
+- **Programme letters stay A/B/C** in Arabic, because they are programme codes shown in badges, filters and CRM codes.
+- **Charts mirror** in Arabic; the "How it works" pinned pan runs mirrored.
+- **AI practice scores Arabic replies** (Arabic signal patterns) and gives Arabic feedback; AI Analytics accepts Arabic prompts and answers in Arabic.
+- **Certificate wording is gender-neutral** in Arabic ("يؤكد هذا السجل التجريبي إتمام … لجميع متطلبات …").
+- Terms are settled in `docs/ARABIC-GLOSSARY.md` (e.g. clinic = ورشة تطبيقية).

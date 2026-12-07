@@ -1,11 +1,13 @@
-import { PROGRAMME_LABELS } from '@shared/schemas/admin-labels'
 import { Award, BadgeX, Pencil } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 import { cardHover } from '@/components/motion'
 import { Badge } from '@/components/ui/badge'
+import { localised, tr } from '@/i18n/localised'
+import { useLocale } from '@/lib/format/useLocale'
 import { cn } from '@/lib/utils'
 import type { ProgrammeSummary } from '../types'
-import { STATUS_LABEL } from '../utils/labels'
+import { statusLabel } from '../utils/labels'
 
 /** A programme with its reach, status and certification state, all counted from the database. */
 export function ProgrammeCard({
@@ -15,6 +17,10 @@ export function ProgrammeCard({
   programme: ProgrammeSummary
   onOpen: () => void
 }) {
+  const { t, i18n } = useTranslation('mgmt', { keyPrefix: 'programmes' })
+  const { t: tc } = useTranslation('common')
+  const locale = useLocale()
+  const view = localised(programme, i18n.language)
   const reduce = useReducedMotion()
   const rate = programme.enrolments
     ? Math.round((programme.completed / programme.enrolments) * 100)
@@ -30,7 +36,10 @@ export function ProgrammeCard({
       className="group flex h-full flex-col overflow-hidden rounded-xl border bg-card text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       // Card button: a concise name that starts with the visible title (WCAG 2.5.3).
       data-a11y-card
-      aria-label={`${programme.title}: edit ${PROGRAMME_LABELS[programme.code]}`}
+      aria-label={t('card.aria', {
+        title: view.title,
+        programme: t('label', { code: programme.code }),
+      })}
     >
       <div className="relative aspect-[16/8] overflow-hidden bg-teal-mist">
         {programme.cardImagePath ? (
@@ -51,51 +60,52 @@ export function ProgrammeCard({
                 : 'bg-white/25 text-white',
             )}
           >
-            {STATUS_LABEL[programme.status]}
+            {statusLabel(programme.status)}
           </span>
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-3 p-5">
         <div className="grid gap-1">
           <p className="text-xs text-muted-foreground">
-            {programme.formatLabel}, {programme.levels}{' '}
-            {programme.levels === 1 ? 'level' : 'levels'}
-            {programme.isIllustrative ? ', illustrative sample' : ''}
+            {t('card.levels', { format: view.formatLabel, count: programme.levels })}
+            {programme.isIllustrative ? t('card.illustrative') : ''}
           </p>
-          <h2 className="font-display text-2xl leading-snug text-ink">{programme.title}</h2>
+          <h2 className="font-display text-2xl leading-snug text-ink">{view.title}</h2>
         </div>
         <div className="flex flex-wrap gap-2">
           {programme.certificationEnabled ? (
             <Badge className="gap-1 border-teal/20 bg-teal-mist text-teal-deep">
-              <Award aria-hidden className="size-3" /> Certification on
+              <Award aria-hidden className="size-3" /> {t('card.certificationOn')}
             </Badge>
           ) : (
             <Badge variant="outline" className="gap-1 text-muted-foreground">
-              <BadgeX aria-hidden className="size-3" /> No certificate
+              <BadgeX aria-hidden className="size-3" /> {t('card.noCertificate')}
             </Badge>
           )}
-          <Badge variant="outline">{programme.enrolmentMode.label}</Badge>
+          <Badge variant="outline">{tr(programme.enrolmentMode.label, i18n.language)}</Badge>
         </div>
         <dl className="mt-auto grid grid-cols-4 gap-2 border-t pt-4">
           {(
             [
-              ['Enrolments', programme.enrolments.toLocaleString('en-GB')],
-              ['Completed', `${rate}%`],
-              ['Paths', String(programme.paths)],
+              ['enrolments', programme.enrolments.toLocaleString(locale)],
+              ['completed', `${rate}%`],
+              ['paths', String(programme.paths)],
               [
-                'Certificates',
-                programme.canCertify ? programme.certificates.toLocaleString('en-GB') : 'None',
+                'certificates',
+                programme.canCertify
+                  ? programme.certificates.toLocaleString(locale)
+                  : tc('status.none'),
               ],
             ] as const
           ).map(([label, value]) => (
             <div key={label} className="grid gap-0.5">
-              <dt className="text-[11px] text-muted-foreground">{label}</dt>
+              <dt className="text-[11px] text-muted-foreground">{t(`card.${label}`)}</dt>
               <dd className="font-display text-xl tabular-nums text-ink">{value}</dd>
             </div>
           ))}
         </dl>
         <span className="inline-flex items-center gap-1.5 text-sm font-medium text-teal">
-          <Pencil aria-hidden className="size-3.5" /> Edit and preview
+          <Pencil aria-hidden className="size-3.5" /> {t('card.editPreview')}
         </span>
       </div>
     </motion.button>

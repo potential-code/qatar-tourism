@@ -7,7 +7,9 @@ import {
   MessageSquareWarning,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { CornerPattern } from '@/components/brand/CornerPattern'
+import { tr } from '@/i18n/localised'
 import { qatarDateShort } from '@/lib/format/qatar-time'
 import type { OverviewData } from '../../types'
 
@@ -40,21 +42,24 @@ const linkClass = 'inline-flex items-center gap-1 text-sm font-medium text-teal 
 
 /** What needs the trainer now: attendance, the marking queue and learners' change requests. */
 export function AttentionPanel({ data }: { data: OverviewData }) {
+  const { t, i18n } = useTranslation('trainer')
+  const lang = i18n.language
   const items: ReactNode[] = []
   for (const s of data.needsMarking.slice(0, 3)) {
     items.push(
       <Row
         key={`att-${s.id}`}
         icon={ClipboardList}
-        title={`${s.outstanding} attendance records outstanding`}
-        detail={`${s.title}, ${qatarDateShort(s.startsAt)}`}
+        title={t('overview.attention.outstanding', { count: s.outstanding })}
+        detail={`${tr(s.title, lang)}${lang === 'ar' ? '، ' : ', '}${qatarDateShort(s.startsAt)}`}
         action={
           <Link
             to="/trainer/attendance/$sessionId"
             params={{ sessionId: s.id }}
             className={linkClass}
           >
-            Record attendance <ArrowRight aria-hidden className="size-3.5 rtl:-scale-x-100" />
+            {t('overview.attention.recordAttendance')}{' '}
+            <ArrowRight aria-hidden className="size-3.5 rtl:-scale-x-100" />
           </Link>
         }
       />,
@@ -65,11 +70,12 @@ export function AttentionPanel({ data }: { data: OverviewData }) {
       <Row
         key="marking"
         icon={FileText}
-        title={`${data.stats.markingQueue} assignments in your marking queue`}
-        detail="Practical assignments assigned to you for rubric marking."
+        title={t('overview.attention.markingQueue', { count: data.stats.markingQueue })}
+        detail={t('overview.attention.markingDetail')}
         action={
           <Link to={'/trainer/assignments' as never} className={linkClass}>
-            Open marking queue <ArrowRight aria-hidden className="size-3.5 rtl:-scale-x-100" />
+            {t('overview.attention.openMarking')}{' '}
+            <ArrowRight aria-hidden className="size-3.5 rtl:-scale-x-100" />
           </Link>
         }
       />,
@@ -80,8 +86,16 @@ export function AttentionPanel({ data }: { data: OverviewData }) {
       <Row
         key={r.id}
         icon={MessageSquareWarning}
-        title={`${r.learnerCode} asked to ${r.kind === 'cancel' ? 'cancel' : 'reschedule'} inside 24 hours`}
-        detail={`${r.sessionTitle}. Reason: ${r.reason ?? 'not given'}. Sent for admin review.`}
+        title={t(
+          r.kind === 'cancel'
+            ? 'overview.attention.requestCancel'
+            : 'overview.attention.requestReschedule',
+          { code: r.learnerCode },
+        )}
+        detail={t('overview.attention.requestDetail', {
+          title: tr(r.sessionTitle, lang),
+          reason: r.reason ? tr(r.reason, lang) : t('overview.attention.notGiven'),
+        })}
         action={null}
       />,
     )
@@ -94,19 +108,17 @@ export function AttentionPanel({ data }: { data: OverviewData }) {
     >
       <CornerPattern side="b" />
       <h2 id="attention-heading" className="font-display text-2xl font-light text-ink">
-        Needs your attention
+        {t('overview.attention.heading')}
       </h2>
       {items.length === 0 ? (
         <p className="flex items-center gap-2 rounded-lg bg-success/10 px-3 py-3 text-sm text-success">
-          <CheckCircle2 aria-hidden className="size-4" /> All caught up. No attendance, marking or
-          change requests are waiting.
+          <CheckCircle2 aria-hidden className="size-4" /> {t('overview.attention.caughtUp')}
         </p>
       ) : (
         <ul className="divide-y">{items}</ul>
       )}
       <p className="text-xs text-muted-foreground">
-        Reschedule requests: {data.stats.rescheduleRequests}. Late changes are reviewed by the
-        Academy administrator.
+        {t('overview.attention.footer', { count: data.stats.rescheduleRequests })}
       </p>
     </section>
   )

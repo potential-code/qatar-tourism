@@ -13,6 +13,7 @@ import {
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Textarea } from '@/components/ui/textarea'
+import { errorText } from '@/features/learning/utils/errorText'
 import { ApiError } from '@/lib/api-error'
 import { useSessionFormat } from '../hooks/useSessionFormat'
 import { useCancelBooking, useRequestChange } from '../queries/sessions.queries'
@@ -75,7 +76,7 @@ export function BookingChangeDialog({
       }
       close(false)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('cancelDialog.failed'))
+      setError(err instanceof ApiError ? errorText(err.message) : t('cancelDialog.failed'))
     }
   }
 

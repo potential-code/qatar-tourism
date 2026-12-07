@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { BellRing, CalendarPlus, CalendarX2, Plus } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Reveal } from '@/components/motion/Reveal'
 import { Button } from '@/components/ui/button'
@@ -10,6 +11,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { QueryErrorPanel } from '@/features/sessions/components/QueryErrorPanel'
 import { STATUS_LABEL } from '@/features/sessions/utils/session-labels'
 import { trainerSessionsQuery } from '../../queries/trainer.queries'
+import { useSessionLabels } from '../../utils/labels'
 import { WorkspaceSkeleton } from '../shared/WorkspaceSkeleton'
 import { TrainerSessionCard } from './TrainerSessionCard'
 
@@ -26,22 +28,24 @@ const FILTERS: (SessionStatus | 'all')[] = [
 export function TrainerSessionsPage() {
   const [filter, setFilter] = useState<SessionStatus | 'all'>('all')
   const sessions = useQuery(trainerSessionsQuery())
+  const { t, i18n } = useTranslation('trainer')
+  const labels = useSessionLabels()
 
   const header = (
     <PageHeader
       image="trainerSessions"
-      title="My sessions"
-      description="Create, publish, reschedule and cancel your sessions. Times are Qatar time."
+      title={t('sessions.list.title')}
+      description={t('sessions.list.description')}
       actions={
         <>
           <Button asChild variant="outline">
             <Link to="/trainer/sessions/notification-log">
-              <BellRing aria-hidden /> Notification log
+              <BellRing aria-hidden /> {t('sessions.list.notificationLog')}
             </Link>
           </Button>
           <Button asChild>
             <Link to="/trainer/sessions/new">
-              <Plus aria-hidden /> Create session
+              <Plus aria-hidden /> {t('sessions.list.create')}
             </Link>
           </Button>
         </>
@@ -79,7 +83,7 @@ export function TrainerSessionsPage() {
   return (
     <>
       {header}
-      <fieldset className="flex flex-wrap gap-1.5" aria-label="Filter by state">
+      <fieldset className="flex flex-wrap gap-1.5" aria-label={t('sessions.list.filterLabel')}>
         {FILTERS.map((f) => (
           <Button
             key={f}
@@ -88,7 +92,7 @@ export function TrainerSessionsPage() {
             aria-pressed={filter === f}
             onClick={() => setFilter(f)}
           >
-            {f === 'all' ? 'All' : STATUS_LABEL[f]}
+            {f === 'all' ? t('sessions.list.all') : labels.status(f)}
             <span className="tabular-nums opacity-70">
               {f === 'all' ? sessions.data.items.length : (counts.get(f) ?? 0)}
             </span>
@@ -98,11 +102,11 @@ export function TrainerSessionsPage() {
       {sessions.data.items.length === 0 ? (
         <EmptyState
           icon={CalendarPlus}
-          title="You have no sessions yet"
-          description="Create your first session and publish it to the eligible catalogue."
+          title={t('sessions.list.emptyTitle')}
+          description={t('sessions.list.emptyBody')}
           action={
             <Button asChild>
-              <Link to="/trainer/sessions/new">Create session</Link>
+              <Link to="/trainer/sessions/new">{t('sessions.list.create')}</Link>
             </Button>
           }
         />
@@ -110,8 +114,13 @@ export function TrainerSessionsPage() {
         <div className="rounded-xl border border-dashed bg-card/60">
           <EmptyState
             icon={CalendarX2}
-            title={`No ${STATUS_LABEL[filter as SessionStatus].toLowerCase()} sessions`}
-            description="Choose another state to see more sessions."
+            title={t('sessions.list.filteredEmptyTitle', {
+              status:
+                i18n.language === 'ar'
+                  ? labels.status(filter as SessionStatus)
+                  : STATUS_LABEL[filter as SessionStatus].toLowerCase(),
+            })}
+            description={t('sessions.list.filteredEmptyBody')}
           />
         </div>
       ) : (

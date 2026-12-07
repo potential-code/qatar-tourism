@@ -1,9 +1,11 @@
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
 import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 
 /** Live total out of 100 with the pass mark, in words as well as colour. */
 export function TotalReadout({ total, passPercent }: { total: number; passPercent: number }) {
+  const { t } = useTranslation('review')
   const reduce = useReducedMotion()
   const value = useMotionValue(total)
   const text = useTransform(value, (v) => Math.round(v).toString())
@@ -19,7 +21,7 @@ export function TotalReadout({ total, passPercent }: { total: number; passPercen
   return (
     <div className="flex items-end justify-between gap-3 rounded-xl bg-sand-deep/60 p-4">
       <div className="grid gap-0.5">
-        <span className="text-xs text-muted-foreground">Total</span>
+        <span className="text-xs text-muted-foreground">{t('total.label')}</span>
         <span
           className="font-display text-5xl leading-none font-light tabular-nums text-ink"
           aria-live="polite"
@@ -34,7 +36,7 @@ export function TotalReadout({ total, passPercent }: { total: number; passPercen
           pass ? 'bg-success/10 text-success' : 'bg-warning/10 text-warning',
         )}
       >
-        {pass ? `Meets pass mark of ${passPercent}` : `Below pass mark of ${passPercent}`}
+        {pass ? t('total.meets', { pass: passPercent }) : t('total.below', { pass: passPercent })}
       </span>
     </div>
   )

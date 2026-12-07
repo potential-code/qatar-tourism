@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { easeOut } from '@/components/motion/variants'
 import { Button } from '@/components/ui/button'
+import { errorText } from '@/features/learning/utils/errorText'
 import { ApiError } from '@/lib/api-error'
 import {
   type AssessmentKind,
@@ -102,7 +103,8 @@ export function AssessmentRunner({
   const finish = () =>
     submit.mutate(attempt.id, {
       onSuccess: done,
-      onError: (e) => toast.error(e instanceof ApiError ? e.message : t('runner.submitFailed')),
+      onError: (e) =>
+        toast.error(e instanceof ApiError ? errorText(e.message) : t('runner.submitFailed')),
     })
 
   if (!question) return null

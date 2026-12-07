@@ -7,7 +7,8 @@ import type { ContentLanguagePreference } from '../hooks/useContentLanguage'
 
 /**
  * The content-language control: "Use my portal language" (default), English, العربية. It
- * chooses the language of the lesson only; the portal keeps its own language control.
+ * chooses the language of the lesson only; the portal keeps its own language control. In an
+ * Arabic portal the Arabic version is listed first, so the order reads naturally right to left.
  */
 export function ContentLanguageControl({
   value,
@@ -38,12 +39,11 @@ export function ContentLanguageControl({
         className="h-auto w-full flex-wrap sm:w-fit"
       >
         <SegmentedControlItem value="portal">{t('language.portal')}</SegmentedControlItem>
-        <SegmentedControlItem value="en" lang="en">
-          {t('language.en')}
-        </SegmentedControlItem>
-        <SegmentedControlItem value="ar" lang="ar">
-          {t('language.ar')}
-        </SegmentedControlItem>
+        {(portal === 'ar' ? (['ar', 'en'] as const) : (['en', 'ar'] as const)).map((lang) => (
+          <SegmentedControlItem key={lang} value={lang} lang={lang}>
+            {t(`language.${lang}`)}
+          </SegmentedControlItem>
+        ))}
       </SegmentedControl>
       <p className="text-xs text-muted-foreground">
         {t('language.help')} {t('language.portalIs', { language: t(`language.${portal}`) })}

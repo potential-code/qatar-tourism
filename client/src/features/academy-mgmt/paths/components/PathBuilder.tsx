@@ -18,6 +18,7 @@ import { useQuery } from '@tanstack/react-query'
 import { FilePenLine, ListChecks, Plus, Rocket, Save, Star, Undo2 } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { DemoBadge } from '@/components/layout/DemoBadge'
@@ -28,6 +29,8 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { tr } from '@/i18n/localised'
+import { useLocale } from '@/lib/format/useLocale'
 import {
   catalogueQuery,
   pathDetailQuery,
@@ -49,6 +52,11 @@ import { VersionHistory } from './VersionHistory'
  * optional, gates, a live learner preview and versioned publishing.
  */
 export function PathBuilder({ pathId }: { pathId: string }) {
+  const { t, i18n } = useTranslation('integrations')
+  const lang = i18n.language
+  const locale = useLocale()
+  const programmeLabel = (code: keyof typeof PROGRAMME_LABELS) =>
+    lang === 'ar' ? t('paths.common.programmeLabel', { code }) : PROGRAMME_LABELS[code]
   const reduce = useReducedMotion()
   const detail = useQuery(pathDetailQuery(pathId))
   const catalogue = useQuery(catalogueQuery())
@@ -104,9 +112,8 @@ export function PathBuilder({ pathId }: { pathId: string }) {
     saveDraft.mutate(
       { items: toInput(items) },
       {
-        onSuccess: () =>
-          toast.success(`Draft v${draft?.version} saved. The learner preview is up to date.`),
-        onError: (error) => toast.error(error.message),
+        onSuccess: () => toast.success(t('paths.builder.saved', { version: draft?.version })),
+        onError: (error) => toast.error(tr(error.message, lang)),
       },
     )
 
@@ -124,9 +131,11 @@ export function PathBuilder({ pathId }: { pathId: string }) {
     return (
       <EmptyState
         variant="destructive"
-        title="This path could not be loaded"
-        description={detail.error?.message ?? 'Unknown error'}
-        action={<Button onClick={() => detail.refetch()}>Try again</Button>}
+        title={t('paths.builder.loadError')}
+        description={
+          detail.error ? tr(detail.error.message, lang) : t('paths.builder.unknownError')
+        }
+        action={<Button onClick={() => detail.refetch()}>{t('paths.common.retry')}</Button>}
       />
     )
 
@@ -137,12 +146,12 @@ export function PathBuilder({ pathId }: { pathId: string }) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title={path.name}
-        description={path.description}
+        title={tr(path.name, lang)}
+        description={tr(path.description, lang)}
         breadcrumbs={[
-          { label: 'Academy Management', to: '/admin/manage' },
-          { label: 'Learning path management', to: '/admin/manage/paths' },
-          { label: path.name },
+          { label: t('paths.common.academyManagement'), to: '/admin/manage' },
+          { label: t('paths.overview.title'), to: '/admin/manage/paths' },
+          { label: tr(path.name, lang) },
         ]}
         actions={
           <>
@@ -155,27 +164,31 @@ export function PathBuilder({ pathId }: { pathId: string }) {
                   setDefault.mutate(pathId, {
                     onSuccess: () =>
                       toast.success(
-                        `${path.name} is now the ${PROGRAMME_LABELS[path.programme]} default`,
+                        t('paths.builder.madeDefault', {
+                          name: tr(path.name, lang),
+                          programme: programmeLabel(path.programme),
+                        }),
                       ),
-                    onError: (e) => toast.error(e.message),
+                    onError: (e) => toast.error(tr(e.message, lang)),
                   })
                 }
               >
-                <Star aria-hidden /> Make default
+                <Star aria-hidden /> {t('paths.builder.makeDefault')}
               </Button>
             ) : null}
             {editable ? (
               <>
                 {current ? (
                   <Button variant="ghost" onClick={() => setDiscarding(true)}>
-                    <Undo2 aria-hidden /> Discard draft
+                    <Undo2 aria-hidden /> {t('paths.builder.discardDraft')}
                   </Button>
                 ) : null}
                 <Button variant="outline" onClick={save} disabled={!dirty || saveDraft.isPending}>
-                  <Save aria-hidden /> {saveDraft.isPending ? 'Saving' : 'Save draft'}
+                  <Save aria-hidden />{' '}
+                  {saveDraft.isPending ? t('paths.common.saving') : t('paths.builder.saveDraft')}
                 </Button>
                 <Button onClick={() => setPublishing(true)} disabled={dirty || items.length === 0}>
-                  <Rocket aria-hidden /> Publish v{draft?.version}
+                  <Rocket aria-hidden /> {t('paths.builder.publishV', { version: draft?.version })}
                 </Button>
               </>
             ) : (
@@ -183,27 +196,39 @@ export function PathBuilder({ pathId }: { pathId: string }) {
                 onClick={() =>
                   startDraft.mutate(undefined, {
                     onSuccess: (d) =>
-                      toast.success(`Draft v${d.version} started from the published version`),
-                    onError: (e) => toast.error(e.message),
+                      toast.success(t('paths.builder.draftStarted', { version: d.version })),
+                    onError: (e) => toast.error(tr(e.message, lang)),
                   })
                 }
                 disabled={startDraft.isPending}
               >
-                <FilePenLine aria-hidden /> Edit as new draft
+                <FilePenLine aria-hidden /> {t('paths.builder.editAsDraft')}
               </Button>
             )}
           </>
         }
       />
 
-      <dl className="grid grid-cols-5 divide-x rounded-xl border bg-card shadow-xs">
+      <dl className="grid grid-cols-5 divide-x rounded-xl rtl:divide-x-reverse border bg-card shadow-xs">
         {(
           [
-            ['Programme', PROGRAMME_LABELS[path.programme]],
-            ['Published', current ? `Version ${current.version}` : 'Not yet'],
-            ['Draft', draft ? `Version ${draft.version}${dirty ? ', unsaved' : ''}` : 'None'],
-            ['Enrolments', enrolled.toLocaleString('en-GB')],
-            ['Completed', completedAll.toLocaleString('en-GB')],
+            [t('paths.builder.statProgramme'), programmeLabel(path.programme)],
+            [
+              t('paths.common.published'),
+              current
+                ? t('paths.common.versionN', { version: current.version })
+                : t('paths.builder.notYet'),
+            ],
+            [
+              t('paths.common.draft'),
+              draft
+                ? dirty
+                  ? t('paths.builder.draftUnsaved', { version: draft.version })
+                  : t('paths.common.versionN', { version: draft.version })
+                : t('paths.builder.none'),
+            ],
+            [t('paths.common.enrolments'), enrolled.toLocaleString(locale)],
+            [t('paths.common.completed'), completedAll.toLocaleString(locale)],
           ] as const
         ).map(([label, value]) => (
           <div key={label} className="grid gap-1 px-5 py-4">
@@ -225,25 +250,23 @@ export function PathBuilder({ pathId }: { pathId: string }) {
                 className="flex items-center gap-2 font-display text-xl text-ink"
               >
                 {editable
-                  ? `Draft version ${draft?.version}`
-                  : `Published version ${current?.version}`}
+                  ? t('paths.builder.draftVersion', { version: draft?.version })
+                  : t('paths.builder.publishedVersion', { version: current?.version })}
                 {editable ? (
                   <Badge
                     variant="outline"
                     className="border-maroon/30 bg-maroon-mist font-sans text-maroon-deep"
                   >
-                    {dirty ? 'Unsaved changes' : 'Editing'}
+                    {dirty ? t('paths.builder.unsavedChanges') : t('paths.builder.editing')}
                   </Badge>
                 ) : (
                   <Badge variant="outline" className="font-sans">
-                    Read only
+                    {t('paths.builder.readOnly')}
                   </Badge>
                 )}
               </h2>
               <p className="text-sm text-muted-foreground">
-                {editable
-                  ? 'Drag to reorder. Toggle required or optional. Learners keep their version until you publish and choose to migrate.'
-                  : 'Published versions never change. Start a draft to edit.'}
+                {editable ? t('paths.builder.editableHint') : t('paths.builder.readOnlyHint')}
               </p>
             </div>
             {editable ? (
@@ -253,7 +276,7 @@ export function PathBuilder({ pathId }: { pathId: string }) {
                 onClick={() => setAdding(true)}
                 disabled={!catalogue.data}
               >
-                <Plus aria-hidden /> Add item
+                <Plus aria-hidden /> {t('paths.common.addItem')}
               </Button>
             ) : null}
           </header>
@@ -267,13 +290,23 @@ export function PathBuilder({ pathId }: { pathId: string }) {
                 transition={{ duration: 0.25, ease: easeOut }}
                 className="rounded-lg bg-maroon-mist/70 px-3 py-2 text-xs text-maroon-deep"
               >
-                {changes.length} {changes.length === 1 ? 'change' : 'changes'} since version{' '}
-                {current?.version}:{' '}
-                {changes
-                  .slice(0, 3)
-                  .map((c) => `${c.title} (${c.type})`)
-                  .join(', ')}
-                {changes.length > 3 ? ` and ${changes.length - 3} more` : ''}.
+                {t('paths.builder.changes', {
+                  count: changes.length,
+                  version: current?.version,
+                  list: changes
+                    .slice(0, 3)
+                    .map((c) =>
+                      t('paths.builder.changeItem', {
+                        title: tr(c.title, lang),
+                        type: t(`paths.changeTypes.${c.type}`),
+                      }),
+                    )
+                    .join(lang === 'ar' ? '، ' : ', '),
+                  more:
+                    changes.length > 3
+                      ? t('paths.builder.more', { count: changes.length - 3 })
+                      : '',
+                })}
               </motion.p>
             ) : null}
           </AnimatePresence>
@@ -281,10 +314,12 @@ export function PathBuilder({ pathId }: { pathId: string }) {
           {items.length === 0 ? (
             <EmptyState
               icon={ListChecks}
-              title="This draft has no items"
-              description="Add courses, assessments, AI practice and gates to build the path."
+              title={t('paths.builder.emptyTitle')}
+              description={t('paths.builder.emptyDescription')}
               action={
-                editable ? <Button onClick={() => setAdding(true)}>Add item</Button> : undefined
+                editable ? (
+                  <Button onClick={() => setAdding(true)}>{t('paths.common.addItem')}</Button>
+                ) : undefined
               }
             />
           ) : (
@@ -330,7 +365,7 @@ export function PathBuilder({ pathId }: { pathId: string }) {
           )}
 
           <footer className="grid gap-1 rounded-lg border bg-sand/60 px-4 py-3">
-            <p className="text-xs font-medium text-ink">Completion rule</p>
+            <p className="text-xs font-medium text-ink">{t('paths.builder.completionRule')}</p>
             <p className="text-sm text-ink/80">{completionRule(items)}</p>
           </footer>
         </section>
@@ -339,10 +374,10 @@ export function PathBuilder({ pathId }: { pathId: string }) {
           <Tabs defaultValue="preview">
             <TabsList className="mb-3 w-full rounded-full">
               <TabsTrigger value="preview" className="flex-1 rounded-full">
-                Learner preview
+                {t('paths.builder.learnerPreview')}
               </TabsTrigger>
               <TabsTrigger value="versions" className="flex-1 rounded-full">
-                Versions ({versions.length})
+                {t('paths.builder.versionsTab', { count: versions.length })}
               </TabsTrigger>
             </TabsList>
             <TabsContent value="preview">
@@ -352,8 +387,8 @@ export function PathBuilder({ pathId }: { pathId: string }) {
                 items={items}
                 label={
                   editable
-                    ? `Preview of draft v${draft?.version}${dirty ? ' with unsaved changes' : ''}`
-                    : `Published version ${current?.version}`
+                    ? `${t('paths.builder.previewDraft', { version: draft?.version })}${dirty ? t('paths.builder.withUnsaved') : ''}`
+                    : t('paths.builder.publishedVersion', { version: current?.version })
                 }
               />
             </TabsContent>
@@ -390,17 +425,17 @@ export function PathBuilder({ pathId }: { pathId: string }) {
       <ConfirmDialog
         open={discarding}
         onOpenChange={setDiscarding}
-        title={`Discard draft version ${draft?.version}?`}
-        description="The draft and its unsaved changes are removed. The published version and every learner record stay as they are."
-        confirmLabel="Discard draft"
+        title={t('paths.builder.discardTitle', { version: draft?.version })}
+        description={t('paths.builder.discardDescription')}
+        confirmLabel={t('paths.builder.discardDraft')}
         pending={discard.isPending}
         onConfirm={() =>
           discard.mutate(undefined, {
             onSuccess: () => {
-              toast.success('Draft discarded')
+              toast.success(t('paths.builder.discarded'))
               setDiscarding(false)
             },
-            onError: (e) => toast.error(e.message),
+            onError: (e) => toast.error(tr(e.message, lang)),
           })
         }
       />
@@ -420,12 +455,13 @@ function SortableFragment({
   stage: string
   children: ReactNode
 }) {
+  const { t, i18n } = useTranslation('integrations')
   return (
     <>
       {header ? (
         <li aria-hidden className="flex items-center gap-3 pt-3 first:pt-0">
           <span className="text-[11px] font-semibold tracking-wide text-teal-deep">
-            Level {level}: {stage}
+            {t('paths.common.levelStage', { level, stage: tr(stage, i18n.language) })}
           </span>
           <span className="h-px flex-1 bg-teal/15" />
         </li>

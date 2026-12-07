@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
@@ -11,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { tr } from '@/i18n/localised'
 import { type HostingInput, saveHostingConfig } from '@/services/integrations.service'
 import { Field } from '../../hub/components/Field'
 import { OptionSelect } from '../../hub/components/OptionSelect'
@@ -25,14 +27,12 @@ import {
 import { AccessAuditTable } from './AccessAuditTable'
 import { ReadOnlyValue, StateBadge } from './shared'
 
-const DOWNLOADS = [
-  { value: 'admin_only', label: 'Administrators only' },
-  { value: 'assigned_trainers', label: 'Assigned trainers and administrators' },
-  { value: 'nobody', label: 'Nobody (launch only)' },
-]
+const DOWNLOADS = ['admin_only', 'assigned_trainers', 'nobody'] as const
 
 /** Content Hosting: package catalogue, launch and download settings, protected URL and access log. */
 export function ContentHostingTab() {
+  const { t, i18n } = useTranslation('integrations')
+  const ar = i18n.language === 'ar'
   const query = useQuery(snapshotQuery())
   const packages = useQuery(packagesQuery())
   const [form, setForm] = useState<HostingInput | null>(null)
@@ -44,7 +44,12 @@ export function ContentHostingTab() {
       })
     }
   }, [query.data, form])
-  const save = useIntegrationMutation(saveHostingConfig, 'Demo configuration saved.')
+  const save = useIntegrationMutation(saveHostingConfig, t('integ.common.saved'))
+  /** Language and access-group codes read as words in Arabic; English shows the codes as before. */
+  const codeText = (group: 'languages' | 'groups', code: string) => {
+    const key = `integ.hosting.${group}.${code}`
+    return ar && i18n.exists(key, { ns: 'integrations' }) ? String(t(key as never)) : code
+  }
 
   if (query.isPending || !form) return <CardsSkeleton count={2} className="grid gap-5" />
   if (query.isError) return <ErrorPanel error={query.error} onRetry={() => query.refetch()} />
@@ -53,48 +58,50 @@ export function ContentHostingTab() {
   return (
     <div className="grid gap-6">
       <Panel
-        title="Package catalogue"
-        description="Learning packages in the Content Library and who may launch them."
+        title={t('integ.hosting.catalogueTitle')}
+        description={t('integ.hosting.catalogueDescription')}
         bodyClassName="p-0"
       >
         {packages.data ? (
-          <TableFrame label="Package catalogue">
+          <TableFrame label={t('integ.hosting.catalogueTitle')}>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Package</TableHead>
-                  <TableHead>Language</TableHead>
-                  <TableHead>Format</TableHead>
-                  <TableHead>Version</TableHead>
-                  <TableHead>Access group</TableHead>
+                  <TableHead>{t('integ.hosting.package')}</TableHead>
+                  <TableHead>{t('integ.hosting.language')}</TableHead>
+                  <TableHead>{t('integ.hosting.format')}</TableHead>
+                  <TableHead>{t('integ.hosting.version')}</TableHead>
+                  <TableHead>{t('integ.hosting.accessGroup')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {packages.data.map((p) => (
                   <TableRow key={p.packageId}>
                     <TableCell>
-                      <span className="font-medium text-ink">{p.title}</span>
+                      <span className="font-medium text-ink">{tr(p.title, i18n.language)}</span>
                       <span className="block font-mono text-xs text-muted-foreground">
                         {p.packageId}
                       </span>
                     </TableCell>
-                    <TableCell lang={p.language.toLowerCase()}>{p.language}</TableCell>
+                    <TableCell lang={ar ? undefined : p.language.toLowerCase()}>
+                      {codeText('languages', p.language)}
+                    </TableCell>
                     <TableCell>{p.format}</TableCell>
                     <TableCell>{p.version}</TableCell>
-                    <TableCell>{p.accessGroup}</TableCell>
+                    <TableCell>{codeText('groups', p.accessGroup)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
           </TableFrame>
         ) : (
-          <div className="p-6 text-sm text-muted-foreground">Loading the catalogue</div>
+          <div className="p-6 text-sm text-muted-foreground">{t('integ.hosting.loading')}</div>
         )}
       </Panel>
 
       <Panel
-        title="Launch and download"
-        description="Settings only; nothing is hosted outside this demo."
+        title={t('integ.hosting.launchTitle')}
+        description={t('integ.hosting.launchDescription')}
         action={<StateBadge state={hosting.state} />}
       >
         <form
@@ -110,12 +117,10 @@ export function ContentHostingTab() {
               checked={form.authenticatedLaunch}
               onCheckedChange={(v) => setForm({ ...form, authenticatedLaunch: v })}
             />
-            <Label htmlFor="auth-launch">
-              Authenticated launch (sign in required to open a package)
-            </Label>
+            <Label htmlFor="auth-launch">{t('integ.hosting.authLaunch')}</Label>
           </div>
           <div className="grid gap-5 md:grid-cols-2">
-            <Field id="download" label="Download permission">
+            <Field id="download" label={t('integ.hosting.download')}>
               <OptionSelect
                 id="download"
                 value={form.downloadPermission}
@@ -123,18 +128,21 @@ export function ContentHostingTab() {
                   v &&
                   setForm({ ...form, downloadPermission: v as HostingInput['downloadPermission'] })
                 }
-                options={DOWNLOADS}
+                options={DOWNLOADS.map((value) => ({
+                  value,
+                  label: t(`integ.hosting.downloads.${value}`),
+                }))}
               />
             </Field>
             <ReadOnlyValue
-              label="Example protected content URL"
+              label={t('integ.hosting.exampleUrl')}
               value={hosting.exampleProtectedUrl}
-              hint="Illustrative address. It does not resolve."
+              hint={t('integ.hosting.exampleHint')}
             />
           </div>
           <div>
             <Button type="submit" disabled={save.isPending}>
-              {save.isPending ? 'Saving' : 'Save demo configuration'}
+              {save.isPending ? t('integ.common.saving') : t('integ.common.save')}
             </Button>
           </div>
         </form>

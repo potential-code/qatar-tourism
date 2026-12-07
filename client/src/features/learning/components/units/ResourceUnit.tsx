@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { errorText } from '@/features/learning/utils/errorText'
 import { tr } from '@/i18n/localised'
 import { ApiError } from '@/lib/api-error'
 import { useSaveResource } from '../../queries/learning.queries'
@@ -51,7 +52,9 @@ export function ResourceUnit({
             r.completedNow ? t('learning.resource.unitComplete') : t('learning.resource.saved'),
           ),
         onError: (e) =>
-          toast.error(e instanceof ApiError ? e.message : t('learning.resource.saveError')),
+          toast.error(
+            e instanceof ApiError ? errorText(e.message) : t('learning.resource.saveError'),
+          ),
       },
     )
 

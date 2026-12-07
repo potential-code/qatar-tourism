@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Skeleton } from '@/components/ui/skeleton'
+import { tr } from '@/i18n/localised'
 import { qatarDateTime } from '@/lib/format/qatar-time'
 import { cn } from '@/lib/utils'
 import { myNotificationsQuery, useMarkRead } from '../queries/notifications.queries'
@@ -22,7 +23,7 @@ interface NotificationInboxProps {
 
 /** The bell button and its popover list. `NotificationBell` picks the programme. */
 export function NotificationInbox({ programme, ready = true }: NotificationInboxProps) {
-  const { t } = useTranslation('learner')
+  const { t, i18n } = useTranslation('notifications')
   const reduce = useReducedMotion()
   const [open, setOpen] = useState(false)
   const query = useQuery({ ...myNotificationsQuery(programme), enabled: ready })
@@ -36,9 +37,7 @@ export function NotificationInbox({ programme, ready = true }: NotificationInbox
           variant="ghost"
           size="icon"
           className="relative"
-          aria-label={
-            unread ? t('notifications.unreadLabel', { n: unread }) : t('notifications.title')
-          }
+          aria-label={unread ? t('inbox.unreadLabel', { n: unread }) : t('inbox.title')}
         >
           <Bell aria-hidden />
           <AnimatePresence>
@@ -59,15 +58,15 @@ export function NotificationInbox({ programme, ready = true }: NotificationInbox
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        aria-label={t('notifications.title')}
+        aria-label={t('inbox.title')}
         align="end"
         className="w-[min(24rem,calc(100vw-2rem))] p-0"
       >
         <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
-          <p className="font-display text-lg text-ink">{t('notifications.title')}</p>
+          <p className="font-display text-lg text-ink">{t('inbox.title')}</p>
           {unread > 0 ? (
             <Button size="xs" variant="ghost" onClick={() => markRead.mutate(undefined)}>
-              <CheckCheck aria-hidden /> {t('notifications.markAll')}
+              <CheckCheck aria-hidden /> {t('inbox.markAll')}
             </Button>
           ) : null}
         </div>
@@ -78,14 +77,14 @@ export function NotificationInbox({ programme, ready = true }: NotificationInbox
           </div>
         ) : query.isError ? (
           <p className="p-4 text-sm text-destructive">
-            {t('notifications.loadFailed')}{' '}
+            {t('inbox.loadFailed')}{' '}
             <button type="button" className="underline" onClick={() => query.refetch()}>
-              {t('notifications.tryAgain')}
+              {t('inbox.tryAgain')}
             </button>
           </p>
         ) : query.data.items.length === 0 ? (
           <div className="flex flex-col items-center gap-2 p-8 text-center text-sm text-muted-foreground">
-            <BellOff aria-hidden className="size-6" /> {t('notifications.empty')}
+            <BellOff aria-hidden className="size-6" /> {t('inbox.empty')}
           </div>
         ) : (
           <ScrollArea className="max-h-96">
@@ -103,12 +102,12 @@ export function NotificationInbox({ programme, ready = true }: NotificationInbox
                     <span className="flex items-start gap-2 font-medium text-ink">
                       {!n.readAt ? (
                         <span className="mt-1.5 size-2 shrink-0 rounded-full bg-maroon">
-                          <span className="sr-only">{t('notifications.unread')}</span>
+                          <span className="sr-only">{t('inbox.unread')}</span>
                         </span>
                       ) : null}
-                      {n.subject}
+                      {tr(n.subject, i18n.language)}
                     </span>
-                    <span className="line-clamp-3 text-ink-soft">{n.body}</span>
+                    <span className="line-clamp-3 text-ink-soft">{tr(n.body, i18n.language)}</span>
                     <span className="text-xs text-muted-foreground">
                       {qatarDateTime(n.createdAt)}
                     </span>
@@ -118,9 +117,7 @@ export function NotificationInbox({ programme, ready = true }: NotificationInbox
             </ul>
           </ScrollArea>
         )}
-        <p className="border-t px-4 py-2 text-xs text-muted-foreground">
-          {t('notifications.demoEmail')}
-        </p>
+        <p className="border-t px-4 py-2 text-xs text-muted-foreground">{t('inbox.demoEmail')}</p>
       </PopoverContent>
     </Popover>
   )

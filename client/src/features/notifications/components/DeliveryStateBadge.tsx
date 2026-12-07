@@ -1,25 +1,29 @@
 import type { NotificationState } from '@shared/constants'
 import { CheckCircle2, Clock, FlaskConical, XCircle } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 
-const META: Record<NotificationState, { label: string; className: string; icon: typeof Clock }> = {
+const META: Record<
+  NotificationState,
+  { label: 'simulated' | 'queued' | 'sent' | 'failed'; className: string; icon: typeof Clock }
+> = {
   simulated: {
-    label: 'Simulated',
+    label: 'simulated',
     className: 'border-teal/25 bg-teal-mist text-teal-deep',
     icon: FlaskConical,
   },
   queued: {
-    label: 'Queued',
+    label: 'queued',
     className: 'border-warning/30 bg-warning/10 text-warning',
     icon: Clock,
   },
   sent: {
-    label: 'Delivered in app',
+    label: 'sent',
     className: 'border-success/30 bg-success/10 text-success',
     icon: CheckCircle2,
   },
   failed: {
-    label: 'Failed',
+    label: 'failed',
     className: 'border-destructive/30 bg-destructive/10 text-destructive',
     icon: XCircle,
   },
@@ -36,9 +40,12 @@ export function DeliveryStateBadge({
   state: NotificationState
   channel: 'in_app' | 'email'
 }) {
+  const { t } = useTranslation('notifications')
   const meta = META[state]
   const label =
-    channel === 'email' && state === 'simulated' ? 'Simulated: no email sent' : meta.label
+    channel === 'email' && state === 'simulated'
+      ? t('delivery.simulatedEmail')
+      : t(`delivery.${meta.label}`)
   return (
     <Badge variant="outline" className={meta.className}>
       <meta.icon aria-hidden /> {label}

@@ -246,7 +246,8 @@
       "summaryFocus": "Focus next on {{names}}.",
       "emptyTitle": "Your competency profile starts with the baseline",
       "emptyDescription": "Take the five-question baseline to see your points in each competency. Your {{post}} result will sit beside it, so you can see your growth.",
-      "measures": "What we measure"
+      "measures": "What we measure",
+      "listSep": ", "
     },
     "history": {
       "title": "Knowledge assessments",
@@ -525,7 +526,8 @@
       "visitor": "Visitor (simulated)",
       "you": "You",
       "playVisitor": "Play visitor voice",
-      "typing": "The visitor is replying"
+      "typing": "The visitor is replying",
+      "visitorInitial": "V"
     },
     "turns": {
       "complete": "Conversation complete",
@@ -555,7 +557,8 @@
       "nothingHeard": "Nothing was heard. Record again or type your reply.",
       "typeWhatSaid": "Type what you said to the visitor.",
       "recordAgain": "Record again",
-      "sendReply": "Send reply"
+      "sendReply": "Send reply",
+      "languageNote": "Speech to text listens in Arabic (Qatar) where this browser supports it. If it does not, type what you said in Arabic or English."
     },
     "fallback": {
       "deniedTitle": "Microphone access is blocked",
@@ -777,7 +780,8 @@
       "searching": "Searching…",
       "loadFailed": "Organisations could not be loaded.",
       "noMatch": "No organisation matches “{{query}}”. Choose Other to enter it.",
-      "enterOwn": "Other: enter my organisation"
+      "enterOwn": "Other: enter my organisation",
+      "citySep": ", "
     },
     "work": {
       "organisation": "Organisation",

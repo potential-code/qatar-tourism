@@ -60,7 +60,9 @@ export function NextActionCard({ journey }: { journey: Journey }) {
                     courseCode={item.courseCode}
                     className="text-teal-soft"
                   />
-                  {KIND_LABEL[item.kind] ?? t('home.next.step')}
+                  {KIND_LABEL[item.kind]
+                    ? tr(KIND_LABEL[item.kind] as string, i18n.language)
+                    : t('home.next.step')}
                 </span>
               )}
               <span>{t('home.next.about', { time: minutesLabel(item.estimatedMinutes) })}</span>

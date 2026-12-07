@@ -1,5 +1,7 @@
 import { type SessionUpdateInput, sessionUpdateInput } from '@shared/schemas/trainer-ops'
 import type { SessionInfo } from '@/features/sessions/types'
+import i18n from '@/i18n'
+import { tr } from '@/i18n/localised'
 import { qatarDateKey, qatarTime, qatarToIso } from '@/lib/format/qatar-time'
 import type { FormOptions } from '../../types'
 
@@ -127,19 +129,29 @@ const MISSING: Partial<Record<keyof SessionFormValues, string>> = {
   capacity: 'Capacity must be a whole number from 1 to 200',
 }
 
+/** A MISSING message in the active language (English is the text above, unchanged). */
+function missing(field: keyof SessionFormValues): string | undefined {
+  const english = MISSING[field]
+  if (!english || i18n.language !== 'ar') return english
+  return i18n.t(`form.errors.${field}` as never, { ns: 'trainer' }) as string
+}
+
 /** Validates with the same zod schema the API uses, mapped onto the form fields. */
 export function validateSession(
   v: SessionFormValues,
 ): Partial<Record<keyof SessionFormValues, string>> | undefined {
   const errors: Partial<Record<keyof SessionFormValues, string>> = {}
-  if (!v.date) errors.date = MISSING.date
+  if (!v.date) errors.date = missing('date')
   const parsed = sessionUpdateInput.safeParse(toPayload(v))
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {
       const path = String(issue.path[0] ?? '')
       const field = (FIELD_OF[path] ?? path) as keyof SessionFormValues
       if (field in v && !errors[field]) {
-        errors[field] = MISSING[field] && issue.code !== 'custom' ? MISSING[field] : issue.message
+        errors[field] =
+          MISSING[field] && issue.code !== 'custom'
+            ? missing(field)
+            : tr(issue.message, i18n.language)
       }
     }
   }

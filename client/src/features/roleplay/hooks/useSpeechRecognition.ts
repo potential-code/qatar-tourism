@@ -67,7 +67,12 @@ export function useSpeechRecognition() {
     rec.onerror = (event) => {
       if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
         setStatus('denied')
-      } else if (event.error === 'network' || event.error === 'audio-capture') {
+      } else if (
+        event.error === 'network' ||
+        event.error === 'audio-capture' ||
+        // The browser has no recogniser for ar-QA: fall back to typing, as when unsupported.
+        event.error === 'language-not-supported'
+      ) {
         setStatus('unavailable')
       }
     }

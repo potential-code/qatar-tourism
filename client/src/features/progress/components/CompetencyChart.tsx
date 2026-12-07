@@ -30,6 +30,9 @@ const MAX_POINTS = 20
 // RTL decision: these are CSS bars, not a recharts chart. The bar grows from the start edge
 // (`origin-left`, `rtl:origin-right`), so in Arabic the scale mirrors and each row still reads
 // from its label outwards. Points beside the bars sit in a dir="ltr" span so "0 / 20" never flips.
+// The in-view trigger sits on the full-width track, not the bar: a bar at scaleX(0) is a
+// zero-width box, and in RTL that box lies on the track's right (clipped) edge, where Chrome's
+// IntersectionObserver never reports it as visible, so the bars stayed empty in Arabic.
 const barClass = 'absolute inset-y-0 start-0 w-full origin-left rounded-full rtl:origin-right'
 
 const SERIES: Series[] = [
@@ -96,7 +99,12 @@ export function CompetencyChart({
                       const value = row[s.key] ?? null
                       return (
                         <div key={s.key} className="flex items-center gap-3">
-                          <div className="relative h-3 flex-1 overflow-hidden rounded-full bg-sand-deep">
+                          <motion.div
+                            className="relative h-3 flex-1 overflow-hidden rounded-full bg-sand-deep"
+                            initial={reduce ? false : 'hidden'}
+                            whileInView="shown"
+                            viewport={{ once: true, amount: 0.6 }}
+                          >
                             {value !== null && value > 0 ? (
                               reduce ? (
                                 <span
@@ -106,9 +114,10 @@ export function CompetencyChart({
                               ) : (
                                 <motion.span
                                   className={cn(barClass, s.bar)}
-                                  initial={{ scaleX: 0 }}
-                                  whileInView={{ scaleX: value / MAX_POINTS }}
-                                  viewport={{ once: true, amount: 0.6 }}
+                                  variants={{
+                                    hidden: { scaleX: 0 },
+                                    shown: { scaleX: value / MAX_POINTS },
+                                  }}
                                   transition={{
                                     duration: 0.7,
                                     ease: easeOut,
@@ -117,7 +126,7 @@ export function CompetencyChart({
                                 />
                               )
                             ) : null}
-                          </div>
+                          </motion.div>
                           <span
                             className={cn(
                               'w-20 shrink-0 text-end text-xs tabular-nums',

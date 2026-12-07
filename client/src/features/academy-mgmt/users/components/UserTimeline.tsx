@@ -12,7 +12,10 @@ import {
   UserRoundPlus,
 } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 import { EmptyState } from '@/components/ui/empty-state'
+import { tr } from '@/i18n/localised'
+import { useIsRtl } from '@/i18n/useDirection'
 import { qDateTime } from '../../hub/utils/format'
 import type { UserDetail } from '../queries/users.queries'
 
@@ -32,13 +35,15 @@ const ICONS = {
 
 /** The learner's history across every record type, newest first (brief §14 "view timeline"). */
 export function UserTimeline({ entries }: { entries: UserDetail['timeline'] }) {
+  const { t, i18n } = useTranslation('mgmt')
+  const rtl = useIsRtl()
   const reduce = useReducedMotion()
   if (entries.length === 0)
     return (
       <EmptyState
         icon={ScrollText}
-        title="No activity yet"
-        description="Events appear here as the learner progresses."
+        title={t('users.timeline.emptyTitle')}
+        description={t('users.timeline.emptyBody')}
       />
     )
   return (
@@ -49,7 +54,7 @@ export function UserTimeline({ entries }: { entries: UserDetail['timeline'] }) {
         return (
           <motion.li
             key={entry.id}
-            initial={reduce ? false : { opacity: 0, x: -8 }}
+            initial={reduce ? false : { opacity: 0, x: rtl ? 8 : -8 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: Math.min(index, 15) * 0.03, duration: 0.35 }}
             className="relative flex gap-4 rounded-lg px-2 py-2.5 hover:bg-sand/70"
@@ -58,12 +63,12 @@ export function UserTimeline({ entries }: { entries: UserDetail['timeline'] }) {
               <Icon aria-hidden className="size-4" />
             </span>
             <div className="grid min-w-0 gap-0.5">
-              <p className="text-sm font-medium text-ink">{entry.title}</p>
+              <p className="text-sm font-medium text-ink">{tr(entry.title, i18n.language)}</p>
               {entry.detail ? (
-                <p className="text-xs text-muted-foreground">{entry.detail}</p>
+                <p className="text-xs text-muted-foreground">{tr(entry.detail, i18n.language)}</p>
               ) : null}
               <p className="text-xs text-muted-foreground tabular-nums">
-                {qDateTime(entry.at)} Qatar time
+                {t('users.timeline.qatarTime', { date: qDateTime(entry.at) })}
               </p>
             </div>
           </motion.li>

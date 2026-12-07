@@ -1,12 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
 import { Building2, CheckCircle2, KeyRound, type LucideIcon, Mail, MonitorPlay } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 import { SimulatedTag } from '@/components/layout/SimulatedTag'
+import { localised, tr } from '@/i18n/localised'
 import { cn } from '@/lib/utils'
 import { CardsSkeleton, ErrorPanel } from '../../hub/components/QueryStates'
 import { StatusPill } from '../../hub/components/StatusPill'
 import { integrationsQuery } from '../../hub/queries/governance.queries'
 import { qDateTime } from '../../hub/utils/format'
+import { useStateLabel } from './shared'
 
 const ICON: Record<string, LucideIcon> = {
   crm: Building2,
@@ -18,20 +21,24 @@ const STATES = ['Demo', 'Not connected', 'Connected'] as const
 
 /** The four proposed adapters with their state backed by evidence (brief §14). */
 export function AdapterCards() {
+  const { t, i18n } = useTranslation('integrations')
+  const lang = i18n.language
+  const stateLabel = useStateLabel()
   const query = useQuery(integrationsQuery())
   const reduce = useReducedMotion()
   if (query.isPending) return <CardsSkeleton count={4} className="grid gap-5 lg:grid-cols-2" />
   if (query.isError) return <ErrorPanel error={query.error} onRetry={() => query.refetch()} />
   return (
-    <section aria-label="Proposed adapters" className="grid gap-5">
+    <section aria-label={t('integ.adapters.label')} className="grid gap-5">
       <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card px-5 py-3 text-sm shadow-xs">
-        <span className="font-medium text-ink">States</span>
-        <StatusPill tone="info">Demo: a simulated adapter, labelled wherever it appears</StatusPill>
-        <StatusPill tone="muted">Not connected: nothing live is configured</StatusPill>
-        <StatusPill tone="good">Connected: confirmed by the provider</StatusPill>
+        <span className="font-medium text-ink">{t('integ.adapters.states')}</span>
+        <StatusPill tone="info">{t('integ.adapters.demoPill')}</StatusPill>
+        <StatusPill tone="muted">{t('integ.adapters.notConnectedPill')}</StatusPill>
+        <StatusPill tone="good">{t('integ.adapters.connectedPill')}</StatusPill>
       </div>
       <div className="grid gap-5 lg:grid-cols-2">
-        {query.data.items.map((item, i) => {
+        {query.data.items.map((raw, i) => {
+          const item = localised(raw, lang)
           const Icon = ICON[item.key] ?? Building2
           return (
             <motion.article
@@ -48,12 +55,14 @@ export function AdapterCards() {
                   </span>
                   <div className="grid gap-1">
                     <h3 className="font-display text-xl font-normal text-ink">{item.name}</h3>
-                    <p className="text-sm text-muted-foreground">{item.purpose}</p>
+                    <p className="text-sm text-muted-foreground">{tr(item.purpose, lang)}</p>
                   </div>
                 </div>
-                {item.state === 'Demo' ? <SimulatedTag label="Demo" /> : null}
+                {item.state === 'Demo' ? <SimulatedTag label={stateLabel('Demo')} /> : null}
               </div>
-              <p className="sr-only">State: {item.state}</p>
+              <p className="sr-only">
+                {t('integ.adapters.stateSr', { state: stateLabel(item.state) })}
+              </p>
               <div
                 aria-hidden="true"
                 className="grid grid-cols-3 gap-1 rounded-full bg-sand p-1 text-center text-xs"
@@ -68,32 +77,31 @@ export function AdapterCards() {
                         : 'text-muted-foreground',
                     )}
                   >
-                    {s}
+                    {stateLabel(s)}
                   </span>
                 ))}
               </div>
               <div className="grid gap-2">
-                <p className="text-xs font-medium text-ink">Evidence</p>
+                <p className="text-xs font-medium text-ink">{t('integ.adapters.evidence')}</p>
                 <ul className="grid gap-1.5">
                   {item.evidence.map((e) => (
                     <li key={e} className="flex items-start gap-2 text-sm text-ink/80">
                       <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-teal" aria-hidden />
-                      {e}
+                      {tr(e, lang)}
                     </li>
                   ))}
                 </ul>
               </div>
               <p className="rounded-lg bg-sand/70 px-3 py-2 text-xs text-muted-foreground">
-                <span className="font-medium text-ink">Intended behaviour. </span>
-                {item.intended}
+                <span className="font-medium text-ink">{t('integ.adapters.intended')}</span>
+                {tr(item.intended, lang)}
               </p>
             </motion.article>
           )
         })}
       </div>
       <p className="text-xs text-muted-foreground">
-        Evidence checked {qDateTime(query.data.checkedAt)} Qatar time. Connecting any adapter
-        requires Qatar Tourism IT and cybersecurity approval; nothing is connected in this trial.
+        {t('integ.adapters.checked', { when: qDateTime(query.data.checkedAt) })}
       </p>
     </section>
   )

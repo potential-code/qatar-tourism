@@ -21,6 +21,7 @@ import {
   libraryUnitQuery,
   planSwitch,
 } from '@/features/scorm-player/queries/library.queries'
+import { cmiLabel } from '@/features/scorm-player/utils/labels'
 import * as xapi from '@/services/xapi.service'
 import { useXapiBridge } from '../hooks/useXapiBridge'
 import { useXapiRestart, xapiLaunchQuery } from '../queries/xapi.queries'
@@ -270,7 +271,7 @@ export function XapiPlayer({
           canResume={canResume}
           busy={launching}
           facts={[
-            { label: t('player.completion'), value: launch.state.completion },
+            { label: t('player.completion'), value: cmiLabel(t, launch.state.completion) },
             {
               label: t('player.position'),
               value: position

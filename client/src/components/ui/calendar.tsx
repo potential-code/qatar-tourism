@@ -1,6 +1,8 @@
 import * as React from 'react'
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ChevronUpIcon } from 'lucide-react'
 import { DayPicker, getDefaultClassNames } from 'react-day-picker'
+import { ar } from 'react-day-picker/locale/ar'
+import { useTranslation } from 'react-i18next'
 import type { VariantProps } from 'class-variance-authority'
 
 import { buttonVariants } from '@/components/ui/button'
@@ -14,8 +16,10 @@ export type CalendarProps = React.ComponentProps<typeof DayPicker> & {
 /**
  * Date field built on react-day-picker v9.
  *
- * Direction-aware: navigation chevrons flip under `dir="rtl"` via CSS, so no
- * locale branching is needed here.
+ * Direction-aware: navigation chevrons flip under `dir="rtl"` via CSS. In
+ * Arabic the calendar uses the Arabic locale (month and weekday names, Latin
+ * digits), lays out right to left and names its month buttons from
+ * `common:calendar`. English is unchanged (react-day-picker's defaults).
  */
 function Calendar({
   className,
@@ -27,10 +31,26 @@ function Calendar({
   ...props
 }: CalendarProps) {
   const defaultClassNames = getDefaultClassNames()
+  const { t, i18n } = useTranslation()
+  const arabic = (i18n.resolvedLanguage ?? i18n.language) === 'ar'
+  const arabicLocale = React.useMemo(
+    () => ({
+      ...ar,
+      labels: {
+        ...ar.labels,
+        labelPrevious: () => t('calendar.previousMonth'),
+        labelNext: () => t('calendar.nextMonth'),
+      },
+    }),
+    [t],
+  )
 
   return (
     <DayPicker
       data-slot="calendar"
+      locale={arabic ? arabicLocale : undefined}
+      dir={arabic ? 'rtl' : undefined}
+      numerals={arabic ? 'latn' : undefined}
       showOutsideDays={showOutsideDays}
       captionLayout={captionLayout}
       className={cn('bg-background p-3 group/calendar', className)}

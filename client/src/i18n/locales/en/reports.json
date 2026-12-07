@@ -1,0 +1,83 @@
+{
+  "hub": {
+    "title": "Reports",
+    "description": "Searchable, sortable reports with row details and permitted CSV export. Every count reconciles with the Dashboard.",
+    "dashboard": "Dashboard",
+    "enrolments": "{{value}} enrolments",
+    "learners": "{{learners}} learners, {{enrolments}} enrolments",
+    "trainers": "10 fictional trainers",
+    "sessions": "{{value}} upcoming sessions",
+    "assessments": "{{value}} paired pre/post",
+    "assignments": "{{value}} awaiting a mark",
+    "certification": "{{value}} A certificates",
+    "notifications": "Simulated, queued, sent and failed",
+    "cpd": "Earned, pending and remaining",
+    "approvals": "Enrolment and external requests",
+    "externalReview": "Claimed and recognised CPD",
+    "waitlist": "Waiting for a seat",
+    "accountStatus": "Locked and disabled",
+    "content": "English and Arabic packages",
+    "crmSync": "Simulated events and errors"
+  },
+  "view": {
+    "lastUpdated": "Last updated {{time}}",
+    "tableAria": "{{title}} table",
+    "records": "{{title}} records"
+  },
+  "toolbar": {
+    "search": "Search",
+    "searchHint": "Learner ID, name, organisation, title",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "showing": "Showing:",
+    "showAll": "Show all rows",
+    "csvNote": "CSV (UTF-8, opens in Excel). Uses the active filters and your field permissions.",
+    "preparing": "Preparing CSV",
+    "export": "Export CSV"
+  },
+  "views": {
+    "active": "Active learners (last 30 days)",
+    "inactive": "Inactive 14 days or more",
+    "upcoming": "Upcoming sessions",
+    "pending": "Awaiting a trainer mark"
+  },
+  "table": {
+    "errorTitle": "This report could not load",
+    "errorBody": "The demo API did not respond. Check your connection and try again.",
+    "retry": "Try again",
+    "emptyTitle": "No matching records",
+    "emptyBody": "Nothing matches the current search, status and filters. Clear the search or reset filters to widen the results.",
+    "clear": "Clear search and status",
+    "openDetails": "Open details for {{name}}",
+    "row": "row",
+    "showing": "Showing <b>{{first}}</b> to <b>{{last}}</b> of <b>{{total}}</b>",
+    "noRows": "No rows",
+    "loading": "Loading",
+    "rowsPerPage": "Rows per page",
+    "previous": "Previous page",
+    "next": "Next page",
+    "pageOf": "Page {{page}} of {{pageCount}}"
+  },
+  "cell": {
+    "none": "None"
+  },
+  "detail": {
+    "record": "Record",
+    "recordDetails": "Record details",
+    "hidden": "Hidden for your role by field permissions: {{columns}}. These fields are never sent to the browser or included in exports.",
+    "openLearner": "Open learner record",
+    "openTrainers": "Open trainer management",
+    "openSessions": "Open session management"
+  },
+  "certificate": {
+    "downloadError": "The certificate PDF could not be downloaded. Try again.",
+    "download": "Download certificate PDF",
+    "verify": "Verification page"
+  },
+  "export": {
+    "ready": "Export ready",
+    "readyBody": "{{filename}} downloaded (CSV, UTF-8). The export was recorded in the audit log.",
+    "failed": "Export failed",
+    "tryAgain": "Try again."
+  }
+}

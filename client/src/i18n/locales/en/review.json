@@ -1,0 +1,185 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "saving": "Saving",
+    "marker": "Marker",
+    "byline": "{{name}}, {{date}}",
+    "outOf100": "{{score}}/100"
+  },
+  "status": {
+    "submitted": "Submitted",
+    "under_review": "Under review",
+    "returned": "Returned for revision",
+    "approved": "Approved"
+  },
+  "queue": {
+    "title": "Assignments",
+    "description": "Mark the submissions assigned to you with the rubric. The pass mark is {{pass}}. Learners see only your final marks, never drafts.",
+    "stats": {
+      "toMark": "To mark",
+      "overdue": "Overdue",
+      "overdueHint": "Waiting {{days}} days or more",
+      "returned": "Returned for revision",
+      "approved": "Approved"
+    },
+    "heading": "Marking queue",
+    "loadErrorWhat": "The marking queue",
+    "empty": {
+      "open": {
+        "title": "Nothing waiting to be marked",
+        "description": "New submissions from your learners appear here, oldest first."
+      },
+      "returned": {
+        "title": "No returned submissions",
+        "description": "Work you return for revision appears here until the learner resubmits."
+      },
+      "approved": {
+        "title": "No approved submissions yet",
+        "description": "Approved work is listed here."
+      },
+      "all": {
+        "title": "No submissions assigned to you",
+        "description": "Submissions assigned to you will appear here."
+      },
+      "noMatchTitle": "No matching learners",
+      "noMatchBody": "No submission matches \"{{search}}\". Search by learner ID, such as L0004, or by name.",
+      "clearSearch": "Clear search"
+    },
+    "pagesLabel": "Pages",
+    "pageSummary_one": "{{count}} submission, page {{page}} of {{pages}}",
+    "pageSummary_other": "{{count}} submissions, page {{page}} of {{pages}}",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "filters": {
+    "tabs": {
+      "open": "To mark",
+      "returned": "Returned",
+      "approved": "Approved",
+      "all": "All"
+    },
+    "tablistLabel": "Submission status",
+    "programme": "Programme",
+    "allProgrammes": "All programmes",
+    "programA": "Program A",
+    "programB": "Program B",
+    "searchLabel": "Search learners",
+    "searchPlaceholder": "Learner ID or name"
+  },
+  "list": {
+    "regionLabel": "Submissions",
+    "format": {
+      "text": "Written",
+      "document": "Document",
+      "video": "Video"
+    },
+    "today": "Today",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "overdueSuffix": ", overdue",
+    "columns": {
+      "learner": "Learner",
+      "assignment": "Assignment",
+      "version": "Version",
+      "submitted": "Submitted",
+      "mark": "Mark",
+      "waiting": "Waiting",
+      "status": "Status",
+      "open": "Open"
+    },
+    "programmeComma": "Program {{code}},",
+    "versionShort": "v{{version}}",
+    "draftSaved": "Draft saved",
+    "actionMark": "Mark",
+    "actionView": "View",
+    "srOpen": "{{code}} version {{version}}",
+    "mobileMeta": "{{code}}, Program {{programme}}, v{{version}}"
+  },
+  "detail": {
+    "notInScopeTitle": "This submission is outside your marking scope",
+    "notFoundTitle": "Submission not found",
+    "notInScopeBody": "Trainers can open only the submissions assigned to them. Ask the Academy administrator if this should be yours.",
+    "notFoundBody": "It may have been removed by a demo reset.",
+    "backToQueue": "Back to marking queue",
+    "loadErrorWhat": "This submission",
+    "breadcrumbAssignments": "Assignments",
+    "breadcrumbVersion": "{{code}}, version {{version}}",
+    "description": "{{code}}, Program {{programme}}: {{title}}",
+    "versionHistory": "Version history"
+  },
+  "submission": {
+    "version": "Version {{version}}",
+    "submitted": "Submitted {{date}}",
+    "waiting": ", waiting {{count}} days",
+    "brief": "Assignment brief",
+    "previewOf": "Preview of {{name}}",
+    "theSubmittedFile": "the submitted file",
+    "words": "{{count}} words"
+  },
+  "final": {
+    "heading": "Final mark, version {{version}}",
+    "newerVersion": "The learner has submitted a newer version. You can still correct the score or feedback here.",
+    "correctMark": "Correct mark"
+  },
+  "audit": {
+    "heading": "Corrections",
+    "change": "Version {{version}}: {{before}} changed to {{after}}",
+    "reason": "Reason: {{reason}}"
+  },
+  "form": {
+    "heading": "Mark version {{version}}",
+    "draftSavedAt": "Draft saved {{date}}",
+    "draftHint": "Save a draft at any time. Learners only see final marks.",
+    "feedbackLabel": "Feedback for the learner",
+    "feedbackPlaceholder": "What worked, and one specific thing to improve.",
+    "feedbackHint": "At least a sentence. The learner sees this with the rubric.",
+    "notSaved": "Not saved",
+    "saveDraft": "Save draft",
+    "finalise": "Finalise",
+    "simulatedEmail": "Learner email is a simulated demo email",
+    "confirmApproveTitle": "Approve with {{total}}/100?",
+    "confirmReturnTitle": "Return to {{name}} for revision?",
+    "confirmDescription": "{{name}} gets an in-app notification and a simulated demo email. After you finalise, any change needs a reason and is recorded in the audit log.",
+    "confirmApprove": "Approve",
+    "confirmReturn": "Return for revision",
+    "toast": {
+      "draftSaved": "Draft saved",
+      "draftSavedBody": "Only markers can see drafts.",
+      "approved": "Submission approved",
+      "returned": "Returned for revision",
+      "finalisedBody": "{{name}} has an in-app notification. A demo email was generated in the notification log; no external email was sent."
+    }
+  },
+  "decision": {
+    "legend": "Decision",
+    "returnTitle": "Return for revision",
+    "returnBody": "The learner revises and submits a new version.",
+    "approveTitle": "Approve",
+    "approveBody": "The requirement is complete.",
+    "approveBlocked": "Needs at least {{pass}}. This mark is {{total}}."
+  },
+  "rubric": {
+    "legend": "Rubric",
+    "scoreLabel": "{{label}} score"
+  },
+  "total": {
+    "label": "Total",
+    "meets": "Meets pass mark of {{pass}}",
+    "below": "Below pass mark of {{pass}}"
+  },
+  "correction": {
+    "title": "Correct a final mark",
+    "description": "Changes to a finalised mark need a reason. The before and after values and your reason are recorded in the audit log.",
+    "confirm": "Save correction",
+    "feedback": "Feedback",
+    "reasonLabel": "Reason for the correction (required)",
+    "reasonPlaceholder": "For example: the follow-up section was under-marked.",
+    "reasonTooShort": "Give a reason of at least 10 characters.",
+    "toast": {
+      "unchanged": "Nothing changed",
+      "unchangedBody": "The mark already had these values.",
+      "corrected": "Mark corrected",
+      "correctedBody": "The change and your reason are in the audit log. The learner has been notified."
+    }
+  }
+}

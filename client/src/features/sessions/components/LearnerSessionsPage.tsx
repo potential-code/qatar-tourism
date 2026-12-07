@@ -2,10 +2,11 @@ import type { ProgrammeCode } from '@shared/constants'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { CalendarSearch } from 'lucide-react'
-import { useRef } from 'react'
+import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EmptyState } from '@/components/ui/empty-state'
 import { useActiveProgramme } from '@/features/learning/hooks/useActiveProgramme'
+import { localiseDeep } from '@/features/learning/utils/localiseDeep'
 import { catalogueQuery, mySessionsQuery } from '../queries/sessions.queries'
 import { BookingPolicyNote } from './BookingPolicyNote'
 import { MySessionsPanel } from './MySessionsPanel'
@@ -26,10 +27,16 @@ const LIVE = ['confirmed', 'waitlisted', 'offered']
  * required sessions (brief §5) and links on.
  */
 export function LearnerSessionsPage({ programme }: { programme?: ProgrammeCode }) {
-  const { t } = useTranslation('sessions')
+  const { t, i18n } = useTranslation('sessions')
   const active = useActiveProgramme()
-  const catalogue = useQuery(catalogueQuery())
-  const mine = useQuery(mySessionsQuery())
+  const catalogueQ = useQuery(catalogueQuery())
+  const mineQ = useQuery(mySessionsQuery())
+  // Seed text (session titles, rooms, trainer names, reasons) in the active language, at render.
+  const lang = i18n.language
+  const catalogueData = useMemo(() => localiseDeep(catalogueQ.data, lang), [catalogueQ.data, lang])
+  const mineData = useMemo(() => localiseDeep(mineQ.data, lang), [mineQ.data, lang])
+  const catalogue = { ...catalogueQ, data: catalogueData } as typeof catalogueQ
+  const mine = { ...mineQ, data: mineData } as typeof mineQ
   const browseRef = useRef<HTMLElement>(null)
 
   if (active.isLoading) return <SessionsSkeleton />

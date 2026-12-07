@@ -1,5 +1,6 @@
 import { MessageSquareDashed, RotateCcw } from 'lucide-react'
 import { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import type { Turn } from '../hooks/useConversation'
 import { Composer } from './Composer'
@@ -26,7 +27,9 @@ export function ConversationPanel({
   onSelect: (id: string) => void
   onReset: () => void
 }) {
+  const { t } = useTranslation('analytics')
   const endRef = useRef<HTMLDivElement>(null)
+  const asked = turns.filter((turn) => turn.role === 'user').length
   // biome-ignore lint/correctness/useExhaustiveDependencies: scroll to the newest turn when the thread grows or the assistant starts thinking
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
@@ -34,18 +37,20 @@ export function ConversationPanel({
 
   return (
     <section
-      aria-label="Conversation"
+      aria-label={t('conversation.region')}
       className="flex h-[calc(100dvh-13rem)] min-h-[560px] flex-col overflow-hidden rounded-xl border bg-sand-deep/40 shadow-[var(--qt-shadow-sm)]"
     >
       <header className="flex items-center justify-between border-b bg-card px-5 py-3">
         <div>
-          <h2 className="text-sm font-medium text-ink">Chat history</h2>
+          <h2 className="text-sm font-medium text-ink">{t('conversation.history')}</h2>
           <p className="text-xs text-muted-foreground">
-            {questionCountLabel(turns.filter((t) => t.role === 'user').length)}
+            {asked === 0
+              ? t('conversation.noQuestions')
+              : t('conversation.questionCount', { count: asked })}
           </p>
         </div>
         <Button variant="ghost" size="sm" onClick={onReset} disabled={!turns.length || pending}>
-          <RotateCcw aria-hidden /> New conversation
+          <RotateCcw aria-hidden /> {t('conversation.newConversation')}
         </Button>
       </header>
 
@@ -55,11 +60,8 @@ export function ConversationPanel({
             <span className="grid size-12 place-items-center rounded-full bg-teal-mist text-teal">
               <MessageSquareDashed className="size-5" aria-hidden />
             </span>
-            <p className="font-display text-xl text-ink">Ask about the Academy</p>
-            <p className="max-w-xs text-sm text-muted-foreground">
-              Pick a suggested question or type your own. The assistant reads the governed metrics
-              only and never changes data.
-            </p>
+            <p className="font-display text-xl text-ink">{t('conversation.emptyTitle')}</p>
+            <p className="max-w-xs text-sm text-muted-foreground">{t('conversation.emptyBody')}</p>
           </div>
         ) : (
           turns.map((turn) =>
@@ -80,13 +82,13 @@ export function ConversationPanel({
         {pending ? <ThinkingIndicator /> : null}
         {failedQuestion && !pending ? (
           <div className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-            The assistant could not be reached.{' '}
+            {t('conversation.unreachable')}{' '}
             <button
               type="button"
               className="font-medium underline"
               onClick={() => onSend(failedQuestion)}
             >
-              Try again
+              {t('conversation.tryAgain')}
             </button>
           </div>
         ) : null}
@@ -96,7 +98,7 @@ export function ConversationPanel({
       <div className="grid gap-3 border-t bg-card p-4">
         <section
           className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
-          aria-label="Suggested prompts"
+          aria-label={t('conversation.suggested')}
         >
           {prompts.map((prompt) => (
             <button
@@ -114,9 +116,4 @@ export function ConversationPanel({
       </div>
     </section>
   )
-}
-
-function questionCountLabel(count: number) {
-  if (count === 0) return 'No questions yet'
-  return `${count} ${count === 1 ? 'question' : 'questions'} this session`
 }

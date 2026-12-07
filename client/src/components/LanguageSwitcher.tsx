@@ -6,9 +6,9 @@ import { cn } from '@/lib/utils'
 const NATIVE_NAME: Record<Language, string> = { en: 'English', ar: 'العربية' }
 
 /**
- * EN / العربية toggle. Place it in the public header, auth pages and the learner portal header
- * (not the trainer or admin portals, which stay English). The choice is saved and `<html lang
- * dir>` follows. Each button carries its own `lang`, so screen readers pronounce it correctly.
+ * EN / العربية toggle. Shown in the public header, auth pages and every portal header (learner,
+ * trainer, admin). The choice is saved and `<html lang dir>` follows. Each button carries its own
+ * `lang`, so screen readers pronounce it correctly.
  */
 export function LanguageSwitcher({ className }: { className?: string }) {
   const { t, i18n } = useTranslation()

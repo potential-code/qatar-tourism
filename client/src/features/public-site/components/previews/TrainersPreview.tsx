@@ -9,10 +9,13 @@ import {
   sessionDay,
   sessionTimeRange,
 } from '@/features/programmes/utils/format'
+import { useSeedText } from '@/features/programmes/utils/seed'
 
 /** Learn with expert trainers: the next three real sessions from the seeded schedule. */
 export function TrainersPreview() {
   const { t } = useTranslation('public')
+  const seed = useSeedText()
+  const sep = t('trainer.listSep')
   const { data, isPending, isError } = useQuery(upcomingSessionsQuery())
   if (isPending) return <Skeleton className="h-48 rounded-xl" />
   if (isError || !data) {
@@ -25,11 +28,13 @@ export function TrainersPreview() {
           key={session.id}
           className="flex items-center gap-4 rounded-xl bg-white p-4 ring-1 ring-ink/5"
         >
-          <PersonAvatar name={session.trainerName} src={session.trainerAvatar} tone="teal" />
+          <PersonAvatar name={seed(session.trainerName)} src={session.trainerAvatar} tone="teal" />
           <div className="grid gap-0.5 text-sm">
-            <p className="font-medium">{session.title}</p>
+            <p className="font-medium">{seed(session.title)}</p>
             <p className="text-muted-foreground">
-              {session.trainerName}, {formatLabel(session.format)}
+              {seed(session.trainerName)}
+              {sep}
+              {formatLabel(session.format)}
             </p>
             <p className="text-muted-foreground">
               {sessionDay(session.startsAt)}, {sessionTimeRange(session.startsAt, session.endsAt)}{' '}

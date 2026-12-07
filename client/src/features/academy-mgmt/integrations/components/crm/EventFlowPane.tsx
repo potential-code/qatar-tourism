@@ -2,6 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft, ArrowRight, Building2, GraduationCap } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useIsRtl } from '@/i18n/useDirection'
 import { cn } from '@/lib/utils'
 import type { CrmEventView } from '@/services/crm/views'
 import { Panel } from '../../../hub/components/Panel'
@@ -9,11 +11,16 @@ import { CardsSkeleton, ErrorPanel } from '../../../hub/components/QueryStates'
 import { qDateTime } from '../../../hub/utils/format'
 import { crmEventsQuery } from '../../queries/integrations.queries'
 import { EventDetailDialog } from './EventDetailDialog'
-import { EventStatusPill, TYPE_LABEL } from './status'
+import { EventStatusPill, EventTypeLabel } from './status'
 
-/** A track of moving dots. With reduced motion the dots stand still and the arrow stays. */
-function AnimatedArrow({ direction }: { direction: 'right' | 'left' }) {
+/**
+ * A track of moving dots. With reduced motion the dots stand still and the arrow stays.
+ * In RTL the panels swap sides, so the arrow and the dots mirror.
+ */
+function AnimatedArrow({ direction: logical }: { direction: 'right' | 'left' }) {
   const reduce = useReducedMotion()
+  const rtl = useIsRtl()
+  const direction = rtl ? (logical === 'right' ? 'left' : 'right') : logical
   const Arrow = direction === 'right' ? ArrowRight : ArrowLeft
   return (
     <div
@@ -29,7 +36,7 @@ function AnimatedArrow({ direction }: { direction: 'right' | 'left' }) {
             key={i}
             className="absolute top-0 h-0.5 w-6 rounded-full bg-teal"
             style={{ left: reduce ? `${i * 33 + 8}%` : '-2rem' }}
-            animate={reduce ? undefined : { left: ['-10%', '110%'] }}
+            animate={reduce ? undefined : { left: rtl ? ['110%', '-10%'] : ['-10%', '110%'] }}
             transition={{
               duration: 2.4,
               repeat: Number.POSITIVE_INFINITY,
@@ -45,6 +52,7 @@ function AnimatedArrow({ direction }: { direction: 'right' | 'left' }) {
 }
 
 function EventCard({ event, onOpen }: { event: CrmEventView; onOpen: () => void }) {
+  const { t } = useTranslation('integrations')
   return (
     <button
       type="button"
@@ -53,12 +61,12 @@ function EventCard({ event, onOpen }: { event: CrmEventView; onOpen: () => void 
     >
       <span className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-medium text-ink">
-          {event.eventId}: {TYPE_LABEL[event.type]}
+          {event.eventId}: <EventTypeLabel type={event.type} />
         </span>
         <EventStatusPill status={event.status} />
       </span>
       <span className="text-xs text-muted-foreground">
-        {event.learnerDisplayId ?? event.externalLearnerId ?? 'Unmatched'} ·{' '}
+        {event.learnerDisplayId ?? event.externalLearnerId ?? t('crm.flow.unmatched')} ·{' '}
         {qDateTime(event.occurredAt)}
       </span>
     </button>
@@ -93,6 +101,7 @@ function SidePanel({
 
 /** Event Flow: CRM and LMS panels, animated directional arrows and clickable event cards. */
 export function EventFlowPane() {
+  const { t } = useTranslation('integrations')
   const query = useQuery(crmEventsQuery())
   const [open, setOpen] = useState<CrmEventView | null>(null)
   if (query.isPending) return <CardsSkeleton count={3} />
@@ -101,51 +110,48 @@ export function EventFlowPane() {
   const outbound = query.data.filter((e) => e.direction === 'lms_to_crm').slice(0, 6)
 
   return (
-    <Panel
-      title="Event flow"
-      description="Learner LRN-0042 is linked to CRM-0042. Select an event card to see its payload and result."
-    >
+    <Panel title={t('crm.flow.title')} description={t('crm.flow.description')}>
       <div className="grid gap-5 lg:grid-cols-[14rem_1fr_14rem]">
         <SidePanel
-          title="CRM (simulated)"
+          title={t('crm.flow.crmPanel')}
           icon={<Building2 className="size-4" />}
           items={[
-            'Learner CRM-0042',
-            'Programme codes',
-            'Exam and certificate records',
-            'Licence decisions (authority)',
+            t('crm.flow.crmItems.learner'),
+            t('crm.flow.crmItems.codes'),
+            t('crm.flow.crmItems.records'),
+            t('crm.flow.crmItems.licence'),
           ]}
         />
         <div className="grid gap-6">
-          <section aria-label="CRM to LMS events" className="grid gap-3">
-            <p className="text-sm font-medium text-ink">CRM to LMS</p>
+          <section aria-label={t('crm.flow.inboundLabel')} className="grid gap-3">
+            <p className="text-sm font-medium text-ink">{t('crm.direction.crmToLms')}</p>
             <AnimatedArrow direction="right" />
             {inbound.map((e) => (
               <EventCard key={e.eventId} event={e} onOpen={() => setOpen(e)} />
             ))}
             {inbound.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No events in this direction.</p>
+              <p className="text-sm text-muted-foreground">{t('crm.flow.empty')}</p>
             ) : null}
           </section>
-          <section aria-label="LMS to CRM events" className="grid gap-3">
-            <p className="text-sm font-medium text-ink">LMS to CRM</p>
+          <section aria-label={t('crm.flow.outboundLabel')} className="grid gap-3">
+            <p className="text-sm font-medium text-ink">{t('crm.direction.lmsToCrm')}</p>
             <AnimatedArrow direction="left" />
             {outbound.map((e) => (
               <EventCard key={e.eventId} event={e} onOpen={() => setOpen(e)} />
             ))}
             {outbound.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No events in this direction.</p>
+              <p className="text-sm text-muted-foreground">{t('crm.flow.empty')}</p>
             ) : null}
           </section>
         </div>
         <SidePanel
-          title="LMS (this Academy)"
+          title={t('crm.flow.lmsPanel')}
           icon={<GraduationCap className="size-4" />}
           items={[
-            'Learner LRN-0042',
-            'Enrolments and approvals',
-            'Assessment results',
-            'Credentials and licence view',
+            t('crm.flow.lmsItems.learner'),
+            t('crm.flow.lmsItems.enrolments'),
+            t('crm.flow.lmsItems.results'),
+            t('crm.flow.lmsItems.credentials'),
           ]}
         />
       </div>

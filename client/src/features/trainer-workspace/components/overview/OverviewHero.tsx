@@ -1,31 +1,36 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, MapPin, MonitorPlay } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 import { PhotoPanel } from '@/components/brand/PhotoPanel'
 import { PersonAvatar } from '@/components/data/PersonAvatar'
 import { easeOut } from '@/components/motion/variants'
 import { Button } from '@/components/ui/button'
-import { FORMAT_LABEL, locationLabel } from '@/features/sessions/utils/session-labels'
-import { qatarDateShort, qatarTime, relativeTo } from '@/lib/format/qatar-time'
+import { tr } from '@/i18n/localised'
+import { qatarDateShort, qatarTime, qatarTimeLabel, relativeTo } from '@/lib/format/qatar-time'
 import type { OverviewData } from '../../types'
+import { useSessionLabels } from '../../utils/labels'
 import { SeatMeter } from '../shared/SeatMeter'
 
-function greeting(nowIso: string) {
+function greetingKey(nowIso: string) {
   const hour = Number(qatarTime(nowIso).slice(0, 2))
-  return hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
+  return hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'
 }
 
 /** Greeting over photography, with the next session lifted out as a glass card. */
 export function OverviewHero({ data }: { data: OverviewData }) {
   const reduce = useReducedMotion()
+  const { t, i18n } = useTranslation('trainer')
+  const labels = useSessionLabels()
+  const lang = i18n.language
   const next = data.upcoming[0]
-  const first = data.profile.fullName.split(' ')[0]
+  const first = tr(data.profile.fullName, lang).split(' ')[0]
   const Format = next?.format === 'online' ? MonitorPlay : MapPin
 
   return (
     <PhotoPanel
       src="/images/official/katara-towers.jpg"
-      alt="Katara Towers at dusk on the Lusail waterfront"
+      alt={t('overview.hero.photoAlt')}
       fade="start"
       priority
       className="rounded-xl"
@@ -41,25 +46,32 @@ export function OverviewHero({ data }: { data: OverviewData }) {
         >
           <div className="flex items-center gap-3">
             <PersonAvatar
-              name={data.profile.fullName}
+              name={tr(data.profile.fullName, lang)}
               src={data.profile.avatarPath}
               tone="maroon"
               className="size-12 ring-2 ring-white/40"
             />
             <p className="text-sm text-white/80">
-              {data.profile.headline}
-              <span className="block text-xs text-white/60">Trainer {data.profile.code}</span>
+              {tr(data.profile.headline, lang)}
+              <span className="block text-xs text-white/60">
+                {t('overview.hero.trainerCode', { code: data.profile.code })}
+              </span>
             </p>
           </div>
           <h1 className="font-display text-4xl leading-[1.05] font-light text-white md:text-5xl">
-            {greeting(data.now)}, {first}
+            {t('overview.hero.heading', {
+              greeting: t(`overview.hero.${greetingKey(data.now)}`),
+              name: first,
+            })}
           </h1>
           <p className="max-w-lg text-white/85">
-            {data.stats.upcomingSessions} upcoming sessions with {data.stats.seatsBooked} learners
-            booked.{' '}
+            {t('overview.hero.summary', {
+              upcoming: data.stats.upcomingSessions,
+              seats: data.stats.seatsBooked,
+            })}{' '}
             {data.stats.attendanceOutstanding > 0
-              ? `${data.stats.attendanceOutstanding} attendance records are waiting for you.`
-              : 'Attendance is up to date.'}
+              ? t('overview.hero.waiting', { count: data.stats.attendanceOutstanding })
+              : t('overview.hero.upToDate')}
           </p>
         </motion.div>
         {next ? (
@@ -70,18 +82,18 @@ export function OverviewHero({ data }: { data: OverviewData }) {
             className="rounded-xl border border-white/25 bg-ink/35 p-5 text-white shadow-lg backdrop-blur-md"
           >
             <div className="flex items-center justify-between gap-2 text-xs text-white/75">
-              <span>Next session</span>
+              <span>{t('overview.hero.nextSession')}</span>
               <span className="rounded-full bg-white/15 px-2 py-0.5">
                 {relativeTo(next.startsAt, data.now)}
               </span>
             </div>
-            <p className="mt-2 font-display text-2xl leading-snug">{next.title}</p>
+            <p className="mt-2 font-display text-2xl leading-snug">{tr(next.title, lang)}</p>
             <p className="mt-1 text-sm text-white/85">
-              {qatarDateShort(next.startsAt)}, {qatarTime(next.startsAt)} Qatar time
+              {qatarDateShort(next.startsAt)}, {qatarTime(next.startsAt)} {qatarTimeLabel()}
             </p>
             <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-white/80">
               <Format aria-hidden className="size-4" />
-              {FORMAT_LABEL[next.format]}, {locationLabel(next)}
+              {labels.format(next.format)}, {labels.location(next)}
             </p>
             <SeatMeter
               confirmed={next.confirmed}
@@ -93,12 +105,13 @@ export function OverviewHero({ data }: { data: OverviewData }) {
             <div className="mt-4 flex flex-wrap gap-2">
               <Button asChild size="sm" variant="glass">
                 <Link to="/trainer/sessions/$sessionId" params={{ sessionId: next.id }}>
-                  Manage session <ArrowRight aria-hidden className="rtl:-scale-x-100" />
+                  {t('overview.hero.manageSession')}{' '}
+                  <ArrowRight aria-hidden className="rtl:-scale-x-100" />
                 </Link>
               </Button>
               <Button asChild size="sm" variant="glass">
                 <Link to="/trainer/attendance/$sessionId" params={{ sessionId: next.id }}>
-                  Roster
+                  {t('overview.hero.roster')}
                 </Link>
               </Button>
             </div>

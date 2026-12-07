@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Users } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Skeleton } from '@/components/ui/skeleton'
 import { impactQuery } from '../../queries/trainer.queries'
 
@@ -14,13 +15,10 @@ export function AffectedSummary({
   endsAt?: string
 }) {
   const impact = useQuery(impactQuery(sessionId, startsAt, endsAt))
+  const { t } = useTranslation('trainer')
   if (impact.isPending) return <Skeleton className="h-16 rounded-xl" />
   if (impact.isError)
-    return (
-      <p className="text-sm text-destructive">
-        The affected learners could not be counted. Try again.
-      </p>
-    )
+    return <p className="text-sm text-destructive">{t('sessions.affected.loadFailed')}</p>
   const { confirmed, waitlisted, conflicts } = impact.data
   return (
     <div
@@ -30,16 +28,16 @@ export function AffectedSummary({
       <Users aria-hidden className="mt-0.5 size-4 shrink-0" />
       <div className="grid gap-1">
         <p>
-          <span className="font-display text-2xl tabular-nums">{confirmed}</span> registered
-          learners will receive an in-app notification and a simulated demo email.
-          {waitlisted > 0
-            ? ` ${waitlisted} waitlisted learners get a separate waitlist update.`
-            : ''}
+          <span className="font-display text-2xl tabular-nums">{confirmed}</span>{' '}
+          {t('sessions.affected.willNotify', { count: confirmed })}
+          {waitlisted > 0 ? ` ${t('sessions.affected.waitlist', { count: waitlisted })}` : ''}
         </p>
         {conflicts.length > 0 ? (
           <p>
-            {conflicts.length} learners have another booking at the new time ({conflicts.join(', ')}
-            ). They keep their place and can choose another session.
+            {t('sessions.affected.conflicts', {
+              count: conflicts.length,
+              names: conflicts.join(', '),
+            })}
           </p>
         ) : null}
       </div>

@@ -1,10 +1,15 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react'
 import { I18nextProvider } from 'react-i18next'
 import i18n, { leaveForcedLanguage, setAppLanguage } from '@/i18n'
 import { ContentLanguageControl } from '../components/ContentLanguageControl'
 import { LanguageSwitchPrompt, type SwitchPromptPlan } from '../components/LanguageSwitchPrompt'
-import { CONTENT_LANGUAGE_KEY, resolveContentLanguage } from '../hooks/useContentLanguage'
+import {
+  CONTENT_LANGUAGE_KEY,
+  readContentLanguagePreference,
+  resolveContentLanguage,
+  useContentLanguage,
+} from '../hooks/useContentLanguage'
 
 afterEach(async () => {
   localStorage.clear()
@@ -126,5 +131,34 @@ describe('content language resolution', () => {
     expect(resolveContentLanguage('ar', 'en')).toBe('ar')
     expect(resolveContentLanguage('en', 'ar')).toBe('en')
     expect(CONTENT_LANGUAGE_KEY).toBe('qta-content-language')
+  })
+})
+
+describe('the portal toggle wins over a pinned lesson language', () => {
+  const wrapper = ({ children }: { children: React.ReactNode }) => (
+    <I18nextProvider i18n={i18n}>{children}</I18nextProvider>
+  )
+
+  test('a pin lasts while the portal stays in the language it was chosen under', () => {
+    localStorage.setItem(CONTENT_LANGUAGE_KEY, 'en@ar')
+    expect(readContentLanguagePreference('ar')).toBe('en')
+    expect(readContentLanguagePreference('en')).toBe('portal')
+  })
+
+  test('an old pin saved without a portal language falls back to the portal', () => {
+    localStorage.setItem(CONTENT_LANGUAGE_KEY, 'en')
+    expect(readContentLanguagePreference('ar')).toBe('portal')
+  })
+
+  test('toggling the portal to Arabic resets an English pin and opens Arabic', async () => {
+    const { result } = renderHook(() => useContentLanguage(), { wrapper })
+    act(() => result.current.setPreference('en'))
+    expect(result.current.language).toBe('en')
+    await act(async () => {
+      await setAppLanguage('ar')
+    })
+    expect(result.current.preference).toBe('portal')
+    expect(result.current.language).toBe('ar')
+    expect(localStorage.getItem(CONTENT_LANGUAGE_KEY)).toBe('portal@ar')
   })
 })

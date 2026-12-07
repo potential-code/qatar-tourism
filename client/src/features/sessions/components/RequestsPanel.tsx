@@ -1,12 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
 import { ClipboardCheck } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { errorText } from '@/features/learning/utils/errorText'
+import { localiseDeep } from '@/features/learning/utils/localiseDeep'
 import { ApiError } from '@/lib/api-error'
 import { cn } from '@/lib/utils'
 import { useSessionFormat } from '../hooks/useSessionFormat'
@@ -29,14 +31,17 @@ const TONE: Record<string, string> = {
  * the learner is not yet enrolled; approval comes first, then the booking or waitlist.
  */
 export function RequestsPanel({ canRequestA }: { canRequestA: boolean }) {
-  const { t } = useTranslation('sessions')
+  const { t, i18n } = useTranslation('sessions')
   const format = useSessionFormat()
   const query = useQuery(myRequestsQuery())
   const request = useRequestEnrolment()
   const reply = useReplyToInfoRequest()
   const [replying, setReplying] = useState<string | null>(null)
   const [note, setNote] = useState('')
-  const items = query.data?.items ?? []
+  const items = useMemo(
+    () => localiseDeep(query.data?.items ?? [], i18n.language),
+    [query.data?.items, i18n.language],
+  )
   const hasOpenA = items.some(
     (r) =>
       r.type === 'enrolment' &&
@@ -52,7 +57,9 @@ export function RequestsPanel({ canRequestA }: { canRequestA: boolean }) {
       const result = await request.mutateAsync({})
       toast.success(t('requests.requestSent', { code: result.code }))
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : t('requests.requestFailed'))
+      toast.error(
+        error instanceof ApiError ? errorText(error.message) : t('requests.requestFailed'),
+      )
     }
   }
 
@@ -63,7 +70,9 @@ export function RequestsPanel({ canRequestA }: { canRequestA: boolean }) {
       setReplying(null)
       setNote('')
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : t('requests.requestFailed'))
+      toast.error(
+        error instanceof ApiError ? errorText(error.message) : t('requests.requestFailed'),
+      )
     }
   }
 

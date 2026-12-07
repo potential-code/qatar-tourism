@@ -16,9 +16,12 @@ export function languagesText(t: Translate, languages: readonly string[]) {
   )
   const last = names.at(-1)
   if (names.length < 2 || last === undefined) return names.join('')
-  return tr(t, 'public:trainer.join', { a: names.slice(0, -1).join(', '), b: last })
+  return tr(t, 'public:trainer.join', {
+    a: names.slice(0, -1).join(tr(t, 'public:trainer.listSep')),
+    b: last,
+  })
 }
 
-/** The programme letter as shown: A, B, C or أ، ب، ج. */
+/** The programme letter as shown: A, B, C in both languages (they are programme codes). */
 export const programmeLetter = (t: Translate, code: ProgrammeCode) =>
   tr(t, `public:programme.letter.${code}`)

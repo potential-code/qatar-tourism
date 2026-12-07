@@ -1,7 +1,9 @@
 import { motion, useReducedMotion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 
 /** Shown while the assistant computes: says what it is doing, not just that it is busy. */
 export function ThinkingIndicator() {
+  const { t } = useTranslation('analytics')
   const reduce = useReducedMotion()
   return (
     <div
@@ -18,7 +20,7 @@ export function ThinkingIndicator() {
           />
         ))}
       </span>
-      Reading the governed metrics
+      {t('conversation.thinking')}
     </div>
   )
 }

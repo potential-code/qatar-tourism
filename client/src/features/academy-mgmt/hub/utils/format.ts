@@ -1,12 +1,14 @@
+import i18n from '@/i18n'
+import { codeLabel, countWithNoun } from '@/lib/format/labels'
 import { qatarDate, qatarDateTime, qatarTime } from '@/lib/format/qatar-time'
 
-/** Management screens show a placeholder where a date was never recorded. */
-const NOT_RECORDED = 'Not recorded'
+/** Management screens show a placeholder where a date was never recorded ("Not recorded"). */
+const notRecorded = () => i18n.t('status.notRecorded')
 
-export const qDate = (value: string | null | undefined) => qatarDate(value) || NOT_RECORDED
+export const qDate = (value: string | null | undefined) => qatarDate(value) || notRecorded()
 
 export const qDateTime = (value: string | null | undefined) =>
-  qatarDateTime(value, { label: false }) || NOT_RECORDED
+  qatarDateTime(value, { label: false }) || notRecorded()
 
 export const qTime = (value: string) => qatarTime(value)
 
@@ -19,12 +21,19 @@ export function initials(name: string): string {
     .join('')
 }
 
-/** "guest_services" to "Guest services". */
+/**
+ * "guest_services" to "Guest services". In Arabic a `common:status.*` key ("in_progress" to
+ * "قيد التقدّم") or a seed dictionary entry is used when one exists. Empty is "Not set".
+ */
 export function humanise(value: string | null | undefined): string {
-  if (!value) return 'Not set'
-  const spaced = value.replace(/[_-]+/g, ' ').trim()
-  return spaced.charAt(0).toUpperCase() + spaced.slice(1)
+  return codeLabel(value)
 }
 
+/**
+ * "1 record" / "3 records" in English. In Arabic, when `many` is a `common:nouns` key the right
+ * Arabic plural form is used ("3 سجلات", "11 سجلًا").
+ */
 export const plural = (n: number, one: string, many = `${one}s`) =>
-  `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`
+  i18n.resolvedLanguage === 'ar' || i18n.language === 'ar'
+    ? countWithNoun(n, many)
+    : `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`

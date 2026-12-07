@@ -1,10 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { Pause, Play, PlugZap, RefreshCw } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
+import { tr } from '@/i18n/localised'
 import { CRM_CATEGORIES } from '@/services/crm/common'
 import {
   type CrmConnectionInput,
@@ -23,19 +25,20 @@ import { qDateTime } from '../../../hub/utils/format'
 import { crmConnectionQuery, useIntegrationMutation } from '../../queries/integrations.queries'
 import { CheckGroup, issueMap, ReadOnlyValue, StateBadge } from '../shared'
 
-const DIRECTIONS = [
-  { value: 'both', label: 'Two-way (CRM and LMS)' },
-  { value: 'crm_to_lms', label: 'CRM to LMS only' },
-  { value: 'lms_to_crm', label: 'LMS to CRM only' },
-]
-const TRIGGERS = [
-  { value: 'event-driven', label: 'Event-driven' },
-  { value: 'scheduled', label: 'Scheduled' },
-  { value: 'manual', label: 'Manual' },
-]
-
 /** Connection: demo settings, Test connection, Save, Pause sync and Run demo sync. */
 export function ConnectionPane() {
+  const { t, i18n } = useTranslation('integrations')
+  const lang = i18n.language
+  const DIRECTIONS = [
+    { value: 'both', label: t('crm.direction.both') },
+    { value: 'crm_to_lms', label: t('crm.direction.crmToLmsOnly') },
+    { value: 'lms_to_crm', label: t('crm.direction.lmsToCrmOnly') },
+  ]
+  const TRIGGERS = [
+    { value: 'event-driven', label: t('crm.trigger.eventDriven') },
+    { value: 'scheduled', label: t('crm.trigger.scheduled') },
+    { value: 'manual', label: t('crm.trigger.manual') },
+  ]
   const query = useQuery(crmConnectionQuery())
   const [form, setForm] = useState<CrmConnectionInput | null>(null)
   const [testNote, setTestNote] = useState<{ ok: boolean; text: string } | null>(null)
@@ -55,34 +58,33 @@ export function ConnectionPane() {
     }
   }, [query.data, form])
 
-  const save = useIntegrationMutation(
-    saveCrmConnection,
-    'Demo configuration saved. No network call was made.',
-  )
+  const save = useIntegrationMutation(saveCrmConnection, t('crm.connection.saved'))
   const test = useIntegrationMutation(testCrmConnection)
   const pause = useIntegrationMutation(setCrmPaused, (c) =>
-    c.paused ? 'Sync paused. New events are kept in the queue.' : 'Sync resumed.',
+    c.paused ? t('crm.connection.paused') : t('crm.connection.resumed'),
   )
   const outage = useIntegrationMutation(setCrmOutage, (c) =>
-    c.simulateOutage ? 'Simulated outage on. Events stay queued.' : 'Simulated outage off.',
+    c.simulateOutage ? t('crm.connection.outageOn') : t('crm.connection.outageOff'),
   )
   const sync = useIntegrationMutation(runCrmDemoSync, (r) => {
     const done = r.results.filter((x) => x.status === 'processed').length
     const queued = r.results.filter((x) => x.status === 'queued').length
     return queued > 0
-      ? `Demo sync ran: ${done} delivered, ${queued} kept queued for retry.`
-      : `Demo sync ran: ${done} event${done === 1 ? '' : 's'} delivered.`
+      ? t('crm.connection.syncQueued', { done, queued })
+      : t('crm.connection.syncDone', { count: done })
   })
 
   if (query.isPending || !form) return <CardsSkeleton count={1} className="grid gap-5" />
   if (query.isError) return <ErrorPanel error={query.error} onRetry={() => query.refetch()} />
   const crm = query.data
-  const errors = issueMap(save.error)
+  const errors = Object.fromEntries(
+    Object.entries(issueMap(save.error)).map(([k, v]) => [k, tr(v, lang)]),
+  )
 
   return (
     <Panel
-      title="Connection"
-      description="Demo settings for the simulated CRM. No network call is made."
+      title={t('crm.connection.title')}
+      description={t('crm.connection.description')}
       action={<StateBadge state={crm.state} />}
     >
       <form
@@ -93,7 +95,7 @@ export function ConnectionPane() {
         }}
       >
         <div className="grid gap-5 md:grid-cols-2">
-          <Field id="crm-name" label="CRM name" error={errors.name}>
+          <Field id="crm-name" label={t('crm.connection.name')} error={errors.name}>
             <Input
               id="crm-name"
               value={form.name}
@@ -101,22 +103,23 @@ export function ConnectionPane() {
               aria-invalid={Boolean(errors.name)}
             />
           </Field>
-          <Field id="crm-env" label="Environment" error={errors.environment}>
+          <Field id="crm-env" label={t('crm.connection.environment')} error={errors.environment}>
             <Input
               id="crm-env"
               value={form.environment}
               onChange={(e) => setForm({ ...form, environment: e.target.value })}
             />
           </Field>
-          <Field id="crm-endpoint" label="Demo endpoint" error={errors.endpoint}>
+          <Field id="crm-endpoint" label={t('crm.connection.endpoint')} error={errors.endpoint}>
             <Input
               id="crm-endpoint"
+              dir="ltr"
               value={form.endpoint}
               onChange={(e) => setForm({ ...form, endpoint: e.target.value })}
               aria-invalid={Boolean(errors.endpoint)}
             />
           </Field>
-          <Field id="crm-auth" label="Authentication method" error={errors.authMethod}>
+          <Field id="crm-auth" label={t('crm.connection.authMethod')} error={errors.authMethod}>
             <Input
               id="crm-auth"
               value={form.authMethod}
@@ -124,17 +127,23 @@ export function ConnectionPane() {
             />
           </Field>
           <ReadOnlyValue
-            label="Credential (masked)"
+            label={t('crm.connection.credential')}
             value={crm.maskedCredential}
-            hint="A placeholder. No real secret is stored or shown in the browser."
+            hint={t('crm.connection.credentialHint')}
           />
           <div className="grid gap-1.5">
-            <p className="text-sm font-medium text-ink">Last test</p>
+            <p className="text-sm font-medium text-ink">{t('crm.connection.lastTest')}</p>
             <p className="rounded-lg border bg-sand/60 px-3 py-2 text-sm">
-              {crm.lastTestAt ? `${qDateTime(crm.lastTestAt)} Qatar time (simulated)` : 'Not run'}
+              {crm.lastTestAt
+                ? t('crm.connection.lastTestAt', { at: qDateTime(crm.lastTestAt) })
+                : t('crm.connection.notRun')}
             </p>
           </div>
-          <Field id="crm-direction" label="Sync direction" error={errors.syncDirection}>
+          <Field
+            id="crm-direction"
+            label={t('crm.connection.syncDirection')}
+            error={errors.syncDirection}
+          >
             <OptionSelect
               id="crm-direction"
               value={form.syncDirection}
@@ -144,7 +153,11 @@ export function ConnectionPane() {
               options={DIRECTIONS}
             />
           </Field>
-          <Field id="crm-trigger" label="Trigger mode" error={errors.triggerMode}>
+          <Field
+            id="crm-trigger"
+            label={t('crm.connection.triggerMode')}
+            error={errors.triggerMode}
+          >
             <OptionSelect
               id="crm-trigger"
               value={form.triggerMode}
@@ -156,7 +169,7 @@ export function ConnectionPane() {
           </Field>
         </div>
         <CheckGroup
-          legend="Enabled event categories"
+          legend={t('crm.connection.categories')}
           idPrefix="crm-cat"
           options={CRM_CATEGORIES}
           value={form.enabledCategories}
@@ -168,7 +181,7 @@ export function ConnectionPane() {
 
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" disabled={save.isPending}>
-            {save.isPending ? 'Saving' : 'Save demo configuration'}
+            {save.isPending ? t('crm.connection.saving') : t('crm.connection.save')}
           </Button>
           <Button
             type="button"
@@ -180,7 +193,7 @@ export function ConnectionPane() {
               })
             }
           >
-            <PlugZap /> Test connection
+            <PlugZap /> {t('crm.connection.test')}
           </Button>
           <Button
             type="button"
@@ -188,7 +201,8 @@ export function ConnectionPane() {
             disabled={pause.isPending}
             onClick={() => pause.mutate(!crm.paused)}
           >
-            {crm.paused ? <Play /> : <Pause />} {crm.paused ? 'Resume sync' : 'Pause sync'}
+            {crm.paused ? <Play /> : <Pause />}{' '}
+            {crm.paused ? t('crm.connection.resume') : t('crm.connection.pause')}
           </Button>
           <Button
             type="button"
@@ -196,9 +210,11 @@ export function ConnectionPane() {
             disabled={sync.isPending || crm.paused}
             onClick={() => sync.mutate(undefined)}
           >
-            <RefreshCw /> Run demo sync
+            <RefreshCw /> {t('crm.connection.runSync')}
           </Button>
-          {crm.paused ? <StatusPill tone="warn">Sync paused</StatusPill> : null}
+          {crm.paused ? (
+            <StatusPill tone="warn">{t('crm.connection.pausedPill')}</StatusPill>
+          ) : null}
         </div>
         {testNote ? (
           <p
@@ -207,7 +223,7 @@ export function ConnectionPane() {
               testNote.ok ? 'text-sm text-success' : 'text-sm font-medium text-destructive'
             }
           >
-            {testNote.text}
+            {tr(testNote.text, lang)}
           </p>
         ) : null}
 
@@ -219,11 +235,8 @@ export function ConnectionPane() {
             disabled={outage.isPending}
           />
           <div className="grid gap-0.5">
-            <Label htmlFor="crm-outage">Simulate a CRM outage (presenter control)</Label>
-            <p className="text-xs text-muted-foreground">
-              While on, delivery to the CRM fails and each event is kept in the queue for retry.
-              Turn it off and run a demo sync to deliver them.
-            </p>
+            <Label htmlFor="crm-outage">{t('crm.connection.outageLabel')}</Label>
+            <p className="text-xs text-muted-foreground">{t('crm.connection.outageHint')}</p>
           </div>
         </div>
       </form>

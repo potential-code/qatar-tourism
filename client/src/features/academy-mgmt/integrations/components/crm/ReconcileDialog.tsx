@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -9,16 +10,12 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
+import { tr } from '@/i18n/localised'
 import type { CrmEventView } from '@/services/crm/views'
 import { type ReconcileChoice, reconcileCrmEvent } from '@/services/crm-mapping.service'
 import { Field } from '../../../hub/components/Field'
 import { OptionSelect } from '../../../hub/components/OptionSelect'
 import { useIntegrationMutation } from '../../queries/integrations.queries'
-
-const CHOICES = [
-  { value: 'keep_lms', label: 'Keep the LMS value (the newer status)' },
-  { value: 'apply_crm', label: 'Apply the CRM value (override the LMS)' },
-]
 
 /** Reconcile a conflict: keep the newer LMS value or deliberately apply the CRM value. */
 export function ReconcileDialog({
@@ -28,6 +25,11 @@ export function ReconcileDialog({
   event: CrmEventView | null
   onClose: () => void
 }) {
+  const { t, i18n } = useTranslation(['integrations', 'common'])
+  const CHOICES = [
+    { value: 'keep_lms', label: t('crm.reconcile.keepLms') },
+    { value: 'apply_crm', label: t('crm.reconcile.applyCrm') },
+  ]
   const [choice, setChoice] = useState<ReconcileChoice>('keep_lms')
   const [reason, setReason] = useState('')
   const [touched, setTouched] = useState(false)
@@ -40,18 +42,18 @@ export function ReconcileDialog({
   }, [event])
   const mutation = useIntegrationMutation(
     () => reconcileCrmEvent(event?.eventId ?? '', choice, reason),
-    'Conflict reconciled and recorded in the audit trail.',
+    t('crm.reconcile.done'),
   )
-  const error = reason.trim().length < 5 ? 'Give a reason of at least 5 characters' : null
+  const error = reason.trim().length < 5 ? t('crm.reconcile.reasonError') : null
 
   return (
     <Dialog open={event !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl font-normal">
-            Reconcile {event?.eventId}
+            {t('crm.reconcile.title', { id: event?.eventId ?? '' })}
           </DialogTitle>
-          <DialogDescription>{event?.error}</DialogDescription>
+          <DialogDescription>{tr(event?.error, i18n.language)}</DialogDescription>
         </DialogHeader>
         <form
           className="grid gap-4"
@@ -61,7 +63,7 @@ export function ReconcileDialog({
             if (!error) mutation.mutate(undefined, { onSuccess: onClose })
           }}
         >
-          <Field id="reconcile-choice" label="Resolution">
+          <Field id="reconcile-choice" label={t('crm.reconcile.resolution')}>
             <OptionSelect
               id="reconcile-choice"
               value={choice}
@@ -71,7 +73,7 @@ export function ReconcileDialog({
           </Field>
           <Field
             id="reconcile-reason"
-            label="Reason (recorded in the audit trail)"
+            label={t('crm.reconcile.reason')}
             error={touched ? error : null}
           >
             <Textarea
@@ -84,10 +86,10 @@ export function ReconcileDialog({
           </Field>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose}>
-              Cancel
+              {t('common:actions.cancel')}
             </Button>
             <Button type="submit" disabled={mutation.isPending}>
-              {mutation.isPending ? 'Saving' : 'Reconcile'}
+              {mutation.isPending ? t('crm.reconcile.saving') : t('crm.reconcile.submit')}
             </Button>
           </DialogFooter>
         </form>

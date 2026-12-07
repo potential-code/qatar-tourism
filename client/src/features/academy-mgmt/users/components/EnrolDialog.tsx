@@ -1,6 +1,7 @@
 import type { ProgrammeCode } from '@shared/constants'
 import { PROGRAMME_LABELS, PROGRAMME_TITLES } from '@shared/schemas/admin-labels'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
@@ -12,9 +13,11 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { tr } from '@/i18n/localised'
 import { ApiError } from '@/lib/api-error'
 import { cn } from '@/lib/utils'
 import { useEnrol } from '../queries/users.queries'
+import { userLabel } from '../utils/status'
 
 /** Enrol in a programme; the path comes from the published assignment rules (brief §4, §14). */
 export function EnrolDialog({
@@ -28,6 +31,8 @@ export function EnrolDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
+  const { t, i18n } = useTranslation('mgmt')
+  const lang = i18n.language
   const enrol = useEnrol(userId)
   const available = (['A', 'B', 'C'] as const).filter((p) => !enrolled.includes(p))
   const [choice, setChoice] = useState<ProgrammeCode | null>(null)
@@ -38,17 +43,12 @@ export function EnrolDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl font-normal">
-            Enrol in a programme
+            {t('users.enrol.title')}
           </DialogTitle>
-          <DialogDescription>
-            A learner can hold more than one enrolment. The learning path is assigned by the
-            programme's published rules and shown with its reason.
-          </DialogDescription>
+          <DialogDescription>{t('users.enrol.description')}</DialogDescription>
         </DialogHeader>
         {available.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            This learner is already enrolled in every programme.
-          </p>
+          <p className="text-sm text-muted-foreground">{t('users.enrol.allEnrolled')}</p>
         ) : (
           <RadioGroup
             value={selected ?? undefined}
@@ -66,10 +66,12 @@ export function EnrolDialog({
               >
                 <RadioGroupItem id={`enrol-${code}`} value={code} />
                 <span className="grid">
-                  <span className="font-medium text-ink">{PROGRAMME_LABELS[code]}</span>
+                  <span className="font-medium text-ink">
+                    {userLabel('programme', code, PROGRAMME_LABELS[code])}
+                  </span>
                   <span className="text-sm text-muted-foreground">
-                    {PROGRAMME_TITLES[code]}
-                    {code === 'C' ? ' (illustrative sample)' : ''}
+                    {tr(PROGRAMME_TITLES[code], lang)}
+                    {code === 'C' ? t('users.enrol.illustrative') : ''}
                   </span>
                 </span>
               </label>
@@ -78,7 +80,7 @@ export function EnrolDialog({
         )}
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t('actions.cancel', { ns: 'common' })}
           </Button>
           <Button
             disabled={!selected || enrol.isPending}
@@ -86,18 +88,21 @@ export function EnrolDialog({
               if (!selected) return
               try {
                 const result = await enrol.mutateAsync(selected)
-                toast.success(`Enrolled in ${PROGRAMME_LABELS[selected]}`, {
-                  description: result.reason,
-                })
+                toast.success(
+                  t('users.enrol.enrolled', {
+                    programme: userLabel('programme', selected, PROGRAMME_LABELS[selected]),
+                  }),
+                  { description: tr(result.reason, lang) },
+                )
                 onOpenChange(false)
               } catch (error) {
                 toast.error(
-                  error instanceof ApiError ? error.message : 'The enrolment could not be created',
+                  error instanceof ApiError ? tr(error.message, lang) : t('users.enrol.failed'),
                 )
               }
             }}
           >
-            {enrol.isPending ? 'Enrolling' : 'Enrol learner'}
+            {enrol.isPending ? t('users.enrol.enrolling') : t('users.enrol.submit')}
           </Button>
         </DialogFooter>
       </DialogContent>

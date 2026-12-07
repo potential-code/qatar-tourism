@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { BellOff, Mail, Send, Smartphone, X } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { StatCard } from '@/components/data/StatCard'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { SimulatedTag } from '@/components/layout/SimulatedTag'
@@ -18,31 +19,32 @@ import { NotificationEventCard } from './NotificationEventCard'
  * changes produced, with delivery state. Emails are simulated; none is described as delivered.
  */
 export function NotificationLogPage({ filter }: { filter: LogFilter }) {
+  const { t } = useTranslation('notifications')
   const log = useQuery(notificationLogQuery(filter))
   const header = (
     <PageHeader
-      title="Notification log"
+      title={t('log.title')}
       breadcrumbs={[
-        { label: 'My sessions', to: '/trainer/sessions' },
-        { label: 'Notification log' },
+        { label: t('log.breadcrumbSessions'), to: '/trainer/sessions' },
+        { label: t('log.title') },
       ]}
-      description="In-app notifications and demo emails created by session changes, with their delivery state."
+      description={t('log.description')}
     />
   )
   const chips = (
     <div className="flex flex-wrap items-center gap-2">
-      <SimulatedTag label="Demo emails have been generated in the notification log; no external emails were sent." />
+      <SimulatedTag label={t('log.simulatedNote')} />
       {filter.eventId ? (
         <Button asChild size="xs" variant="outline">
           <Link to="/trainer/sessions/notification-log" search={{ sessionId: filter.sessionId }}>
-            Event {filter.eventId} <X aria-label="Clear event filter" />
+            {t('log.eventChip', { id: filter.eventId })} <X aria-label={t('log.clearEvent')} />
           </Link>
         </Button>
       ) : null}
       {filter.sessionId ? (
         <Button asChild size="xs" variant="outline">
           <Link to="/trainer/sessions/notification-log" search={{ eventId: filter.eventId }}>
-            One session only <X aria-label="Clear session filter" />
+            {t('log.oneSession')} <X aria-label={t('log.clearSession')} />
           </Link>
         </Button>
       ) : null}
@@ -79,28 +81,24 @@ export function NotificationLogPage({ filter }: { filter: LogFilter }) {
       {header}
       {chips}
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Events" value={groups.size} icon={Send} />
+        <StatCard label={t('log.statEvents')} value={groups.size} icon={Send} />
         <StatCard
-          label="In-app notifications"
+          label={t('log.statInApp')}
           value={log.data.items.length - emails}
           icon={Smartphone}
           tone="maroon"
         />
         <StatCard
-          label="Demo emails, simulated"
+          label={t('log.statEmails')}
           value={emails}
           icon={Mail}
           tone="neutral"
-          description="Not sent to any inbox"
+          description={t('log.statEmailsHint')}
         />
       </div>
       {groups.size === 0 ? (
         <div className="rounded-xl border border-dashed bg-card/60">
-          <EmptyState
-            icon={BellOff}
-            title="No notifications yet"
-            description="Reschedule or cancel a session and the messages it creates appear here."
-          />
+          <EmptyState icon={BellOff} title={t('log.emptyTitle')} description={t('log.emptyBody')} />
         </div>
       ) : (
         <div className="flex flex-col gap-3">

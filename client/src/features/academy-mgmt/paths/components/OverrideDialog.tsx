@@ -1,5 +1,6 @@
 import type { ProgrammeCode } from '@shared/constants'
 import { type FormEvent, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
@@ -19,6 +20,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { tr } from '@/i18n/localised'
 import { useOverridePath } from '../queries/paths.queries'
 import type { MatchPreview, PathSummary } from '../types'
 
@@ -34,6 +36,8 @@ export function OverrideDialog({
   paths: PathSummary[]
   onOpenChange: (open: boolean) => void
 }) {
+  const { t, i18n } = useTranslation('integrations')
+  const lang = i18n.language
   const override = useOverridePath()
   const enrolment = preview?.learner.enrolments.find((e) => e.programme === programme)
   const choices = paths.filter((p) => p.current && p.id !== enrolment?.pathId)
@@ -53,10 +57,10 @@ export function OverrideDialog({
       { enrolmentId: enrolment.id, pathId, reason },
       {
         onSuccess: () => {
-          toast.success('Path overridden. The reason is recorded in the audit trail.')
+          toast.success(t('paths.override.done'))
           onOpenChange(false)
         },
-        onError: (error) => toast.error(error.message),
+        onError: (error) => toast.error(tr(error.message, lang)),
       },
     )
   }
@@ -66,58 +70,72 @@ export function OverrideDialog({
       <DialogContent className="sm:max-w-lg">
         <form onSubmit={submit} className="grid gap-5">
           <DialogHeader>
-            <DialogTitle className="font-display text-2xl font-normal">Override path</DialogTitle>
+            <DialogTitle className="font-display text-2xl font-normal">
+              {t('paths.override.title')}
+            </DialogTitle>
             <DialogDescription>
               {enrolment
-                ? `${preview?.learner.fullName} is on ${enrolment.pathName ?? 'no path'}${enrolment.version ? ` (v${enrolment.version})` : ''}. An override replaces the rule result for this enrolment only.`
-                : `${preview?.learner.fullName ?? 'This learner'} is not enrolled in Program ${programme}.`}
+                ? t('paths.override.onPath', {
+                    name: tr(preview?.learner.fullName, lang),
+                    path: enrolment.pathName
+                      ? tr(enrolment.pathName, lang)
+                      : t('paths.override.noPath'),
+                    version: enrolment.version
+                      ? t('paths.common.versionSuffix', { version: enrolment.version })
+                      : '',
+                  })
+                : t('paths.override.notEnrolled', {
+                    name: tr(preview?.learner.fullName, lang) ?? t('paths.override.thisLearner'),
+                    programme,
+                  })}
             </DialogDescription>
           </DialogHeader>
           {enrolment ? (
             <>
               <div className="grid gap-1.5">
-                <Label htmlFor="override-path">New path</Label>
+                <Label htmlFor="override-path">{t('paths.override.newPath')}</Label>
                 <Select value={pathId} onValueChange={setPathId}>
                   <SelectTrigger id="override-path" className="w-full">
-                    <SelectValue placeholder="Choose a path" />
+                    <SelectValue placeholder={t('paths.override.choosePath')} />
                   </SelectTrigger>
                   <SelectContent>
                     {choices.map((p) => (
                       <SelectItem key={p.id} value={p.id}>
-                        {p.name} (v{p.current?.version})
+                        {tr(p.name, lang)}
+                        {t('paths.common.versionSuffix', { version: p.current?.version })}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="override-reason">Reason</Label>
+                <Label htmlFor="override-reason">{t('paths.override.reason')}</Label>
                 <Textarea
                   id="override-reason"
                   required
                   minLength={5}
                   rows={3}
                   value={reason}
-                  placeholder="Why this learner needs a different path"
+                  placeholder={t('paths.override.reasonPlaceholder')}
                   onChange={(e) => setReason(e.target.value)}
                   aria-describedby="override-help"
                 />
                 <p id="override-help" className="text-xs text-muted-foreground">
-                  Required. Shown on the enrolment and in the audit log.
+                  {t('paths.override.reasonHelp')}
                 </p>
               </div>
             </>
           ) : null}
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
+              {t('paths.common.cancel')}
             </Button>
             {enrolment ? (
               <Button
                 type="submit"
                 disabled={override.isPending || !pathId || reason.trim().length < 5}
               >
-                {override.isPending ? 'Saving' : 'Override path'}
+                {override.isPending ? t('paths.common.saving') : t('paths.override.submit')}
               </Button>
             ) : null}
           </DialogFooter>

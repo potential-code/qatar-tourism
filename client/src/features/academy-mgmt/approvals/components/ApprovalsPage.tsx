@@ -2,6 +2,7 @@ import type { ApprovalStatus, ApprovalType } from '@shared/constants'
 import { useQuery } from '@tanstack/react-query'
 import { ClipboardCheck, FileText } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -13,6 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { tr } from '@/i18n/localised'
 import { ApiError } from '@/lib/api-error'
 import { ManagePage } from '../../hub/components/ManagePage'
 import { OptionSelect } from '../../hub/components/OptionSelect'
@@ -26,22 +28,16 @@ import { ApproveDialog } from './ApproveDialog'
 
 export type ApprovalsSearch = { status?: ApprovalStatus; type?: ApprovalType }
 
-const STATUS: Record<ApprovalStatus, { label: string; tone: Tone }> = {
-  pending: { label: 'Pending review', tone: 'warn' },
-  approved: { label: 'Approved', tone: 'good' },
-  rejected: { label: 'Rejected', tone: 'bad' },
-  info_requested: { label: 'Information requested', tone: 'info' },
+const STATUS_TONE: Record<ApprovalStatus, Tone> = {
+  pending: 'warn',
+  approved: 'good',
+  rejected: 'bad',
+  info_requested: 'info',
 }
 
-const TYPE: Record<ApprovalType, string> = {
-  enrolment: 'Programme enrolment',
-  external_certificate: 'External certificate',
-}
+const TYPES: readonly ApprovalType[] = ['enrolment', 'external_certificate']
 
 type Action = { kind: 'approve' | 'reject' | 'request_info'; request: ApprovalRow }
-
-const optionsOf = (map: Record<string, string>) =>
-  Object.entries(map).map(([value, label]) => ({ value, label }))
 
 /**
  * Enrolments and Approvals (SPEC §5). Two distinct request types. Approve, Reject (reason
@@ -56,6 +52,23 @@ export function ApprovalsPage({
   search: ApprovalsSearch
   onSearch: (next: ApprovalsSearch) => void
 }) {
+  const { t, i18n } = useTranslation('mgmt')
+  const lang = i18n.language
+  const statusLabel = (status: ApprovalStatus) => t(`approvals.status.${status}`)
+  const typeLabel = (type: ApprovalType) => t(`approvals.type.${type}`)
+  const targetOf = (r: ApprovalRow) =>
+    r.type === 'enrolment' && r.programmeCode
+      ? r.sessionCode
+        ? t('approvals.target.enrolmentForSession', {
+            code: r.programmeCode,
+            session: r.sessionCode,
+          })
+        : t('approvals.target.enrolment', { code: r.programmeCode })
+      : r.type === 'external_certificate'
+        ? r.certificateTitle
+          ? tr(r.certificateTitle, lang)
+          : t('approvals.target.externalCertificate')
+        : r.target
   const query = useQuery(approvalsQuery(search))
   const decide = useDecideApproval()
   const [action, setAction] = useState<Action | null>(null)
@@ -70,62 +83,62 @@ export function ApprovalsPage({
       const result = await decide.mutateAsync({ requestId: request.id, decision: kind, ...input })
       const booking =
         result.booking === 'waitlisted'
-          ? ' The session is full, so the learner joined its waitlist.'
+          ? t('approvals.toast.bookingWaitlisted')
           : result.booking === 'confirmed'
-            ? ' The learner has a confirmed seat.'
+            ? t('approvals.toast.bookingConfirmed')
             : result.booking === 'not_booked'
-              ? ` No seat was booked: ${result.note ?? 'the session is not open to this learner yet'}`
+              ? t('approvals.toast.bookingNotBooked', {
+                  note: result.note ? tr(result.note, lang) : t('approvals.toast.notOpenYet'),
+                })
               : ''
       toast.success(
         kind === 'approve'
-          ? `${request.code} approved.${booking}`
+          ? [t('approvals.toast.approved', { code: request.code }), booking]
+              .filter(Boolean)
+              .join(' ')
           : kind === 'reject'
-            ? `${request.code} rejected. The learner sees your reason.`
-            : `Information requested for ${request.code}.`,
-        {
-          description: 'Audit event recorded; demo email and in-app notification added to the log.',
-        },
+            ? t('approvals.toast.rejected', { code: request.code })
+            : t('approvals.toast.infoRequested', { code: request.code }),
+        { description: t('approvals.toast.description') },
       )
       setAction(null)
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : 'The decision could not be saved.')
+      toast.error(error instanceof ApiError ? error.message : t('approvals.toast.failed'))
     }
   }
 
   return (
-    <ManagePage
-      title="Enrolments and Approvals"
-      description="Programme enrolment and external-certificate requests waiting for a decision. Approval never bypasses session capacity."
-    >
+    <ManagePage title={t('approvals.title')} description={t('approvals.description')}>
       <section className="overflow-hidden rounded-xl border bg-card shadow-xs">
         <div className="flex flex-wrap items-center gap-3 border-b border-border/70 px-6 py-4">
           <OptionSelect
-            ariaLabel="Status"
+            ariaLabel={t('approvals.filters.status')}
             className="h-10 w-52 rounded-lg bg-white"
             value={search.status}
             onChange={(v) => onSearch({ ...search, status: (v ?? undefined) as ApprovalStatus })}
-            options={optionsOf(
-              Object.fromEntries(Object.entries(STATUS).map(([k, s]) => [k, s.label])),
-            )}
+            options={(Object.keys(STATUS_TONE) as ApprovalStatus[]).map((value) => ({
+              value,
+              label: statusLabel(value),
+            }))}
             allowNone
-            noneLabel="All statuses"
+            noneLabel={t('approvals.filters.allStatuses')}
           />
           <OptionSelect
-            ariaLabel="Request type"
+            ariaLabel={t('approvals.filters.type')}
             className="h-10 w-52 rounded-lg bg-white"
             value={search.type}
             onChange={(v) => onSearch({ ...search, type: (v ?? undefined) as ApprovalType })}
-            options={optionsOf(TYPE)}
+            options={TYPES.map((value) => ({ value, label: typeLabel(value) }))}
             allowNone
-            noneLabel="All request types"
+            noneLabel={t('approvals.filters.allTypes')}
           />
           {search.status || search.type ? (
             <Button variant="ghost" onClick={() => onSearch({})}>
-              Reset filters
+              {t('actions.resetFilters', { ns: 'common' })}
             </Button>
           ) : null}
           <p className="ms-auto text-sm text-muted-foreground tabular-nums" aria-live="polite">
-            {rows.length} {rows.length === 1 ? 'request' : 'requests'}
+            {t('approvals.count', { count: rows.length })}
           </p>
         </div>
         {query.isPending ? (
@@ -137,21 +150,21 @@ export function ApprovalsPage({
         ) : rows.length === 0 ? (
           <EmptyState
             icon={ClipboardCheck}
-            title="No requests match"
-            description="Nothing is waiting with these filters. Reset them to see every request."
+            title={t('approvals.empty.title')}
+            description={t('approvals.empty.description')}
           />
         ) : (
-          <TableFrame label="Approval requests">
+          <TableFrame label={t('approvals.table.label')}>
             <Table>
               <TableHeader>
                 <TableRow className="bg-sand/60 hover:bg-sand/60">
-                  <TableHead className="ps-6">Request ID</TableHead>
-                  <TableHead>Learner</TableHead>
-                  <TableHead>Programme or credential</TableHead>
-                  <TableHead>Submitted</TableHead>
-                  <TableHead>Evidence</TableHead>
-                  <TableHead>Status and reviewer</TableHead>
-                  <TableHead className="pe-6 text-end">Actions</TableHead>
+                  <TableHead className="ps-6">{t('approvals.table.requestId')}</TableHead>
+                  <TableHead>{t('approvals.table.learner')}</TableHead>
+                  <TableHead>{t('approvals.table.target')}</TableHead>
+                  <TableHead>{t('approvals.table.submitted')}</TableHead>
+                  <TableHead>{t('approvals.table.evidence')}</TableHead>
+                  <TableHead>{t('approvals.table.statusReviewer')}</TableHead>
+                  <TableHead className="pe-6 text-end">{t('approvals.table.actions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -160,36 +173,38 @@ export function ApprovalsPage({
                     <TableCell className="ps-6 font-medium tabular-nums">
                       {r.code}
                       <span className="block text-xs font-normal text-muted-foreground">
-                        {TYPE[r.type]}
+                        {typeLabel(r.type)}
                       </span>
                     </TableCell>
                     <TableCell className="text-sm">
-                      <span className="block font-medium text-ink">{r.learner.name}</span>
+                      <span className="block font-medium text-ink">{tr(r.learner.name, lang)}</span>
                       <span className="text-xs text-muted-foreground tabular-nums">
                         {r.learner.displayId}
                       </span>
                     </TableCell>
                     <TableCell className="min-w-44 max-w-56 text-sm whitespace-normal">
-                      {r.target}
+                      {targetOf(r)}
                     </TableCell>
                     <TableCell className="min-w-28 text-sm whitespace-normal tabular-nums">
                       {qDateTime(r.submittedAt)}
                     </TableCell>
                     <TableCell className="min-w-44 max-w-60 text-sm whitespace-normal text-ink-soft">
-                      {r.evidence.note}
+                      {tr(r.evidence.note, lang)}
                       {r.evidence.fileName ? (
                         <span className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
                           <FileText aria-hidden className="size-3" /> {r.evidence.fileName}
                         </span>
                       ) : null}
                       {r.reason ? (
-                        <span className="mt-1 block text-xs">Reason: {r.reason}</span>
+                        <span className="mt-1 block text-xs">
+                          {t('approvals.reason', { reason: tr(r.reason, lang) })}
+                        </span>
                       ) : null}
                     </TableCell>
                     <TableCell>
-                      <StatusPill tone={STATUS[r.status].tone}>{STATUS[r.status].label}</StatusPill>
+                      <StatusPill tone={STATUS_TONE[r.status]}>{statusLabel(r.status)}</StatusPill>
                       <span className="mt-1 block text-xs text-ink-soft">
-                        {r.reviewer ?? 'Unassigned'}
+                        {r.reviewer ? tr(r.reviewer, lang) : t('approvals.unassigned')}
                       </span>
                       {r.decidedAt ? (
                         <span className="mt-1 block text-xs text-muted-foreground tabular-nums">
@@ -205,25 +220,27 @@ export function ApprovalsPage({
                             size="sm"
                             onClick={() => setAction({ kind: 'approve', request: r })}
                           >
-                            Approve
+                            {t('approvals.actions.approve')}
                           </Button>
                           <Button
                             size="sm"
                             variant="outline"
                             onClick={() => setAction({ kind: 'reject', request: r })}
                           >
-                            Reject
+                            {t('approvals.actions.reject')}
                           </Button>
                           <Button
                             size="sm"
                             variant="ghost"
                             onClick={() => setAction({ kind: 'request_info', request: r })}
                           >
-                            Request information
+                            {t('approvals.actions.requestInfo')}
                           </Button>
                         </span>
                       ) : (
-                        <span className="text-xs text-muted-foreground">Decided</span>
+                        <span className="text-xs text-muted-foreground">
+                          {t('approvals.decided')}
+                        </span>
                       )}
                     </TableCell>
                   </TableRow>
@@ -243,9 +260,11 @@ export function ApprovalsPage({
       <ReasonDialog
         open={action?.kind === 'reject'}
         onOpenChange={(open) => !open && setAction(null)}
-        title={`Reject ${action?.request.code ?? 'request'}`}
-        description="The learner sees this reason and the next step. A reason is required."
-        confirmLabel="Reject request"
+        title={t('approvals.reject.title', {
+          code: action?.request.code ?? t('approvals.requestFallback'),
+        })}
+        description={t('approvals.reject.description')}
+        confirmLabel={t('approvals.reject.confirm')}
         destructive
         pending={decide.isPending}
         onConfirm={(reason) => action && submit('reject', action.request, { reason })}
@@ -253,9 +272,11 @@ export function ApprovalsPage({
       <ReasonDialog
         open={action?.kind === 'request_info'}
         onOpenChange={(open) => !open && setAction(null)}
-        title={`Request information for ${action?.request.code ?? 'request'}`}
-        description="Say what the learner needs to add. The request stays open and they can reply."
-        confirmLabel="Send request"
+        title={t('approvals.requestInfo.title', {
+          code: action?.request.code ?? t('approvals.requestFallback'),
+        })}
+        description={t('approvals.requestInfo.description')}
+        confirmLabel={t('approvals.requestInfo.confirm')}
         pending={decide.isPending}
         onConfirm={(reason) => action && submit('request_info', action.request, { reason })}
       />

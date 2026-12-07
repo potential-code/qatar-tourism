@@ -13,6 +13,7 @@ import { LoadError } from '@/features/learning/components/LoadError'
 import { UnitSkeleton } from '@/features/learning/components/UnitPage'
 import { WithProgramme } from '@/features/learning/components/WithProgramme'
 import { journeyQuery } from '@/features/learning/queries/learning.queries'
+import { errorText } from '@/features/learning/utils/errorText'
 import { ApiError } from '@/lib/api-error'
 import {
   type AssessmentKind,
@@ -126,7 +127,8 @@ function Assessment({
     if (shouldAutoStart && !autoStarted.current) {
       autoStarted.current = true
       start.mutate(i18n.language, {
-        onError: (e) => toast.error(e instanceof ApiError ? e.message : t('page.startFailed')),
+        onError: (e) =>
+          toast.error(e instanceof ApiError ? errorText(e.message) : t('page.startFailed')),
       })
     }
     void navigate({
@@ -155,7 +157,8 @@ function Assessment({
         setFresh(null)
         setRetrying(false)
       },
-      onError: (e) => toast.error(e instanceof ApiError ? e.message : t('page.startFailed')),
+      onError: (e) =>
+        toast.error(e instanceof ApiError ? errorText(e.message) : t('page.startFailed')),
     })
 
   // Inside the course the course layout carries the breadcrumbs.

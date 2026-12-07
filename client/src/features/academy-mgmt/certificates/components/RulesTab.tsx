@@ -2,6 +2,7 @@ import { CPD_UNITS, type CpdUnit } from '@shared/constants/enums'
 import type { DemoSettings } from '@shared/types/db'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { DemoSettingsNote } from '@/components/layout/DemoSettingsNote'
 import { Button } from '@/components/ui/button'
@@ -43,6 +44,7 @@ function parseDays(value: string): number[] | null {
 }
 
 export function RulesTab() {
+  const { t } = useTranslation('integrations')
   const query = useQuery(rulesQuery())
   const update = useUpdateRules()
   const [draft, setDraft] = useState<Draft | null>(null)
@@ -65,13 +67,15 @@ export function RulesTab() {
       Number.isInteger(Number(draft.credentialValidityMonths)) &&
       Number(draft.credentialValidityMonths) >= 1
         ? null
-        : 'Enter a whole number of months, at least 1',
-    target: Number(draft.cpdTarget) >= 0 && draft.cpdTarget !== '' ? null : 'Enter 0 or more',
-    conversion: Number(draft.cpdHoursPerCredit) > 0 ? null : 'Enter a number above 0',
-    reminders: days
-      ? null
-      : 'Enter whole days of at least 1, separated by commas, such as 60, 30, 7',
-    programmeB: Number(draft.programmeBCpdPerCourse) >= 0 ? null : 'Enter 0 or more',
+        : t('certs.rules.errors.validity'),
+    target:
+      Number(draft.cpdTarget) >= 0 && draft.cpdTarget !== ''
+        ? null
+        : t('certs.rules.errors.zeroOrMore'),
+    conversion: Number(draft.cpdHoursPerCredit) > 0 ? null : t('certs.rules.errors.aboveZero'),
+    reminders: days ? null : t('certs.rules.errors.reminders'),
+    programmeB:
+      Number(draft.programmeBCpdPerCourse) >= 0 ? null : t('certs.rules.errors.zeroOrMore'),
   }
   const invalid = Object.values(errors).some(Boolean)
   const show = (message: string | null) => (attempted ? message : null)
@@ -79,8 +83,8 @@ export function RulesTab() {
   return (
     <div className="grid gap-6">
       <Panel
-        title="Credential and CPD rules"
-        description={`Rule version ${meta.ruleVersion}. Changes apply to new credentials and to every derived status and reminder; issued credentials keep their own expiry date.`}
+        title={t('certs.rules.title')}
+        description={t('certs.rules.description', { version: meta.ruleVersion })}
         action={<DemoSettingsNote />}
       >
         <form
@@ -103,11 +107,11 @@ export function RulesTab() {
                 onSuccess: (saved) => {
                   setDraft(toDraft(saved))
                   setAttempted(false)
-                  toast.success('Rules saved and recorded in the audit trail')
+                  toast.success(t('certs.rules.saved'))
                 },
                 onError: (error) =>
                   toast.error(
-                    error instanceof ApiError ? error.message : 'The rules could not be saved',
+                    error instanceof ApiError ? error.message : t('certs.rules.saveFailed'),
                   ),
               },
             )
@@ -116,8 +120,8 @@ export function RulesTab() {
           <div className="grid gap-5 md:grid-cols-2">
             <Field
               id="rule-validity"
-              label="Validity (months from issue)"
-              hint="Program A demo certificate: 12 months."
+              label={t('certs.rules.validity')}
+              hint={t('certs.rules.validityHint')}
               error={show(errors.validity)}
             >
               <Input
@@ -130,8 +134,8 @@ export function RulesTab() {
             </Field>
             <Field
               id="rule-reminders"
-              label="Reminders (days before expiry)"
-              hint="Demo: 60, 30 and 7. The largest value is also the 'Expiring soon' window."
+              label={t('certs.rules.reminders')}
+              hint={t('certs.rules.remindersHint')}
               error={show(errors.reminders)}
             >
               <Input
@@ -142,8 +146,8 @@ export function RulesTab() {
             </Field>
             <Field
               id="rule-target"
-              label="Annual CPD target"
-              hint="Illustrative target: 8 hours."
+              label={t('certs.rules.target')}
+              hint={t('certs.rules.targetHint')}
               error={show(errors.target)}
             >
               <Input
@@ -155,18 +159,18 @@ export function RulesTab() {
                 onChange={(e) => set('cpdTarget', e.target.value)}
               />
             </Field>
-            <Field id="rule-unit" label="CPD unit">
+            <Field id="rule-unit" label={t('certs.rules.unit')}>
               <OptionSelect
                 id="rule-unit"
                 value={draft.cpdUnit}
                 onChange={(unit) => set('cpdUnit', (unit ?? 'hours') as CpdUnit)}
-                options={CPD_UNITS.map((u) => ({ value: u, label: u }))}
+                options={CPD_UNITS.map((u) => ({ value: u, label: t(`certs.units.${u}`) }))}
               />
             </Field>
             <Field
               id="rule-conversion"
-              label="Hours per credit"
-              hint="The only defined conversion. Hours and credits are never added without it."
+              label={t('certs.rules.conversion')}
+              hint={t('certs.rules.conversionHint')}
               error={show(errors.conversion)}
             >
               <Input
@@ -181,7 +185,7 @@ export function RulesTab() {
           </div>
 
           <fieldset className="grid gap-3 rounded-xl border p-4">
-            <legend className="px-2 text-sm font-medium">Program B CPD recognition</legend>
+            <legend className="px-2 text-sm font-medium">{t('certs.rules.programmeB')}</legend>
             <div className="flex items-start gap-3">
               <Switch
                 id="rule-b"
@@ -190,18 +194,16 @@ export function RulesTab() {
               />
               <label htmlFor="rule-b" className="grid gap-0.5 text-sm">
                 <span className="font-medium">
-                  Count completed Program B courses as CPD (
-                  {draft.programmeBCpdEnabled ? 'on' : 'off'})
+                  {t('certs.rules.programmeBToggle', {
+                    state: draft.programmeBCpdEnabled ? t('certs.rules.on') : t('certs.rules.off'),
+                  })}
                 </span>
-                <span className="text-muted-foreground">
-                  Off until Qatar Tourism confirms. Turning it on adds CPD only; Program B never
-                  gains a programme certificate.
-                </span>
+                <span className="text-muted-foreground">{t('certs.rules.programmeBHint')}</span>
               </label>
             </div>
             <Field
               id="rule-b-amount"
-              label="CPD per completed Program B course"
+              label={t('certs.rules.programmeBAmount')}
               error={show(errors.programmeB)}
             >
               <Input
@@ -218,7 +220,7 @@ export function RulesTab() {
 
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" disabled={update.isPending}>
-              {update.isPending ? 'Saving' : 'Save rules'}
+              {update.isPending ? t('certs.rules.saving') : t('certs.rules.save')}
             </Button>
             <Button
               type="button"
@@ -228,24 +230,28 @@ export function RulesTab() {
                 setAttempted(false)
               }}
             >
-              Discard changes
+              {t('certs.rules.discard')}
             </Button>
           </div>
         </form>
       </Panel>
 
-      <Panel title="Fixed demonstration values" action={<DemoSettingsNote />}>
+      <Panel title={t('certs.rules.fixedTitle')} action={<DemoSettingsNote />}>
         <dl className="grid gap-3 text-sm sm:grid-cols-3">
           <div>
-            <dt className="text-xs text-muted-foreground">CPD per Academy credential</dt>
-            <dd className="font-medium">{meta.credentialCpdHours} hours</dd>
+            <dt className="text-xs text-muted-foreground">{t('certs.rules.perCredential')}</dt>
+            <dd className="font-medium">
+              {t('certs.rules.hoursValue', { value: meta.credentialCpdHours })}
+            </dd>
           </div>
           <div>
-            <dt className="text-xs text-muted-foreground">CPD earned by the refresher course</dt>
-            <dd className="font-medium">{meta.refresherCpdHours} hours</dd>
+            <dt className="text-xs text-muted-foreground">{t('certs.rules.refresher')}</dt>
+            <dd className="font-medium">
+              {t('certs.rules.hoursValue', { value: meta.refresherCpdHours })}
+            </dd>
           </div>
           <div>
-            <dt className="text-xs text-muted-foreground">Renewal check pass mark</dt>
+            <dt className="text-xs text-muted-foreground">{t('certs.rules.passMark')}</dt>
             <dd className="font-medium">{meta.renewalCheckPassPercent}%</dd>
           </div>
         </dl>

@@ -1,5 +1,7 @@
 import { ExternalLink, FlaskConical } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { SimulatedTag } from '@/components/layout/SimulatedTag'
+import { tr } from '@/i18n/localised'
 import { Panel } from '../../hub/components/Panel'
 import { StatusPill } from '../../hub/components/StatusPill'
 import {
@@ -36,19 +38,21 @@ function Wireframe({ rtl }: { rtl?: boolean }) {
 }
 
 export function ArticulateRow() {
+  const { t, i18n } = useTranslation('integrations')
+  const label = tr(ARTICULATE_LABEL, i18n.language)
   return (
     <Panel
       title={
         <span className="inline-flex flex-wrap items-center gap-2">
-          Articulate course
-          <SimulatedTag label={ARTICULATE_LABEL} />
+          {t('content.articulate.title')}
+          <SimulatedTag label={label} />
         </span>
       }
-      description="No Articulate authoring access or export is available for this trial. The visual below is a simulated outline, not a working package."
+      description={t('content.articulate.description')}
     >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]">
         <div className="grid gap-3">
-          <p className="text-sm font-medium text-ink">{ARTICULATE_LABEL}</p>
+          <p className="text-sm font-medium text-ink">{label}</p>
           <Wireframe />
           <Wireframe rtl />
           <a
@@ -57,14 +61,13 @@ export function ArticulateRow() {
             target="_blank"
             rel="noreferrer"
           >
-            Articulate guidance on right-to-left courses{' '}
-            <ExternalLink aria-hidden className="size-3.5" />
+            {t('content.articulate.guidance')} <ExternalLink aria-hidden className="size-3.5" />
           </a>
         </div>
         <div className="grid gap-3">
           <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
-            <FlaskConical aria-hidden className="size-4 text-teal" /> Package tests that need an
-            Articulate export
+            <FlaskConical aria-hidden className="size-4 text-teal" />{' '}
+            {t('content.articulate.testsHeading')}
           </h3>
           <ul className="grid gap-2">
             {ARTICULATE_MISSING_TESTS.map((test) => (
@@ -73,11 +76,11 @@ export function ArticulateRow() {
                 className="flex items-start justify-between gap-3 rounded-lg border bg-white p-3"
               >
                 <div className="grid gap-0.5">
-                  <p className="text-sm font-medium text-ink">{test.title}</p>
-                  <p className="text-xs text-muted-foreground">{test.detail}</p>
+                  <p className="text-sm font-medium text-ink">{tr(test.title, i18n.language)}</p>
+                  <p className="text-xs text-muted-foreground">{tr(test.detail, i18n.language)}</p>
                 </div>
                 <StatusPill tone="muted" className="shrink-0">
-                  Not run
+                  {t('content.articulate.notRun')}
                 </StatusPill>
               </li>
             ))}

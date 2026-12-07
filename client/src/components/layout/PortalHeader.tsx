@@ -17,11 +17,12 @@ import { SidebarTrigger } from '@/components/ui/sidebar'
 import { DemoControls } from '@/features/demo-toolbar/components/DemoControls'
 import { MyProgrammesSwitcher } from '@/features/learner-record/components/MyProgrammesSwitcher'
 import { useSession, useSignOut } from '@/hooks/useSession'
+import { tr } from '@/i18n/localised'
 import { DemoBadge } from './DemoBadge'
 
 /**
  * Sticky top bar for all portals. `notifications` slot is filled by the notifications feature.
- * Only the learner portal offers the language switcher: trainer and admin stay English.
+ * Every portal offers the language switcher; the programme switcher is learner only.
  */
 export function PortalHeader({
   portal,
@@ -30,7 +31,7 @@ export function PortalHeader({
   portal: Role
   notifications?: React.ReactNode
 }) {
-  const { t } = useTranslation('learner')
+  const { t, i18n } = useTranslation('learner')
   const { session } = useSession()
   const signOut = useSignOut()
   const navigate = useNavigate()
@@ -50,7 +51,7 @@ export function PortalHeader({
       <DemoControls />
       <div className="ms-auto flex items-center gap-2">
         {portal === 'learner' ? <MyProgrammesSwitcher /> : null}
-        {portal === 'learner' ? <LanguageSwitcher /> : null}
+        <LanguageSwitcher />
         {notifications ?? (
           <Button variant="ghost" size="icon" aria-label={t('shell.notifications')}>
             <Bell aria-hidden />
@@ -69,14 +70,14 @@ export function PortalHeader({
                 />
               </span>
               <span className="sr-only max-w-40 truncate text-sm font-medium md:not-sr-only">
-                {session?.user.name}
+                {tr(session?.user.name, i18n.language)}
               </span>
               <span className="sr-only">{t('shell.accountMenu')}</span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-56">
             <DropdownMenuLabel className="font-normal">
-              <p className="truncate font-medium">{session?.user.name}</p>
+              <p className="truncate font-medium">{tr(session?.user.name, i18n.language)}</p>
               <p className="truncate text-xs text-muted-foreground">{session?.user.email}</p>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />

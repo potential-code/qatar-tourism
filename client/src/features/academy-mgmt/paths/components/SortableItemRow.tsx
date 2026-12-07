@@ -4,6 +4,7 @@ import { ROLEPLAY_SCENARIOS } from '@shared/content/scenarios'
 import { ChevronDown, GripVertical, Trash2 } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useId } from 'react'
+import { useTranslation } from 'react-i18next'
 import { easeOut } from '@/components/motion'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -16,10 +17,11 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
+import { tr } from '@/i18n/localised'
 import { cn } from '@/lib/utils'
 import type { CatalogueCourse, DraftItem } from '../types'
 import { KIND_ICON } from '../utils/kinds'
-import { ITEM_KIND_LABELS } from '../utils/rules'
+import { kindLabel } from '../utils/rules'
 
 const ANY_SCENARIO = '__choice__'
 
@@ -49,6 +51,9 @@ export function SortableItemRow({
   maxLevel: number
   highlight: boolean
 }) {
+  const { t, i18n } = useTranslation('integrations')
+  const lang = i18n.language
+  const comma = lang === 'ar' ? '، ' : ', '
   const reduce = useReducedMotion()
   const uid = useId()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -59,7 +64,11 @@ export function SortableItemRow({
   const scenario = ROLEPLAY_SCENARIOS.find((s) => s.key === item.scenarioKey)
   const meta =
     item.courseCode ??
-    (item.kind === 'ai_practice' ? (scenario?.title ?? 'Learner chooses the scenario') : null)
+    (item.kind === 'ai_practice'
+      ? scenario
+        ? tr(scenario.title, lang)
+        : t('paths.item.learnerChoosesScenario')
+      : null)
 
   return (
     <li
@@ -77,7 +86,7 @@ export function SortableItemRow({
             type="button"
             {...attributes}
             {...listeners}
-            aria-label={`Reorder ${item.title}. Press space, then arrow keys.`}
+            aria-label={t('paths.item.reorder', { title: tr(item.title, lang) })}
             className="grid size-8 cursor-grab touch-none place-items-center rounded-lg text-muted-foreground hover:bg-sand-deep hover:text-ink focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:cursor-grabbing"
           >
             <GripVertical aria-hidden className="size-4" />
@@ -101,11 +110,11 @@ export function SortableItemRow({
           aria-expanded={expanded}
           className="grid min-w-0 gap-0.5 rounded-md text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
-          <span className="truncate text-sm font-medium text-ink">{item.title}</span>
+          <span className="truncate text-sm font-medium text-ink">{tr(item.title, lang)}</span>
           <span className="truncate text-xs text-muted-foreground">
-            {ITEM_KIND_LABELS[item.kind]}
-            {meta ? `, ${meta}` : ''}
-            {item.note ? `, ${item.note}` : ''}
+            {kindLabel(item.kind)}
+            {meta ? `${comma}${meta}` : ''}
+            {item.note ? `${comma}${tr(item.note, lang)}` : ''}
           </span>
         </button>
         <div className="flex items-center gap-2">
@@ -115,13 +124,13 @@ export function SortableItemRow({
               item.required ? 'bg-teal/10 text-teal-deep' : 'bg-muted text-muted-foreground',
             )}
           >
-            {item.required ? 'Required' : 'Optional'}
+            {item.required ? t('paths.item.required') : t('paths.item.optional')}
           </span>
           {editable ? (
             <Switch
               checked={item.required}
               onCheckedChange={(required) => onChange({ ...item, required })}
-              aria-label={`${item.title} is required`}
+              aria-label={t('paths.item.isRequired', { title: tr(item.title, lang) })}
             />
           ) : null}
           <Button
@@ -129,7 +138,7 @@ export function SortableItemRow({
             size="icon-sm"
             variant="ghost"
             onClick={onToggle}
-            aria-label={expanded ? 'Collapse details' : 'Expand details'}
+            aria-label={expanded ? t('paths.item.collapse') : t('paths.item.expand')}
           >
             <ChevronDown
               aria-hidden
@@ -153,7 +162,7 @@ export function SortableItemRow({
               className="grid grid-cols-2 gap-3 border-t bg-sand/50 px-4 py-4 xl:grid-cols-4"
             >
               <div className="col-span-2 grid gap-1.5">
-                <Label htmlFor={`${uid}-title`}>Title</Label>
+                <Label htmlFor={`${uid}-title`}>{t('paths.common.title')}</Label>
                 <Input
                   id={`${uid}-title`}
                   value={item.title}
@@ -161,7 +170,7 @@ export function SortableItemRow({
                 />
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor={`${uid}-stage`}>Stage</Label>
+                <Label htmlFor={`${uid}-stage`}>{t('paths.common.stage')}</Label>
                 <Input
                   id={`${uid}-stage`}
                   list={`${uid}-stages`}
@@ -175,7 +184,7 @@ export function SortableItemRow({
                 </datalist>
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor={`${uid}-level`}>Level</Label>
+                <Label htmlFor={`${uid}-level`}>{t('paths.common.level')}</Label>
                 <Select
                   value={String(item.level)}
                   onValueChange={(v) => onChange({ ...item, level: Number(v) })}
@@ -186,7 +195,7 @@ export function SortableItemRow({
                   <SelectContent>
                     {Array.from({ length: Math.max(maxLevel, 2) }, (_, i) => i + 1).map((n) => (
                       <SelectItem key={n} value={String(n)}>
-                        Level {n}
+                        {t('paths.common.levelN', { level: n })}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -194,7 +203,7 @@ export function SortableItemRow({
               </div>
               {item.kind === 'course' || item.kind === 'session' ? (
                 <div className="col-span-2 grid gap-1.5">
-                  <Label htmlFor={`${uid}-course`}>Course</Label>
+                  <Label htmlFor={`${uid}-course`}>{t('paths.common.course')}</Label>
                   <Select
                     value={item.courseId ?? ''}
                     onValueChange={(v) => {
@@ -203,12 +212,12 @@ export function SortableItemRow({
                     }}
                   >
                     <SelectTrigger id={`${uid}-course`} className="w-full">
-                      <SelectValue placeholder="Choose a course" />
+                      <SelectValue placeholder={t('paths.item.chooseCourse')} />
                     </SelectTrigger>
                     <SelectContent>
                       {courses.map((c) => (
                         <SelectItem key={c.id} value={c.id}>
-                          {c.code} {c.title}
+                          {c.code} {tr(c.title, lang)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -217,7 +226,7 @@ export function SortableItemRow({
               ) : null}
               {item.kind === 'ai_practice' ? (
                 <div className="col-span-2 grid gap-1.5">
-                  <Label htmlFor={`${uid}-scenario`}>Practice scenario</Label>
+                  <Label htmlFor={`${uid}-scenario`}>{t('paths.common.practiceScenario')}</Label>
                   <Select
                     value={item.scenarioKey ?? ANY_SCENARIO}
                     onValueChange={(v) =>
@@ -228,10 +237,12 @@ export function SortableItemRow({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value={ANY_SCENARIO}>Learner chooses</SelectItem>
+                      <SelectItem value={ANY_SCENARIO}>
+                        {t('paths.common.learnerChooses')}
+                      </SelectItem>
                       {ROLEPLAY_SCENARIOS.map((s) => (
                         <SelectItem key={s.key} value={s.key}>
-                          {s.title}
+                          {tr(s.title, lang)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -239,18 +250,18 @@ export function SortableItemRow({
                 </div>
               ) : null}
               <div className="col-span-2 grid gap-1.5">
-                <Label htmlFor={`${uid}-note`}>Context note</Label>
+                <Label htmlFor={`${uid}-note`}>{t('paths.item.contextNote')}</Label>
                 <Input
                   id={`${uid}-note`}
                   value={item.note ?? ''}
-                  placeholder="Optional, e.g. Transport scenario"
+                  placeholder={t('paths.item.notePlaceholder')}
                   onChange={(e) => onChange({ ...item, note: e.target.value || null })}
                 />
               </div>
               {editable ? (
                 <div className="col-span-2 flex items-end justify-end xl:col-span-4">
                   <Button type="button" size="sm" variant="ghost" onClick={onRemove}>
-                    <Trash2 aria-hidden /> Remove from path
+                    <Trash2 aria-hidden /> {t('paths.item.remove')}
                   </Button>
                 </div>
               ) : null}

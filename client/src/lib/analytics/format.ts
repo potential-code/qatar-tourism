@@ -2,8 +2,12 @@
  * Number and delta formatting shared by the tiles, the axes and the tooltips.
  *
  * Kept in one place so a dashboard cannot show `1,284` on a tile and `1284`
- * on the axis beside it.
+ * on the axis beside it. Every `locale` defaults to the active language's locale (`activeLocale()`:
+ * `en-GB`, or `ar-QA-u-nu-latn` with Latin digits), read at call time.
  */
+import i18n from '@/i18n'
+import { codeLabel } from '@/lib/format/labels'
+import { activeLocale } from '@/lib/format/qatar-time'
 import type { MetricUnit } from './types'
 
 /** Direction of a change, as the stat tiles describe it. */
@@ -24,7 +28,7 @@ export interface Delta {
  * Below ten thousand the exact number is shown — a tile reading `9.8K` when
  * the answer is `9,764` is worse than the two extra characters.
  */
-export function compactNumber(value: number, locale = 'en-GB'): string {
+export function compactNumber(value: number, locale = activeLocale()): string {
   if (!Number.isFinite(value)) return '—'
   if (Math.abs(value) < 10_000) return value.toLocaleString(locale)
   return new Intl.NumberFormat(locale, {
@@ -34,18 +38,22 @@ export function compactNumber(value: number, locale = 'en-GB'): string {
 }
 
 /** Full form, thousands-separated. Used on axes and in table cells. */
-export function exactNumber(value: number, locale = 'en-GB'): string {
+export function exactNumber(value: number, locale = activeLocale()): string {
   return Number.isFinite(value) ? value.toLocaleString(locale) : '—'
 }
 
 /** One decimal place and a percent sign. */
-export function percent(value: number, locale = 'en-GB'): string {
+export function percent(value: number, locale = activeLocale()): string {
   if (!Number.isFinite(value)) return '—'
   return `${value.toLocaleString(locale, { maximumFractionDigits: 1 })}%`
 }
 
 /** Formats a metric's headline value according to its declared unit. */
-export function formatMetricValue(value: number, unit: MetricUnit, locale = 'en-GB'): string {
+export function formatMetricValue(
+  value: number,
+  unit: MetricUnit,
+  locale = activeLocale(),
+): string {
   if (unit === 'percent') return percent(value, locale)
   if (unit === 'duration_ms') {
     if (value < 1000) return `${Math.round(value)} ms`
@@ -63,10 +71,10 @@ export function formatMetricValue(value: number, unit: MetricUnit, locale = 'en-
  * `Infinity`, and "+∞%" on a tile is noise. The label says `New` instead when
  * something appeared, and `No change` when both periods were empty.
  */
-export function delta(current: number, previous: number, locale = 'en-GB'): Delta {
+export function delta(current: number, previous: number, locale = activeLocale()): Delta {
   if (previous === 0) {
-    if (current === 0) return { percent: null, direction: 'flat', label: 'No change' }
-    return { percent: null, direction: 'up', label: 'New' }
+    if (current === 0) return { percent: null, direction: 'flat', label: i18n.t('chart.noChange') }
+    return { percent: null, direction: 'up', label: i18n.t('chart.new') }
   }
 
   const change = ((current - previous) / previous) * 100
@@ -80,7 +88,7 @@ export function delta(current: number, previous: number, locale = 'en-GB'): Delt
 }
 
 /** `3 May 2025`. */
-export function formatDate(value: Date | string, locale = 'en-GB'): string {
+export function formatDate(value: Date | string, locale = activeLocale()): string {
   const date = value instanceof Date ? value : new Date(value)
   if (Number.isNaN(date.getTime())) return '—'
   return new Intl.DateTimeFormat(locale, {
@@ -91,8 +99,10 @@ export function formatDate(value: Date | string, locale = 'en-GB'): string {
   }).format(date)
 }
 
-/** Title case for a role or other machine token: `mentor` -> `Mentor`. */
+/**
+ * Title case for a role or other machine token: `mentor` -> `Mentor`. In Arabic a
+ * `common:status.*` key or seed dictionary entry is used when one exists (`codeLabel`).
+ */
 export function humanise(value: string): string {
-  const spaced = value.replace(/[_-]+/g, ' ').trim()
-  return spaced.charAt(0).toUpperCase() + spaced.slice(1)
+  return value ? codeLabel(value) : ''
 }

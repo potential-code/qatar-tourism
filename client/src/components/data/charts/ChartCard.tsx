@@ -9,6 +9,7 @@
 
 import { ChartNoAxesColumn } from 'lucide-react'
 import type * as React from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   Card,
   CardAction,
@@ -50,12 +51,13 @@ export function ChartCard({
   note,
   isLoading = false,
   isEmpty = false,
-  emptyTitle = 'Nothing to show yet',
-  emptyDescription = 'There is no data in the selected window.',
+  emptyTitle,
+  emptyDescription,
   height = 260,
   className,
   children,
 }: ChartCardProps) {
+  const { t } = useTranslation()
   return (
     <Card className={cn('overflow-hidden', className)}>
       <CardHeader>
@@ -70,8 +72,8 @@ export function ChartCard({
           ) : isEmpty ? (
             <EmptyState
               icon={ChartNoAxesColumn}
-              title={emptyTitle}
-              description={emptyDescription}
+              title={emptyTitle ?? t('chart.noDataTitle')}
+              description={emptyDescription ?? t('chart.noDataBody')}
               size="sm"
             />
           ) : (

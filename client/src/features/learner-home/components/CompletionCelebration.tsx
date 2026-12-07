@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { PhotoPanel } from '@/components/brand/PhotoPanel'
 import { Button } from '@/components/ui/button'
 import type { Journey } from '@/features/learning/types'
-import { PAGE_IMAGE } from '@/features/learning/utils/imagery'
+import { altText, PAGE_IMAGE } from '@/features/learning/utils/imagery'
 import { qatarDate } from '@/lib/format/qatar-time'
 
 const BURST = Array.from({ length: 14 }, (_, i) => i)
@@ -44,7 +44,7 @@ export function CompletionCelebration({ journey }: { journey: Journey }) {
   return (
     <PhotoPanel
       src={PAGE_IMAGE.completion.src}
-      alt={PAGE_IMAGE.completion.alt}
+      alt={altText(PAGE_IMAGE.completion.alt)}
       fade="start"
       className="rounded-xl shadow-md"
     >

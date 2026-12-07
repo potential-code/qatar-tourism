@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Panel } from '@/features/academy-mgmt/hub/components/Panel'
 import { ErrorPanel } from '@/features/academy-mgmt/hub/components/QueryStates'
+import { tr as seedText } from '@/i18n/localised'
 import { learnerRecordQuery } from '../queries/record.queries'
 import { useRecordFormat } from '../utils/format'
 import { CpdLedger } from './CpdLedger'
@@ -13,10 +14,10 @@ import { LicenceReviewAction } from './LicenceReviewAction'
 
 /**
  * Read-only "Learning record" for the admin learner detail: the same history, credentials, CPD,
- * external evidence and licence the learner sees. Admin screens stay English.
+ * external evidence and licence the learner sees, in the active language.
  */
 export function AdminLearnerRecord({ userId }: { userId: string }) {
-  const { t } = useTranslation('record')
+  const { t, i18n } = useTranslation('record')
   const format = useRecordFormat()
   const query = useQuery(learnerRecordQuery(userId))
 
@@ -71,9 +72,10 @@ export function AdminLearnerRecord({ userId }: { userId: string }) {
           <ul className="grid gap-2 text-sm">
             {record.external.map((item) => (
               <li key={item.id} className="rounded-lg border bg-white px-3 py-2">
-                <span className="font-medium">{item.title}</span> · {item.issuer} ·{' '}
-                {t(`external.status.${item.status}`)} · {t('external.claimed')}{' '}
-                {format.number(item.claimedAmount)} {t(`cpd.units.${item.unit}`)}
+                <span className="font-medium">{seedText(item.title, i18n.language)}</span> ·{' '}
+                {seedText(item.issuer, i18n.language)} · {t(`external.status.${item.status}`)} ·{' '}
+                {t('external.claimed')} {format.number(item.claimedAmount)}{' '}
+                {t(`cpd.units.${item.unit}`)}
                 {item.recognisedAmount !== null
                   ? `, ${t('external.recognised')} ${format.number(item.recognisedAmount)}`
                   : ''}

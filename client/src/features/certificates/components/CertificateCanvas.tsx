@@ -2,6 +2,7 @@ import type { CredentialLifecycle } from '@shared/constants/enums'
 import { useTranslation } from 'react-i18next'
 import { ArchFrame } from '@/components/brand/ArchFrame'
 import { useRecordFormat } from '@/features/learner-record/utils/format'
+import { tr as seedText } from '@/i18n/localised'
 import { cn } from '@/lib/utils'
 
 /**
@@ -23,7 +24,7 @@ export function CertificateCanvas({
   expiresAt: string | null
   lifecycle: CredentialLifecycle
 }) {
-  const { t } = useTranslation('record')
+  const { t, i18n } = useTranslation('record')
   const format = useRecordFormat()
   const bad = lifecycle === 'revoked' || lifecycle === 'expired'
   const facts: [string, string, boolean][] = [
@@ -38,7 +39,10 @@ export function CertificateCanvas({
   ]
   return (
     <figure
-      aria-label={t('certificate.canvas.aria', { code, name: learnerName })}
+      aria-label={t('certificate.canvas.aria', {
+        code,
+        name: seedText(learnerName, i18n.language),
+      })}
       className="relative isolate overflow-hidden rounded-xl border bg-sand shadow-lg"
     >
       <span aria-hidden className="absolute inset-y-0 start-0 w-2 bg-teal" />
@@ -74,13 +78,15 @@ export function CertificateCanvas({
         <p className="font-display text-base italic text-muted-foreground">
           {t('certificate.canvas.confirms')}
         </p>
-        <p className="font-display text-4xl text-teal-deep sm:text-5xl">{learnerName}</p>
+        <p className="font-display text-4xl text-teal-deep sm:text-5xl">
+          {seedText(learnerName, i18n.language)}
+        </p>
         <span aria-hidden className="h-px w-64 max-w-full bg-border" />
         <p className="font-display text-base italic text-muted-foreground">
           {t('certificate.canvas.completed')}
         </p>
         <p className="text-lg font-semibold text-ink">
-          {t('certificate.canvas.programme', { title: programmeTitle })}
+          {t('certificate.canvas.programme', { title: seedText(programmeTitle, i18n.language) })}
         </p>
         <dl className="mt-2 grid w-full max-w-3xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {facts.map(([label, value, isBad]) => (

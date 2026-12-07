@@ -13,6 +13,8 @@ import {
 import { EmptyState } from '@/components/ui/empty-state'
 import { Textarea } from '@/components/ui/textarea'
 import { StatusPill } from '@/features/academy-mgmt/hub/components/StatusPill'
+import { errorText } from '@/features/learning/utils/errorText'
+import { tr as seedText } from '@/i18n/localised'
 import { ApiError } from '@/lib/api-error'
 import type { LearnerRecord } from '@/services/credentials/learner-record.service'
 import type { ExternalCertificateView } from '@/services/external-certificates.service'
@@ -23,7 +25,7 @@ import { ExternalForm } from './ExternalForm'
 const TONE = { pending: 'warn', verified: 'good', rejected: 'bad', info_requested: 'info' } as const
 
 function ExternalCard({ item }: { item: ExternalCertificateView }) {
-  const { t } = useTranslation('record')
+  const { t, i18n } = useTranslation('record')
   const format = useRecordFormat()
   const evidence = useDownloadEvidence()
   const respond = useRespondToInfoRequest()
@@ -89,7 +91,7 @@ function ExternalCard({ item }: { item: ExternalCertificateView }) {
       {item.reason ? (
         <p className="rounded-lg bg-muted px-3 py-2 text-sm">
           <span className="font-medium">{t('external.reason')}: </span>
-          {item.reason}
+          {seedText(item.reason, i18n.language)}
         </p>
       ) : null}
       <p className="text-sm">
@@ -107,7 +109,9 @@ function ExternalCard({ item }: { item: ExternalCertificateView }) {
                 onSuccess: () => toast.success(t('external.infoSent')),
                 onError: (error) =>
                   toast.error(
-                    error instanceof ApiError ? error.message : t('external.submitFailed'),
+                    error instanceof ApiError
+                      ? errorText(error.message)
+                      : t('external.submitFailed'),
                   ),
               },
             )

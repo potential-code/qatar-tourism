@@ -15,7 +15,8 @@ import { LoadError } from '@/features/learning/components/LoadError'
 import { StageMap } from '@/features/learning/components/StageMap'
 import { useActiveProgramme } from '@/features/learning/hooks/useActiveProgramme'
 import { journeyQuery } from '@/features/learning/queries/learning.queries'
-import { PAGE_IMAGE } from '@/features/learning/utils/imagery'
+import { altText, PAGE_IMAGE } from '@/features/learning/utils/imagery'
+import { tr as seedText } from '@/i18n/localised'
 import { myCertificatesQuery } from '../queries/certificates.queries'
 
 /**
@@ -36,7 +37,7 @@ export function CertificatesPage() {
     <div className="flex flex-col gap-8">
       <PhotoPanel
         src={PAGE_IMAGE.certificates.src}
-        alt={PAGE_IMAGE.certificates.alt}
+        alt={altText(PAGE_IMAGE.certificates.alt)}
         fade="start"
         className="rounded-xl"
       >
@@ -125,7 +126,7 @@ function CertificateCard({
     issuedAt: string
   }
 }) {
-  const { t } = useTranslation('record')
+  const { t, i18n } = useTranslation('record')
   const format = useRecordFormat()
   const reduce = useReducedMotion()
   return (
@@ -145,7 +146,9 @@ function CertificateCard({
         </span>
         <div className="flex min-w-0 flex-col gap-1">
           <p className="font-display text-xl text-ink">
-            {t('certificate.list.cardProgramme', { title: cert.programmeTitle })}
+            {t('certificate.list.cardProgramme', {
+              title: seedText(cert.programmeTitle, i18n.language),
+            })}
           </p>
           <p className="text-sm text-muted-foreground">
             {t('certificate.list.cardMeta', {

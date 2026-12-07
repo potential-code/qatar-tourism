@@ -146,7 +146,7 @@ export function OrganisationPicker({
                     <span className="block font-medium">{tr(org.name, i18n.language)}</span>
                     <span className="text-muted-foreground text-xs">
                       {labels.organisationType[org.type]}
-                      {org.city ? `, ${org.city}` : ''}
+                      {org.city ? `${t('profile.org.citySep')}${tr(org.city, i18n.language)}` : ''}
                     </span>
                   </span>
                   {org.name === selectedName ? (

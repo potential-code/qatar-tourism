@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { DemoSettingsNote } from '@/components/layout/DemoSettingsNote'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ManagePage } from '../../hub/components/ManagePage'
@@ -9,32 +10,27 @@ import { RenewalTab } from './RenewalTab'
 import { RulesTab } from './RulesTab'
 import { TemplatesTab } from './TemplatesTab'
 
-const TABS = [
-  ['templates', 'Templates'],
-  ['rules', 'Rules'],
-  ['issued', 'Issued Credentials'],
-  ['renewal', 'Renewal'],
-  ['reviews', 'External Reviews'],
-] as const
+const TABS = ['templates', 'rules', 'issued', 'renewal', 'reviews'] as const
 
 /**
  * Certificates and CPD (SPEC §7): templates, rules, issued credentials, renewal queue and
- * external reviews, with the presenter's demo clock. English; the learner side is bilingual.
+ * external reviews, with the presenter's demo clock. English and Arabic (namespace `integrations`).
  */
 export function CertificatesAdminPage() {
-  const [tab, setTab] = useState<(typeof TABS)[number][0]>('issued')
+  const { t } = useTranslation('integrations')
+  const [tab, setTab] = useState<(typeof TABS)[number]>('issued')
   return (
     <ManagePage
-      title="Certificates and CPD"
-      description="Templates, rules, issued credentials, renewal and external reviews."
+      title={t('certs.page.title')}
+      description={t('certs.page.description')}
       actions={<DemoSettingsNote />}
     >
       <DemoClockControl />
       <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)} className="gap-6">
         <TabsList className="h-auto w-full max-w-full flex-wrap justify-start sm:w-fit">
-          {TABS.map(([value, label]) => (
+          {TABS.map((value) => (
             <TabsTrigger key={value} value={value}>
-              {label}
+              {t(`certs.tabs.${value}`)}
             </TabsTrigger>
           ))}
         </TabsList>

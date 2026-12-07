@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { FileText } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
@@ -22,6 +23,7 @@ import {
 } from '@/components/ui/table'
 import { Textarea } from '@/components/ui/textarea'
 import { useDownloadEvidence } from '@/features/learner-record/queries/record.queries'
+import { tr } from '@/i18n/localised'
 import { ApiError } from '@/lib/api-error'
 import type { ExternalCertificateView } from '@/services/external-certificates.service'
 import { Field } from '../../hub/components/Field'
@@ -32,12 +34,14 @@ import { StatusPill, type Tone } from '../../hub/components/StatusPill'
 import { qDate, qDateTime } from '../../hub/utils/format'
 import { reviewsQuery, useReviewExternal } from '../queries/certificates-admin.queries'
 
-const STATUS: Record<ExternalCertificateView['status'], { label: string; tone: Tone }> = {
-  pending: { label: 'Pending review', tone: 'warn' },
-  verified: { label: 'Verified', tone: 'good' },
-  rejected: { label: 'Rejected', tone: 'bad' },
-  info_requested: { label: 'Information requested', tone: 'info' },
+const STATUS_TONE: Record<ExternalCertificateView['status'], Tone> = {
+  pending: 'warn',
+  verified: 'good',
+  rejected: 'bad',
+  info_requested: 'info',
 }
+
+const UNIT_KEYS = new Set(['hours', 'credits'])
 
 type Action = 'approve' | 'reject' | 'request_info'
 
@@ -45,7 +49,16 @@ type Action = 'approve' | 'reject' | 'request_info'
  * External reviews: approve with the recognised amount, reject with a reason, or request
  * information. Reviewer and time are recorded; the same certificate is never credited twice.
  */
+/** "hours" or "credits" in the active language; anything else is shown as stored. */
+function useUnitLabel() {
+  const { t } = useTranslation('integrations')
+  return (unit: string) =>
+    UNIT_KEYS.has(unit) ? t(`certs.units.${unit as 'hours' | 'credits'}`) : unit
+}
+
 export function ExternalReviewsTab() {
+  const { t, i18n } = useTranslation('integrations')
+  const unitLabel = useUnitLabel()
   const [status, setStatus] = useState('all')
   const query = useQuery(reviewsQuery(status))
   const evidence = useDownloadEvidence()
@@ -58,26 +71,22 @@ export function ExternalReviewsTab() {
 
   return (
     <Panel
-      title="External reviews"
-      description="Certificates learners earned elsewhere. They stay Pending review and add no approved CPD until recognised here. External evidence is never an Academy credential."
+      title={t('certs.reviews.title')}
+      description={t('certs.reviews.description')}
       bodyClassName="grid gap-4 p-0"
     >
       <div className="grid gap-1.5 px-6 pt-5">
         <label htmlFor="review-status" className="text-sm font-medium">
-          Status
+          {t('certs.reviews.statusLabel')}
         </label>
         <OptionSelect
           id="review-status"
           value={status}
           onChange={(v) => setStatus(v ?? 'all')}
           className="h-10 w-56 rounded-lg bg-white"
-          options={[
-            { value: 'all', label: 'All reviews' },
-            { value: 'pending', label: 'Pending review' },
-            { value: 'info_requested', label: 'Information requested' },
-            { value: 'verified', label: 'Verified' },
-            { value: 'rejected', label: 'Rejected' },
-          ]}
+          options={(['all', 'pending', 'info_requested', 'verified', 'rejected'] as const).map(
+            (value) => ({ value, label: t(`certs.reviews.status.${value}`) }),
+          )}
         />
       </div>
       {query.isPending ? (
@@ -86,19 +95,19 @@ export function ExternalReviewsTab() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Request</TableHead>
-              <TableHead>Learner</TableHead>
-              <TableHead>Certificate</TableHead>
-              <TableHead>Claimed</TableHead>
-              <TableHead>Decision</TableHead>
-              <TableHead className="text-end">Actions</TableHead>
+              <TableHead>{t('certs.columns.request')}</TableHead>
+              <TableHead>{t('certs.columns.learner')}</TableHead>
+              <TableHead>{t('certs.columns.certificate')}</TableHead>
+              <TableHead>{t('certs.columns.claimed')}</TableHead>
+              <TableHead>{t('certs.columns.decision')}</TableHead>
+              <TableHead className="text-end">{t('certs.columns.actions')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">
-                  No external certificates match this status.
+                  {t('certs.reviews.empty')}
                 </TableCell>
               </TableRow>
             ) : (
@@ -111,36 +120,41 @@ export function ExternalReviewsTab() {
                     </span>
                   </TableCell>
                   <TableCell>
-                    {item.learnerName}
+                    {tr(item.learnerName, i18n.language)}
                     <span className="block text-xs text-muted-foreground">
                       {item.learnerDisplayId}
                     </span>
                   </TableCell>
                   <TableCell className="min-w-56">
-                    {item.title}
+                    {tr(item.title, i18n.language)}
                     <span className="block text-xs text-muted-foreground">
-                      {item.issuer} · {item.externalRef}
+                      {tr(item.issuer, i18n.language)} · {item.externalRef}
                     </span>
                     {item.alreadyRecognised && item.status === 'pending' ? (
                       <span className="block text-xs font-medium text-destructive">
-                        Already recognised once: cannot be credited twice
+                        {t('certs.reviews.alreadyRecognised')}
                       </span>
                     ) : null}
                   </TableCell>
                   <TableCell className="whitespace-nowrap tabular-nums">
-                    {item.claimedAmount} {item.unit}
+                    {item.claimedAmount} {unitLabel(item.unit)}
                   </TableCell>
                   <TableCell className="min-w-48">
-                    <StatusPill tone={STATUS[item.status].tone}>
-                      {STATUS[item.status].label}
+                    <StatusPill tone={STATUS_TONE[item.status]}>
+                      {t(`certs.reviews.status.${item.status}`)}
                     </StatusPill>
                     {item.status !== 'pending' ? (
                       <span className="mt-1 block text-xs text-muted-foreground">
                         {item.recognisedAmount !== null
-                          ? `${item.recognisedAmount} ${item.unit} recognised · `
+                          ? t('certs.reviews.recognised', {
+                              amount: item.recognisedAmount,
+                              unit: unitLabel(item.unit),
+                            })
                           : ''}
-                        {item.reviewerName ?? 'Reviewer'}, {qDateTime(item.reviewedAt)}
-                        {item.reason ? ` · ${item.reason}` : ''}
+                        {tr(item.reviewerName, i18n.language) ?? t('certs.reviews.reviewer')}
+                        {i18n.language === 'ar' ? '، ' : ', '}
+                        {qDateTime(item.reviewedAt)}
+                        {item.reason ? ` · ${tr(item.reason, i18n.language)}` : ''}
                       </span>
                     ) : null}
                   </TableCell>
@@ -152,30 +166,30 @@ export function ExternalReviewsTab() {
                         disabled={evidence.isPending}
                         onClick={() =>
                           evidence.mutate(item.id, {
-                            onError: () => toast.error('The evidence could not be opened'),
+                            onError: () => toast.error(t('certs.reviews.evidenceFailed')),
                           })
                         }
                       >
-                        <FileText aria-hidden /> Evidence
+                        <FileText aria-hidden /> {t('certs.reviews.evidence')}
                       </Button>
                       {item.status === 'pending' ? (
                         <>
                           <Button size="sm" onClick={() => setTarget({ item, action: 'approve' })}>
-                            Approve
+                            {t('certs.reviews.approve')}
                           </Button>
                           <Button
                             size="sm"
                             variant="outline"
                             onClick={() => setTarget({ item, action: 'request_info' })}
                           >
-                            Request info
+                            {t('certs.reviews.requestInfo')}
                           </Button>
                           <Button
                             size="sm"
                             variant="outline"
                             onClick={() => setTarget({ item, action: 'reject' })}
                           >
-                            Reject
+                            {t('certs.reviews.reject')}
                           </Button>
                         </>
                       ) : null}
@@ -199,6 +213,8 @@ function DecisionDialog({
   target: { item: ExternalCertificateView; action: Action } | null
   onClose: () => void
 }) {
+  const { t, i18n } = useTranslation('integrations')
+  const unitLabel = useUnitLabel()
   const review = useReviewExternal()
   const [amount, setAmount] = useState('')
   const [reason, setReason] = useState('')
@@ -220,17 +236,26 @@ function DecisionDialog({
   const amountNumber = Number(amount)
   const amountError =
     action === 'approve' && !(amountNumber > 0 && amountNumber <= item.claimedAmount)
-      ? `Enter an amount above 0 and no more than the ${item.claimedAmount} ${item.unit} claimed`
+      ? t('certs.reviews.amountError', {
+          claimed: item.claimedAmount,
+          unit: unitLabel(item.unit),
+        })
       : null
   const reasonError =
-    needsReason && reason.trim().length < 5 ? 'Give a reason of at least 5 characters' : null
+    needsReason && reason.trim().length < 5 ? t('certs.reviews.reasonError') : null
 
   const title =
     action === 'approve'
-      ? 'Approve and recognise CPD'
+      ? t('certs.reviews.approveTitle')
       : action === 'reject'
-        ? 'Reject with a reason'
-        : 'Request more information'
+        ? t('certs.reviews.rejectTitle')
+        : t('certs.reviews.requestTitle')
+  const submitLabel =
+    action === 'approve'
+      ? t('certs.reviews.approveSubmit')
+      : action === 'reject'
+        ? t('certs.reviews.rejectSubmit')
+        : t('certs.reviews.requestSubmit')
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -238,8 +263,12 @@ function DecisionDialog({
         <DialogHeader>
           <DialogTitle className="font-display text-2xl font-normal">{title}</DialogTitle>
           <DialogDescription>
-            {item.title} · {item.learnerName} ({item.learnerDisplayId}). Evidence:{' '}
-            {item.evidenceFileName ?? 'none'}. The reviewer and time are recorded.
+            {t('certs.reviews.dialogDescription', {
+              title: tr(item.title, i18n.language),
+              learner: tr(item.learnerName, i18n.language),
+              id: item.learnerDisplayId,
+              file: item.evidenceFileName ?? t('certs.reviews.none'),
+            })}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -258,24 +287,28 @@ function DecisionDialog({
               })
               toast.success(
                 action === 'approve'
-                  ? `Approved: ${amountNumber} ${item.unit} added to the learner's CPD ledger`
+                  ? t('certs.reviews.approvedToast', {
+                      amount: amountNumber,
+                      unit: unitLabel(item.unit),
+                    })
                   : action === 'reject'
-                    ? 'Rejected. The learner sees the reason and next step.'
-                    : 'Information requested. The certificate stays out of the ledger until answered.',
+                    ? t('certs.reviews.rejectedToast')
+                    : t('certs.reviews.requestedToast'),
               )
               onClose()
             } catch (error) {
-              toast.error(
-                error instanceof ApiError ? error.message : 'The review could not be saved',
-              )
+              toast.error(error instanceof ApiError ? error.message : t('certs.reviews.saveFailed'))
             }
           }}
         >
           {action === 'approve' ? (
             <Field
               id="review-amount"
-              label={`Recognised amount (${item.unit})`}
-              hint={`The learner claimed ${item.claimedAmount} ${item.unit}.`}
+              label={t('certs.reviews.amountLabel', { unit: unitLabel(item.unit) })}
+              hint={t('certs.reviews.amountHint', {
+                claimed: item.claimedAmount,
+                unit: unitLabel(item.unit),
+              })}
               error={attempted ? amountError : null}
             >
               <Input
@@ -292,8 +325,8 @@ function DecisionDialog({
               id="review-reason"
               label={
                 action === 'reject'
-                  ? 'Reason (shown to the learner)'
-                  : 'What is needed (shown to the learner)'
+                  ? t('certs.reviews.rejectReason')
+                  : t('certs.reviews.requestReason')
               }
               error={attempted ? reasonError : null}
             >
@@ -308,10 +341,10 @@ function DecisionDialog({
           )}
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose} disabled={review.isPending}>
-              Cancel
+              {t('certs.reviews.cancel')}
             </Button>
             <Button type="submit" disabled={review.isPending}>
-              {review.isPending ? 'Saving' : title.split(' ')[0]}
+              {review.isPending ? t('certs.reviews.saving') : submitLabel}
             </Button>
           </DialogFooter>
         </form>

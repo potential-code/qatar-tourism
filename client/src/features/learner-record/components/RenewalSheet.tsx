@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
 import { LoadError } from '@/features/learning/components/LoadError'
+import { errorText } from '@/features/learning/utils/errorText'
 import { ApiError } from '@/lib/api-error'
 import type { RenewalStepKey, RenewalView } from '@/services/credentials/renewal.service'
 import { renewalQuery, useRenewalActions } from '../queries/record.queries'
@@ -21,7 +22,7 @@ import { useRecordFormat } from '../utils/format'
 import { RenewalCheck } from './RenewalCheck'
 
 const fail = (error: unknown, fallback: string) =>
-  toast.error(error instanceof ApiError ? error.message : fallback)
+  toast.error(error instanceof ApiError ? errorText(error.message) : fallback)
 
 /**
  * The renewal checklist (SPEC §7): short retraining path (when expired or after a failed check),

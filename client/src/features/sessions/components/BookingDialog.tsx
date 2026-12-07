@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { errorText } from '@/features/learning/utils/errorText'
 import { ApiError } from '@/lib/api-error'
 import { useBookSession } from '../queries/sessions.queries'
 import type { CatalogueSession } from '../types'
@@ -44,7 +45,7 @@ export function BookingDialog({
       )
       onOpenChange(false)
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : t('booking.failed'))
+      toast.error(error instanceof ApiError ? errorText(error.message) : t('booking.failed'))
     }
   }
 

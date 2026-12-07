@@ -16,6 +16,7 @@ import { useScormRuntime } from '../hooks/useScormRuntime'
 import { applySwitch, libraryUnitQuery, planSwitch } from '../queries/library.queries'
 import { scormStateQuery, useScormRestart } from '../queries/scorm.queries'
 import { secondsLabel } from '../utils/duration'
+import { cmiLabel } from '../utils/labels'
 import { ContentLanguageControl } from './ContentLanguageControl'
 import { LanguageSwitchPrompt } from './LanguageSwitchPrompt'
 import { LibraryLaunchCard } from './LibraryLaunchCard'
@@ -260,8 +261,8 @@ export function LibraryScormPlayer({
           canResume={canResume}
           busy={launching}
           facts={[
-            { label: t('player.completion'), value: cmi.completionStatus },
-            { label: t('player.success'), value: cmi.successStatus },
+            { label: t('player.completion'), value: cmiLabel(t, cmi.completionStatus) },
+            { label: t('player.success'), value: cmiLabel(t, cmi.successStatus) },
             {
               label: t('player.score'),
               value: cmi.scoreRaw !== null ? `${cmi.scoreRaw}%` : t('player.notYet'),
@@ -272,7 +273,7 @@ export function LibraryScormPlayer({
                 ? `${t('position.screen')} ${position} / ${lib.positions}`
                 : t('player.start'),
             },
-            { label: t('player.time'), value: secondsLabel(cmi.totalTimeSeconds) },
+            { label: t('player.time'), value: secondsLabel(cmi.totalTimeSeconds, t) },
           ]}
           notes={notes}
           onLaunch={() => void launch()}

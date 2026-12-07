@@ -1,6 +1,7 @@
 import type { OrganisationType } from '@shared/constants'
 import { organisationSearchQuery } from '@shared/schemas'
 import type { OrganisationRow } from '@shared/types/db'
+import { tr } from '@/i18n/localised'
 import { db, delay, insertRow, newId, out, parseInput, requireUser } from './api'
 
 /**
@@ -28,7 +29,7 @@ const byName = (a: OrganisationRow, b: OrganisationRow) => a.name.localeCompare(
 
 /**
  * Organisation search for the profile wizard. Matches the name case-insensitively (literally:
- * no wildcards). The pseudo organisations ("Independent professional", "Not currently
+ * no wildcards), in English or in the Arabic the picker shows. The pseudo organisations ("Independent professional", "Not currently
  * employed") always come back so they stay selectable.
  */
 export async function searchOrganisations(query: OrganisationSearch = {}) {
@@ -39,7 +40,9 @@ export async function searchOrganisations(query: OrganisationSearch = {}) {
   const matches = db.organisations
     .filter(
       (o) =>
-        !o.isPseudo && (!term || o.name.toLowerCase().includes(term)) && (!type || o.type === type),
+        !o.isPseudo &&
+        (!term || o.name.toLowerCase().includes(term) || tr(o.name, 'ar').includes(term)) &&
+        (!type || o.type === type),
     )
     .sort(byName)
     .slice(0, SEARCH_LIMIT)

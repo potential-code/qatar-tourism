@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { LicencePanel } from '@/features/learner-record/components/LicencePanel'
 import { myLicenceQuery } from '@/features/learner-record/queries/record.queries'
+import { errorText } from '@/features/learning/utils/errorText'
 import { useSession } from '@/hooks/useSession'
 import { tr } from '@/i18n/localised'
 import { ApiError } from '@/lib/api-error'
@@ -83,7 +84,9 @@ export function ProfilePage() {
       )
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : t('profile.page.saveFailed'))
+      toast.error(
+        error instanceof ApiError ? errorText(error.message) : t('profile.page.saveFailed'),
+      )
     }
   }
 
@@ -134,7 +137,7 @@ export function ProfilePage() {
         />
         <div className="grid gap-4">
           <div className="grid gap-1">
-            <p className="font-display text-3xl">{profile.fullName}</p>
+            <p className="font-display text-3xl">{tr(profile.fullName, i18n.language)}</p>
             <p className="text-muted-foreground text-sm">
               {t('profile.page.learnerId', { code: profile.learnerCode })}
               {session?.user.email ? `, ${session.user.email}` : ''}

@@ -14,6 +14,7 @@ import { cohort } from './analytics/filters'
 import { ApiError, commit, delay, now, parseInput, requireRole, requireUser } from './api'
 import { audit } from './audit.service'
 import { buildCsv, csvFilename } from './reports/csv'
+import { reportText } from './reports/labels'
 import { canExportReports, permittedColumns } from './reports/policy'
 import { applyListQuery, stripForbidden } from './reports/query'
 import { REPORTS } from './reports/registry'
@@ -84,7 +85,12 @@ export async function getReportPage(report: ReportKey, input: ReportPageInput = 
  * as `export.report_csv`. A role without export rights is refused with the brief's message
  * and the attempt is audited as denied (brief §11), enforced here rather than by a hidden button.
  */
-export async function exportReportCsv(report: ReportKey, input: ReportExportInput = {}) {
+export async function exportReportCsv(
+  report: ReportKey,
+  input: ReportExportInput = {},
+  /** 'ar' gives Arabic headers and Arabic status and programme values; data stays as stored. */
+  lang = 'en',
+) {
   await delay()
   const viewer = requireUser()
   if (!canExportReports(viewer.role)) {
@@ -102,14 +108,22 @@ export async function exportReportCsv(report: ReportKey, input: ReportExportInpu
   const { report: key } = parseInput(reportParam, { report }, 'param')
   const query = parseInput(reportExportQuery, input, 'query')
   const { def, columns, rows } = resolve(viewer.role, key, query)
+  const ar = lang === 'ar'
   const csv = buildCsv(
     // Dates leave as ISO 8601 instants in UTC; the header says so (the screens show Qatar time).
-    columns.map((column) =>
-      column.type === 'date' || column.type === 'datetime'
-        ? `${column.header} (UTC)`
-        : column.header,
+    columns.map((column) => {
+      const header = reportText(column.header, lang)
+      return column.type === 'date' || column.type === 'datetime' ? `${header} (UTC)` : header
+    }),
+    rows.map((row) =>
+      columns.map((column) => {
+        const value = row[column.key] ?? null
+        if (!ar || typeof value !== 'string') return value
+        if (column.type === 'status') return reportText(value, lang)
+        if (column.type === 'programme') return reportText(`Program ${value}`, lang)
+        return value
+      }),
     ),
-    rows.map((row) => columns.map((column) => row[column.key] ?? null)),
   )
   const summary = {
     report: def.key,

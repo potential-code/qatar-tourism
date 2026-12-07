@@ -165,8 +165,10 @@ function Sidebar({
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
   // `side` is the logical edge: "left" means the start edge, so the sidebar opens from the right
   // in Arabic. The data attributes and classes below always use the physical side.
-  const { i18n } = useTranslation()
+  const { i18n, t } = useTranslation()
   const rtl = i18n.dir() === "rtl"
+  // The mobile Sheet mirrors logical sides itself, so it gets the side as given.
+  const sheetSide = side
   if (rtl) side = side === "left" ? "right" : "left"
 
   if (collapsible === "none") {
@@ -197,11 +199,11 @@ function Sidebar({
               "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
             } as React.CSSProperties
           }
-          side={side}
+          side={sheetSide}
         >
           <SheetHeader className="sr-only">
-            <SheetTitle>Sidebar</SheetTitle>
-            <SheetDescription>Displays the mobile sidebar.</SheetDescription>
+            <SheetTitle>{t("shell.sidebar")}</SheetTitle>
+            <SheetDescription>{t("shell.sidebarDescription")}</SheetDescription>
           </SheetHeader>
           <div className="flex h-full w-full flex-col">{children}</div>
         </SheetContent>
@@ -263,6 +265,7 @@ function SidebarTrigger({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { toggleSidebar } = useSidebar()
+  const { t } = useTranslation()
 
   return (
     <Button
@@ -278,22 +281,23 @@ function SidebarTrigger({
       {...props}
     >
       <PanelLeftIcon className="rtl:-scale-x-100" />
-      <span className="sr-only">Toggle Sidebar</span>
+      <span className="sr-only">{t("shell.toggleSidebar")}</span>
     </Button>
   )
 }
 
 function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
   const { toggleSidebar } = useSidebar()
+  const { t } = useTranslation()
 
   return (
     <button
       data-sidebar="rail"
       data-slot="sidebar-rail"
-      aria-label="Toggle Sidebar"
+      aria-label={t("shell.toggleSidebar")}
       tabIndex={-1}
       onClick={toggleSidebar}
-      title="Toggle Sidebar"
+      title={t("shell.toggleSidebar")}
       className={cn(
         "absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 transition-all ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] hover:after:bg-sidebar-border sm:flex",
         "in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize",

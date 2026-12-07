@@ -43,10 +43,16 @@ export function FeedbackCard({ journey }: { journey: Journey }) {
         <ul className="flex flex-col gap-4">
           {latest.map((item) => (
             <li key={`${item.source}-${item.at}`} className="flex gap-3">
-              <PersonAvatar name={item.trainerName} src={item.trainerImage} tone="maroon" />
+              <PersonAvatar
+                name={tr(item.trainerName, i18n.language)}
+                src={item.trainerImage}
+                tone="maroon"
+              />
               <div className="flex min-w-0 flex-col gap-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-sm font-medium text-ink">{item.trainerName}</p>
+                  <p className="text-sm font-medium text-ink">
+                    {tr(item.trainerName, i18n.language)}
+                  </p>
                   <Badge
                     variant="outline"
                     className={
@@ -65,10 +71,12 @@ export function FeedbackCard({ journey }: { journey: Journey }) {
                   </Badge>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  {tr(item.title, i18n.language)}, {qatarDate(item.at)}
+                  {tr(item.title, i18n.language)}
+                  {t('progress.chart.listSep')}
+                  {qatarDate(item.at)}
                 </p>
                 <blockquote className="text-sm leading-relaxed text-ink/85">
-                  “{item.text}”
+                  “{tr(item.text, i18n.language)}”
                 </blockquote>
               </div>
             </li>

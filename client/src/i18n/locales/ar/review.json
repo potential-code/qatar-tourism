@@ -1,0 +1,203 @@
+{
+  "common": {
+    "cancel": "إلغاء",
+    "saving": "جارٍ الحفظ",
+    "marker": "المصحّح",
+    "byline": "{{name}}، {{date}}",
+    "outOf100": "{{score}}/100"
+  },
+  "status": {
+    "submitted": "مُرسلة",
+    "under_review": "قيد المراجعة",
+    "returned": "أُعيدت للتعديل",
+    "approved": "معتمدة"
+  },
+  "queue": {
+    "title": "المهام",
+    "description": "صحّح التسليمات المسندة إليك وفق معايير التقييم. درجة النجاح {{pass}}. لا يرى المتعلّمون إلا درجاتك النهائية، ولا يرون المسودات أبدًا.",
+    "stats": {
+      "toMark": "بانتظار التصحيح",
+      "overdue": "متأخرة",
+      "overdueHint": "تنتظر {{days}} أيام أو أكثر",
+      "returned": "أُعيدت للتعديل",
+      "approved": "معتمدة"
+    },
+    "heading": "قائمة التصحيح",
+    "loadErrorWhat": "قائمة التصحيح",
+    "empty": {
+      "open": {
+        "title": "لا توجد تسليمات بانتظار التصحيح",
+        "description": "تظهر هنا التسليمات الجديدة من متعلّميك، الأقدم أولًا."
+      },
+      "returned": {
+        "title": "لا توجد تسليمات معادة",
+        "description": "تظهر هنا الأعمال التي تعيدها للتعديل إلى أن يعيد المتعلّم تسليمها."
+      },
+      "approved": {
+        "title": "لا توجد تسليمات معتمدة بعد",
+        "description": "تُدرج الأعمال المعتمدة هنا."
+      },
+      "all": {
+        "title": "لا توجد تسليمات مسندة إليك",
+        "description": "ستظهر هنا التسليمات المسندة إليك."
+      },
+      "noMatchTitle": "لا يوجد متعلّمون مطابقون",
+      "noMatchBody": "لا يوجد تسليم يطابق «{{search}}». ابحث برقم المتعلّم، مثل L0004، أو بالاسم.",
+      "clearSearch": "مسح البحث"
+    },
+    "pagesLabel": "الصفحات",
+    "pageSummary_zero": "لا توجد تسليمات، الصفحة {{page}} من {{pages}}",
+    "pageSummary_one": "{{count}} تسليم، الصفحة {{page}} من {{pages}}",
+    "pageSummary_two": "تسليمان، الصفحة {{page}} من {{pages}}",
+    "pageSummary_few": "{{count}} تسليمات، الصفحة {{page}} من {{pages}}",
+    "pageSummary_many": "{{count}} تسليمًا، الصفحة {{page}} من {{pages}}",
+    "pageSummary_other": "{{count}} تسليم، الصفحة {{page}} من {{pages}}",
+    "previous": "السابق",
+    "next": "التالي"
+  },
+  "filters": {
+    "tabs": {
+      "open": "بانتظار التصحيح",
+      "returned": "معادة",
+      "approved": "معتمدة",
+      "all": "الكل"
+    },
+    "tablistLabel": "حالة التسليم",
+    "programme": "البرنامج",
+    "allProgrammes": "جميع البرامج",
+    "programA": "البرنامج A",
+    "programB": "البرنامج B",
+    "searchLabel": "البحث عن المتعلّمين",
+    "searchPlaceholder": "رقم المتعلّم أو اسمه"
+  },
+  "list": {
+    "regionLabel": "التسليمات",
+    "format": {
+      "text": "نص مكتوب",
+      "document": "مستند",
+      "video": "فيديو"
+    },
+    "today": "اليوم",
+    "days_zero": "{{count}} يوم",
+    "days_one": "{{count}} يوم",
+    "days_two": "يومان",
+    "days_few": "{{count}} أيام",
+    "days_many": "{{count}} يومًا",
+    "days_other": "{{count}} يوم",
+    "overdueSuffix": "، متأخرة",
+    "columns": {
+      "learner": "المتعلّم",
+      "assignment": "المهمة",
+      "version": "الإصدار",
+      "submitted": "تاريخ التسليم",
+      "mark": "الدرجة",
+      "waiting": "مدة الانتظار",
+      "status": "الحالة",
+      "open": "فتح"
+    },
+    "programmeComma": "البرنامج {{code}}،",
+    "versionShort": "الإصدار {{version}}",
+    "draftSaved": "حُفظت المسودة",
+    "actionMark": "تصحيح",
+    "actionView": "عرض",
+    "srOpen": "{{code}} الإصدار {{version}}",
+    "mobileMeta": "{{code}}، البرنامج {{programme}}، الإصدار {{version}}"
+  },
+  "detail": {
+    "notInScopeTitle": "هذا التسليم خارج نطاق التصحيح الخاص بك",
+    "notFoundTitle": "لم يُعثر على التسليم",
+    "notInScopeBody": "لا يمكن للمدرّبين أن يفتحوا سوى التسليمات المسندة إليهم. تواصل مع مسؤول الأكاديمية إذا كان ينبغي أن يُسند إليك هذا التسليم.",
+    "notFoundBody": "ربما حُذف عند إعادة ضبط البيانات التجريبية.",
+    "backToQueue": "العودة إلى قائمة التصحيح",
+    "loadErrorWhat": "هذا التسليم",
+    "breadcrumbAssignments": "المهام",
+    "breadcrumbVersion": "{{code}}، الإصدار {{version}}",
+    "description": "{{code}}، البرنامج {{programme}}: {{title}}",
+    "versionHistory": "سجل الإصدارات"
+  },
+  "submission": {
+    "version": "الإصدار {{version}}",
+    "submitted": "سُلّم في {{date}}",
+    "waiting_zero": "، بانتظار التصحيح منذ اليوم",
+    "waiting_one": "، بانتظار التصحيح منذ يوم واحد",
+    "waiting_two": "، بانتظار التصحيح منذ يومين",
+    "waiting_few": "، بانتظار التصحيح منذ {{count}} أيام",
+    "waiting_many": "، بانتظار التصحيح منذ {{count}} يومًا",
+    "waiting_other": "، بانتظار التصحيح منذ {{count}} يوم",
+    "brief": "وصف المهمة",
+    "previewOf": "معاينة {{name}}",
+    "theSubmittedFile": "الملف المُسلَّم",
+    "words_zero": "لا توجد كلمات",
+    "words_one": "كلمة واحدة",
+    "words_two": "كلمتان",
+    "words_few": "{{count}} كلمات",
+    "words_many": "{{count}} كلمة",
+    "words_other": "{{count}} كلمة"
+  },
+  "final": {
+    "heading": "الدرجة النهائية، الإصدار {{version}}",
+    "newerVersion": "سلّم المتعلّم إصدارًا أحدث. لا يزال بإمكانك تصحيح الدرجة أو الملاحظات هنا.",
+    "correctMark": "تصحيح الدرجة"
+  },
+  "audit": {
+    "heading": "التصحيحات",
+    "change": "الإصدار {{version}}: تغيّر من {{before}} إلى {{after}}",
+    "reason": "السبب: {{reason}}"
+  },
+  "form": {
+    "heading": "تصحيح الإصدار {{version}}",
+    "draftSavedAt": "حُفظت المسودة في {{date}}",
+    "draftHint": "احفظ مسودة في أي وقت. لا يرى المتعلّمون إلا الدرجات النهائية.",
+    "feedbackLabel": "ملاحظات للمتعلّم",
+    "feedbackPlaceholder": "ما الذي نجح، وأمر محدد واحد للتحسين.",
+    "feedbackHint": "جملة واحدة على الأقل. يرى المتعلّم هذه الملاحظات مع معايير التقييم.",
+    "notSaved": "لم يُحفظ",
+    "saveDraft": "حفظ المسودة",
+    "finalise": "اعتماد نهائي",
+    "simulatedEmail": "البريد المُرسل إلى المتعلّم بريد تجريبي (محاكاة)",
+    "confirmApproveTitle": "الاعتماد بدرجة {{total}}/100؟",
+    "confirmReturnTitle": "إعادة العمل إلى {{name}} للتعديل؟",
+    "confirmDescription": "سيتلقى {{name}} إشعارًا داخل التطبيق وبريدًا إلكترونيًا تجريبيًا (محاكاة). بعد الاعتماد النهائي، يتطلب أي تغيير ذكر سبب ويُسجَّل في سجل التدقيق.",
+    "confirmApprove": "اعتماد",
+    "confirmReturn": "إعادة للتعديل",
+    "toast": {
+      "draftSaved": "حُفظت المسودة",
+      "draftSavedBody": "لا يرى المسودات إلا المصحّحون.",
+      "approved": "اعتُمد التسليم",
+      "returned": "أُعيد للتعديل",
+      "finalisedBody": "لدى {{name}} إشعار داخل التطبيق. أُنشئ بريد إلكتروني تجريبي في سجل الإشعارات؛ ولم يُرسل أي بريد خارجي."
+    }
+  },
+  "decision": {
+    "legend": "القرار",
+    "returnTitle": "إعادة للتعديل",
+    "returnBody": "يعدّل المتعلّم عمله ويسلّم إصدارًا جديدًا.",
+    "approveTitle": "اعتماد",
+    "approveBody": "اكتمل هذا المتطلب.",
+    "approveBlocked": "يتطلب {{pass}} على الأقل. هذه الدرجة {{total}}."
+  },
+  "rubric": {
+    "legend": "معايير التقييم",
+    "scoreLabel": "درجة {{label}}"
+  },
+  "total": {
+    "label": "المجموع",
+    "meets": "تستوفي درجة النجاح {{pass}}",
+    "below": "أقل من درجة النجاح {{pass}}"
+  },
+  "correction": {
+    "title": "تصحيح درجة نهائية",
+    "description": "يتطلب تغيير الدرجة النهائية ذكر سبب. تُسجّل القيم قبل التغيير وبعده وسببك في سجل التدقيق.",
+    "confirm": "حفظ التصحيح",
+    "feedback": "الملاحظات",
+    "reasonLabel": "سبب التصحيح (إلزامي)",
+    "reasonPlaceholder": "مثال: قُدّرت درجة قسم المتابعة بأقل من حقها.",
+    "reasonTooShort": "اذكر سببًا لا يقل عن 10 أحرف.",
+    "toast": {
+      "unchanged": "لم يتغيّر شيء",
+      "unchangedBody": "كانت الدرجة بهذه القيم أصلًا.",
+      "corrected": "صُحّحت الدرجة",
+      "correctedBody": "التغيير وسببك مسجّلان في سجل التدقيق. وأُشعر المتعلّم بذلك."
+    }
+  }
+}

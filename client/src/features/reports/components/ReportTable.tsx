@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, SearchX } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
+import { Trans, useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import {
@@ -13,7 +14,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { count } from '@/features/admin-dashboard/utils/format'
 import { cn } from '@/lib/utils'
 import type { ReportPage, ReportRow } from '../queries/reports.queries'
-import { ReportCell } from './ReportCell'
+import { reportText } from '../utils/text'
+import { formatCell, ReportCell } from './ReportCell'
 import { SortHeader } from './SortHeader'
 
 const NUMERIC = new Set(['number', 'score', 'percent'])
@@ -50,6 +52,8 @@ export function ReportTable({
   maxHeight?: number
 }) {
   const reduce = useReducedMotion()
+  const { t, i18n } = useTranslation('reports')
+  const lang = i18n.language
   const columns = (data?.columns ?? []).filter((c) => !c.detailOnly)
   const pageCount = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1
   const first = data?.total ? (data.page - 1) * data.pageSize + 1 : 0
@@ -60,9 +64,9 @@ export function ReportTable({
       <div className="rounded-xl border bg-card">
         <EmptyState
           variant="destructive"
-          title="This report could not load"
-          description="The demo API did not respond. Check your connection and try again."
-          action={<Button onClick={onRetry}>Try again</Button>}
+          title={t('table.errorTitle')}
+          description={t('table.errorBody')}
+          action={<Button onClick={onRetry}>{t('table.retry')}</Button>}
         />
       </div>
     )
@@ -100,7 +104,7 @@ export function ReportTable({
                       className={cn('h-11 px-4 text-start', NUMERIC.has(column.type) && 'text-end')}
                     >
                       <SortHeader
-                        label={column.header}
+                        label={reportText(column.header, lang)}
                         active={data?.sort.key === column.key}
                         direction={data?.sort.direction ?? 'asc'}
                         onSort={() => onSort(column.key)}
@@ -128,12 +132,12 @@ export function ReportTable({
                 <td colSpan={Math.max(columns.length, 1)}>
                   <EmptyState
                     icon={SearchX}
-                    title="No matching records"
-                    description="Nothing matches the current search, status and filters. Clear the search or reset filters to widen the results."
+                    title={t('table.emptyTitle')}
+                    description={t('table.emptyBody')}
                     action={
                       onClearSearch ? (
                         <Button variant="outline" onClick={onClearSearch}>
-                          Clear search and status
+                          {t('table.clear')}
                         </Button>
                       ) : undefined
                     }
@@ -155,7 +159,12 @@ export function ReportTable({
                       onRowClick(row)
                     }
                   }}
-                  aria-label={`Open details for ${String(row[columns[0]?.key ?? 'id'] ?? 'row')}`}
+                  aria-label={t('table.openDetails', {
+                    name:
+                      lang === 'ar' && columns[0]
+                        ? formatCell(columns[0], row[columns[0].key])
+                        : String(row[columns[0]?.key ?? 'id'] ?? 'row'),
+                  })}
                   className="cursor-pointer border-b transition-colors last:border-0 hover:bg-teal-mist/40 focus-visible:bg-teal-mist/60 focus-visible:outline-none"
                 >
                   {columns.map((column) => (
@@ -177,16 +186,17 @@ export function ReportTable({
         <p className="text-muted-foreground" aria-live="polite">
           {data ? (
             data.total ? (
-              <>
-                Showing <span className="font-medium text-ink tabular-nums">{count(first)}</span> to{' '}
-                <span className="font-medium text-ink tabular-nums">{count(last)}</span> of{' '}
-                <span className="font-medium text-ink tabular-nums">{count(data.total)}</span>
-              </>
+              <Trans
+                t={t}
+                i18nKey="table.showing"
+                values={{ first: count(first), last: count(last), total: count(data.total) }}
+                components={{ b: <span className="font-medium text-ink tabular-nums" /> }}
+              />
             ) : (
-              'No rows'
+              t('table.noRows')
             )
           ) : (
-            'Loading'
+            t('table.loading')
           )}
         </p>
         <div className="flex items-center gap-3">
@@ -194,7 +204,7 @@ export function ReportTable({
             className="flex items-center gap-2 text-muted-foreground"
             htmlFor={`${label}-size`}
           >
-            Rows per page
+            {t('table.rowsPerPage')}
             <Select
               value={String(data?.pageSize ?? 25)}
               onValueChange={(v) => onPageSize(Number(v))}
@@ -215,23 +225,23 @@ export function ReportTable({
             <Button
               variant="outline"
               size="icon-sm"
-              aria-label="Previous page"
+              aria-label={t('table.previous')}
               disabled={!data || data.page <= 1}
               onClick={() => onPage((data?.page ?? 1) - 1)}
             >
-              <ChevronLeft aria-hidden />
+              <ChevronLeft className="rtl:-scale-x-100" aria-hidden />
             </Button>
             <span className="min-w-24 text-center tabular-nums">
-              Page {data?.page ?? 1} of {pageCount}
+              {t('table.pageOf', { page: data?.page ?? 1, pageCount })}
             </span>
             <Button
               variant="outline"
               size="icon-sm"
-              aria-label="Next page"
+              aria-label={t('table.next')}
               disabled={!data || data.page >= pageCount}
               onClick={() => onPage((data?.page ?? 1) + 1)}
             >
-              <ChevronRight aria-hidden />
+              <ChevronRight className="rtl:-scale-x-100" aria-hidden />
             </Button>
           </div>
         </div>

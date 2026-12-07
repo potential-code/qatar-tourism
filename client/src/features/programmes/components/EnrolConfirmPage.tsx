@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { Reveal } from '@/components/motion'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { errorText } from '@/features/learning/utils/errorText'
 import { ownProfileQuery } from '@/features/profile/queries/profile.queries'
 import { PublicLayout } from '@/features/public-site/components/PublicLayout'
 import { useSession } from '@/hooks/useSession'
@@ -50,7 +51,7 @@ export function EnrolConfirmPage({ code }: { code: ProgrammeCode }) {
         await navigate({ to: code === 'B' ? '/onboarding/welcome' : ('/learner' as never) })
       }
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : t('enrol.failed'))
+      toast.error(error instanceof ApiError ? errorText(error.message) : t('enrol.failed'))
     }
   }
 

@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { useActiveProgramme } from '@/features/learning/hooks/useActiveProgramme'
+import { tr } from '@/i18n/localised'
 
 /**
  * "My programmes" (SPEC §4): switches the programme context in the learner header without
@@ -16,7 +17,7 @@ import { useActiveProgramme } from '@/features/learning/hooks/useActiveProgramme
  * page follows. Shown only when the learner holds more than one programme.
  */
 export function MyProgrammesSwitcher() {
-  const { t } = useTranslation('record')
+  const { t, i18n } = useTranslation('record')
   const { programme, enrolments, setProgramme } = useActiveProgramme()
   if (enrolments.length < 2 || !programme) return null
   return (
@@ -26,15 +27,19 @@ export function MyProgrammesSwitcher() {
         className="h-9 w-auto max-w-28 gap-2 min-[420px]:max-w-44 rounded-full bg-white sm:max-w-56 xl:max-w-80"
       >
         <Layers aria-hidden className="size-4 shrink-0 text-teal" />
-        <span className="sr-only md:not-sr-only md:text-muted-foreground">
+        {/* The label never shrinks: clipped, "برامجي" lost its first letters. Only the value truncates. */}
+        <span className="sr-only md:not-sr-only md:shrink-0 md:whitespace-nowrap md:text-muted-foreground">
           {t('switcher.label')}:
         </span>
-        <SelectValue />
+        <SelectValue className="min-w-0 text-start" />
       </SelectTrigger>
       <SelectContent align="end">
         {enrolments.map((e) => (
           <SelectItem key={e.programme} value={e.programme}>
-            {t('switcher.option', { code: e.programme, title: e.programmeTitle })}
+            {t('switcher.option', {
+              code: e.programme,
+              title: tr(e.programmeTitle, i18n.language),
+            })}
           </SelectItem>
         ))}
       </SelectContent>

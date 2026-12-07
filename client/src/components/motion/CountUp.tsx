@@ -7,6 +7,7 @@ import {
   useTransform,
 } from 'motion/react'
 import { useEffect, useRef } from 'react'
+import { useLocale } from '@/lib/format/useLocale'
 
 interface CountUpProps {
   value: number
@@ -26,6 +27,7 @@ export function CountUp({
   duration = 1.2,
   className,
 }: CountUpProps) {
+  const locale = useLocale()
   const ref = useRef<HTMLSpanElement>(null)
   const inView = useInView(ref, { once: true, amount: 0.5 })
   const reduce = useReducedMotion()
@@ -33,7 +35,7 @@ export function CountUp({
   const text = useTransform(
     mv,
     (v) =>
-      `${prefix}${v.toLocaleString('en-GB', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}${suffix}`,
+      `${prefix}${v.toLocaleString(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}${suffix}`,
   )
 
   useEffect(() => {

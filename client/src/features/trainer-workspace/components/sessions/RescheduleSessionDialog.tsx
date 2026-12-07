@@ -1,5 +1,6 @@
 import { AlertTriangle, CalendarClock } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -14,6 +15,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import type { SessionInfo } from '@/features/sessions/types'
 import { locationLabel, newActionKey } from '@/features/sessions/utils/session-labels'
+import { tr } from '@/i18n/localised'
 import { ApiError } from '@/lib/api-error'
 import { qatarDateKey, qatarRange, qatarTime, qatarToIso } from '@/lib/format/qatar-time'
 import { useRescheduleSession } from '../../queries/trainer.queries'
@@ -37,6 +39,8 @@ export function RescheduleSessionDialog({
   onDone: (result: ChangeResult) => void
 }) {
   const reschedule = useRescheduleSession()
+  const { t, i18n } = useTranslation('trainer')
+  const lang = i18n.language
   const inPerson = session.format === 'in_person'
   const [date, setDate] = useState(qatarDateKey(session.startsAt))
   const [start, setStart] = useState(qatarTime(session.startsAt))
@@ -70,12 +74,9 @@ export function RescheduleSessionDialog({
 
   async function confirm() {
     setError(null)
-    if (!proposed) return setError('Choose an end time after the start time.')
-    if (unchanged) return setError('Choose a new date or time.')
-    if (reason.trim().length < 5)
-      return setError(
-        'Give a reason of at least 5 characters. Learners see it in their notification.',
-      )
+    if (!proposed) return setError(t('sessions.reschedule.errEndAfterStart'))
+    if (unchanged) return setError(t('sessions.reschedule.errNewTime'))
+    if (reason.trim().length < 5) return setError(t('sessions.reschedule.errReason'))
     try {
       const result = await reschedule.mutateAsync({
         id: session.id,
@@ -88,9 +89,7 @@ export function RescheduleSessionDialog({
       onDone({ kind: 'reschedule', sessionId: session.id, ...result })
     } catch (err) {
       setError(
-        err instanceof ApiError
-          ? err.message
-          : 'The connection failed. Press Confirm again: learners will not be notified twice.',
+        err instanceof ApiError ? tr(err.message, lang) : t('sessions.reschedule.errConnection'),
       )
     }
   }
@@ -100,16 +99,17 @@ export function RescheduleSessionDialog({
       <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-xl">
         <DialogHeader className="text-start">
           <DialogTitle className="font-display text-2xl font-normal">
-            Reschedule session
+            {t('sessions.reschedule.title')}
           </DialogTitle>
           <DialogDescription>
-            Currently {qatarRange(session.startsAt, session.endsAt)}. The session keeps its ID and
-            every booking.
+            {t('sessions.reschedule.currently', {
+              range: qatarRange(session.startsAt, session.endsAt),
+            })}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="grid gap-2 sm:col-span-3">
-            <Label htmlFor="rs-date">New date (Qatar)</Label>
+            <Label htmlFor="rs-date">{t('sessions.reschedule.newDate')}</Label>
             <Input
               id="rs-date"
               type="date"
@@ -118,7 +118,7 @@ export function RescheduleSessionDialog({
             />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="rs-start">Start time</Label>
+            <Label htmlFor="rs-start">{t('sessions.reschedule.startTime')}</Label>
             <Input
               id="rs-start"
               type="time"
@@ -127,34 +127,35 @@ export function RescheduleSessionDialog({
             />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="rs-end">End time</Label>
+            <Label htmlFor="rs-end">{t('sessions.reschedule.endTime')}</Label>
             <Input id="rs-end" type="time" value={end} onChange={(e) => setEnd(e.target.value)} />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="rs-tz">Timezone</Label>
+            <Label htmlFor="rs-tz">{t('sessions.reschedule.timezone')}</Label>
             <Input id="rs-tz" value="Asia/Qatar" readOnly aria-readonly />
           </div>
           <div className="grid gap-2 sm:col-span-3">
             <Label htmlFor="rs-place">
-              {inPerson ? 'Venue and room' : 'Demo meeting-room reference'}
+              {inPerson ? t('sessions.reschedule.venueRoom') : t('sessions.reschedule.meetingRef')}
             </Label>
             <Input id="rs-place" value={place} onChange={(e) => setPlace(e.target.value)} />
             {placeChanged ? (
               <p className="flex items-center gap-1.5 rounded-lg bg-warning/10 px-3 py-2 text-sm text-warning">
                 <AlertTriangle aria-hidden className="size-4" />
-                {inPerson ? 'Venue change' : 'Meeting room change'}: learners are told the new
-                location.
+                {inPerson
+                  ? t('sessions.reschedule.venueChangeNote')
+                  : t('sessions.reschedule.roomChangeNote')}
               </p>
             ) : null}
           </div>
           <div className="grid gap-2 sm:col-span-3">
-            <Label htmlFor="rs-reason">Reason</Label>
+            <Label htmlFor="rs-reason">{t('sessions.reschedule.reason')}</Label>
             <Textarea
               id="rs-reason"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               maxLength={300}
-              placeholder="For example: the room is needed for an Academy briefing."
+              placeholder={t('sessions.reschedule.reasonPlaceholder')}
             />
           </div>
         </div>
@@ -170,11 +171,13 @@ export function RescheduleSessionDialog({
         ) : null}
         <DialogFooter className="gap-2">
           <Button variant="ghost" onClick={() => close(false)}>
-            Keep current time
+            {t('sessions.reschedule.keep')}
           </Button>
           <Button onClick={confirm} disabled={reschedule.isPending}>
             <CalendarClock aria-hidden />
-            {reschedule.isPending ? 'Rescheduling' : 'Confirm reschedule'}
+            {reschedule.isPending
+              ? t('sessions.reschedule.pending')
+              : t('sessions.reschedule.confirm')}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,19 +1,23 @@
 import { Link } from '@tanstack/react-router'
 import { CalendarPlus } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 import { CornerPattern } from '@/components/brand/CornerPattern'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { DateTile } from '@/features/sessions/components/DateTile'
-import { FORMAT_LABEL, locationLabel } from '@/features/sessions/utils/session-labels'
-import { qatarTime, relativeTo } from '@/lib/format/qatar-time'
+import { tr } from '@/i18n/localised'
+import { qatarTime, qatarTimeLabel, relativeTo } from '@/lib/format/qatar-time'
 import type { OverviewData } from '../../types'
+import { useSessionLabels } from '../../utils/labels'
 import { SeatMeter } from '../shared/SeatMeter'
 import { SessionStatusBadge } from '../shared/SessionStatusBadge'
 
 /** Upcoming sessions as a vertical timeline, each row opening the session. */
 export function UpcomingTimeline({ data }: { data: OverviewData }) {
   const reduce = useReducedMotion()
+  const { t, i18n } = useTranslation('trainer')
+  const labels = useSessionLabels()
   return (
     <section
       className="relative isolate overflow-hidden flex flex-col gap-4 rounded-xl border bg-gradient-to-br from-white to-teal-mist p-5 md:p-6"
@@ -22,20 +26,20 @@ export function UpcomingTimeline({ data }: { data: OverviewData }) {
       <CornerPattern side="a" />
       <div className="flex items-center justify-between gap-3">
         <h2 id="upcoming-heading" className="font-display text-2xl font-light text-ink">
-          Upcoming sessions
+          {t('overview.timeline.heading')}
         </h2>
         <Button asChild size="sm" variant="outline">
-          <Link to="/trainer/sessions">All sessions</Link>
+          <Link to="/trainer/sessions">{t('overview.timeline.all')}</Link>
         </Button>
       </div>
       {data.upcoming.length === 0 ? (
         <EmptyState
           icon={CalendarPlus}
-          title="Nothing scheduled"
-          description="Create a session to publish it to the eligible catalogue."
+          title={t('overview.timeline.emptyTitle')}
+          description={t('overview.timeline.emptyBody')}
           action={
             <Button asChild>
-              <Link to="/trainer/sessions/new">Create a session</Link>
+              <Link to="/trainer/sessions/new">{t('overview.timeline.create')}</Link>
             </Button>
           }
         />
@@ -44,7 +48,7 @@ export function UpcomingTimeline({ data }: { data: OverviewData }) {
           {data.upcoming.map((s, i) => (
             <motion.li
               key={s.id}
-              initial={reduce ? false : { opacity: 0, x: -12 }}
+              initial={reduce ? false : { opacity: 0, x: i18n.dir() === 'rtl' ? 12 : -12 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.45, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
@@ -63,10 +67,11 @@ export function UpcomingTimeline({ data }: { data: OverviewData }) {
                     </span>
                   </div>
                   <p className="font-display text-lg leading-snug text-ink group-hover:text-teal-deep">
-                    {s.title}
+                    {tr(s.title, i18n.language)}
                   </p>
                   <p className="text-sm text-ink-soft">
-                    {qatarTime(s.startsAt)} Qatar time. {FORMAT_LABEL[s.format]}, {locationLabel(s)}
+                    {qatarTime(s.startsAt)} {qatarTimeLabel()}. {labels.format(s.format)},{' '}
+                    {labels.location(s)}
                   </p>
                   <SeatMeter
                     confirmed={s.confirmed}

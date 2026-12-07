@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -9,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { tr } from '@/i18n/localised'
 import type { ProgrammeLetter } from '@/services/crm/mapping'
 import { retryCrmEvent } from '@/services/crm.service'
 import {
@@ -20,11 +22,7 @@ import { Field } from '../../../hub/components/Field'
 import { OptionSelect } from '../../../hub/components/OptionSelect'
 import { errorMessage, useIntegrationMutation } from '../../queries/integrations.queries'
 
-const PROGRAMMES = [
-  { value: 'A', label: 'Program A' },
-  { value: 'B', label: 'Program B' },
-  { value: 'C', label: 'Program C' },
-]
+const LETTERS = ['A', 'B', 'C'] as const
 
 /** Select the programme, preview the mapping change, save it, then retry the event. */
 export function ResolveMappingDialog({
@@ -36,6 +34,12 @@ export function ResolveMappingDialog({
   crmCode: string
   onClose: () => void
 }) {
+  const { t, i18n } = useTranslation(['integrations', 'common'])
+  const lang = i18n.language
+  const PROGRAMMES = LETTERS.map((letter) => ({
+    value: letter,
+    label: t('crm.resolve.programme', { letter }),
+  }))
   const [programme, setProgramme] = useState<ProgrammeLetter | null>(null)
   const [preview, setPreview] = useState<ResolvePreview | null>(null)
   const [saved, setSaved] = useState(false)
@@ -56,7 +60,7 @@ export function ResolveMappingDialog({
   })
   const apply = useIntegrationMutation(
     (p: ProgrammeLetter) => resolveCrmMapping(eventId ?? '', p),
-    'Mapping saved. Retry the event to process it.',
+    t('crm.resolve.saved'),
   )
   const retry = useIntegrationMutation(() => retryCrmEvent(eventId ?? ''))
 
@@ -64,17 +68,18 @@ export function ResolveMappingDialog({
     <Dialog open={eventId !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl font-normal">Resolve mapping</DialogTitle>
+          <DialogTitle className="font-display text-2xl font-normal">
+            {t('crm.resolve.title')}
+          </DialogTitle>
           <DialogDescription>
-            CRM programme code {crmCode} does not have an LMS mapping. Select the programme, preview
-            the change and retry {eventId}.
+            {t('crm.resolve.description', { code: crmCode, id: eventId ?? '' })}
           </DialogDescription>
         </DialogHeader>
-        <Field id="resolve-programme" label={`LMS programme for ${crmCode}`}>
+        <Field id="resolve-programme" label={t('crm.resolve.programmeFor', { code: crmCode })}>
           <OptionSelect
             id="resolve-programme"
             value={programme}
-            placeholder="Select a programme"
+            placeholder={t('crm.resolve.placeholder')}
             onChange={(v) => {
               const next = v as ProgrammeLetter | null
               setProgramme(next)
@@ -87,23 +92,27 @@ export function ResolveMappingDialog({
         </Field>
         {previewMutation.isError ? (
           <p role="alert" className="text-sm font-medium text-destructive">
-            {errorMessage(previewMutation.error)}
+            {tr(errorMessage(previewMutation.error), lang)}
           </p>
         ) : null}
         {preview ? (
           <div className="grid gap-2 rounded-xl border bg-sand/50 p-4 text-sm" aria-live="polite">
-            <p className="font-medium text-ink">Preview of the change</p>
+            <p className="font-medium text-ink">{t('crm.resolve.preview')}</p>
             <p>
-              <span className="text-muted-foreground">Before: </span>
-              <span className="font-mono text-xs">{preview.before}</span>
+              <span className="text-muted-foreground">{t('crm.resolve.before')}</span>
+              <span className="font-mono text-xs">{tr(preview.before, lang)}</span>
             </p>
             <p>
-              <span className="text-muted-foreground">After: </span>
-              <span className="font-mono text-xs">{preview.after}</span>
+              <span className="text-muted-foreground">{t('crm.resolve.after')}</span>
+              <span className="font-mono text-xs">{tr(preview.after, lang)}</span>
             </p>
-            <p>{preview.effect}</p>
+            <p>{tr(preview.effect, lang)}</p>
             {preview.alsoFixes.length > 0 ? (
-              <p className="text-muted-foreground">Also unblocks: {preview.alsoFixes.join(', ')}</p>
+              <p className="text-muted-foreground">
+                {t('crm.resolve.alsoUnblocks', {
+                  ids: preview.alsoFixes.join(lang === 'ar' ? '، ' : ', '),
+                })}
+              </p>
             ) : null}
           </div>
         ) : null}
@@ -112,12 +121,12 @@ export function ResolveMappingDialog({
             role="status"
             className="rounded-lg border border-success/25 bg-success/10 px-4 py-3 text-sm text-ink"
           >
-            {outcome}
+            {tr(outcome, lang)}
           </p>
         ) : null}
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>
-            Close
+            {t('common:actions.close')}
           </Button>
           <Button
             variant="outline"
@@ -126,13 +135,13 @@ export function ResolveMappingDialog({
               programme && apply.mutate(programme, { onSuccess: () => setSaved(true) })
             }
           >
-            {apply.isPending ? 'Saving' : 'Save mapping'}
+            {apply.isPending ? t('crm.resolve.saving') : t('crm.resolve.save')}
           </Button>
           <Button
             disabled={!saved || retry.isPending}
             onClick={() => retry.mutate(undefined, { onSuccess: (r) => setOutcome(r.message) })}
           >
-            Retry event
+            {t('crm.resolve.retry')}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -65,7 +65,7 @@ for (const width of WIDTHS) {
   })
 }
 
-test('the trainer and admin portals stay English and left-to-right while Arabic is saved', async ({
+test('the trainer and admin portals follow the saved Arabic choice: right-to-left and Arabic', async ({
   page,
 }) => {
   await saveArabic(page)
@@ -73,16 +73,17 @@ test('the trainer and admin portals stay English and left-to-right while Arabic 
 
   await signInAs(page, ACCOUNTS.trainer(1), '/trainer')
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
-  await expect(html).toHaveAttribute('dir', 'ltr')
-  await expect(html).toHaveAttribute('lang', 'en')
-  await expect(page.getByRole('heading', { level: 1 }).first()).not.toHaveText(ARABIC_LETTERS)
+  await expect(html).toHaveAttribute('dir', 'rtl')
+  await expect(html).toHaveAttribute('lang', 'ar')
+  await expect(page.getByRole('heading', { level: 1 }).first()).toHaveText(ARABIC_LETTERS)
 
   await signInAs(page, ACCOUNTS.admin, '/admin/manage/content')
-  await expect(page.getByRole('heading', { name: 'Content Library' })).toBeVisible()
-  await expect(html).toHaveAttribute('dir', 'ltr')
-  await expect(html).toHaveAttribute('lang', 'en')
+  await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+  await expect(html).toHaveAttribute('dir', 'rtl')
+  await expect(html).toHaveAttribute('lang', 'ar')
+  await expect(page.getByRole('heading', { level: 1 }).first()).toHaveText(ARABIC_LETTERS)
 
-  // The saved choice comes back on the learner side.
+  // The learner side shows the same saved choice.
   await signInAs(page, ACCOUNTS.mariam, '/learner')
   await expect(html).toHaveAttribute('dir', 'rtl')
   await expect(html).toHaveAttribute('lang', 'ar')

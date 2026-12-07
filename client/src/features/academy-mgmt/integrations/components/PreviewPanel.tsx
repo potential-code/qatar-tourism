@@ -1,8 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { type Eye, LogIn, ShieldAlert, ShieldCheck, UserRound, Users } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { SimulatedTag } from '@/components/layout/SimulatedTag'
 import { Button } from '@/components/ui/button'
+import { tr } from '@/i18n/localised'
 import {
   type AccessPreview,
   type PreviewPersona,
@@ -13,10 +15,14 @@ import { StatusPill } from '../../hub/components/StatusPill'
 import { errorMessage } from '../queries/integrations.queries'
 import { type FlowStatus, FlowStrip } from './FlowStrip'
 
-const PERSONAS: { persona: PreviewPersona; label: string; icon: typeof Eye }[] = [
-  { persona: 'learner', label: 'Preview as learner', icon: UserRound },
-  { persona: 'trainer', label: 'Preview as external trainer', icon: Users },
-  { persona: 'visitor', label: 'Preview as signed-out visitor', icon: LogIn },
+const PERSONAS: {
+  persona: PreviewPersona
+  label: 'learner' | 'trainer' | 'visitor'
+  icon: typeof Eye
+}[] = [
+  { persona: 'learner', label: 'learner', icon: UserRound },
+  { persona: 'trainer', label: 'trainer', icon: Users },
+  { persona: 'visitor', label: 'visitor', icon: LogIn },
 ]
 
 /**
@@ -24,6 +30,7 @@ const PERSONAS: { persona: PreviewPersona; label: string; icon: typeof Eye }[] =
  * the outcome; it never switches the real session.
  */
 export function PreviewPanel() {
+  const { t } = useTranslation('integrations')
   const client = useQueryClient()
   const [result, setResult] = useState<AccessPreview | null>(null)
   const run = useMutation({
@@ -36,9 +43,9 @@ export function PreviewPanel() {
 
   return (
     <Panel
-      title="Access previews"
-      description="See what each kind of user gets. These are labelled demo states; your own session is not switched."
-      action={<SimulatedTag label="Demo state" />}
+      title={t('integ.preview.title')}
+      description={t('integ.preview.description')}
+      action={<SimulatedTag label={t('integ.preview.demoState')} />}
     >
       <div className="grid gap-5">
         <div className="flex flex-wrap gap-2">
@@ -49,11 +56,11 @@ export function PreviewPanel() {
               disabled={run.isPending}
               onClick={() => run.mutate(persona)}
             >
-              <Icon /> {label}
+              <Icon /> {t(`integ.preview.${label}`)}
             </Button>
           ))}
           <Button variant="ghost" disabled={run.isPending} onClick={() => run.mutate('unassigned')}>
-            <ShieldAlert /> Try an unassigned learner
+            <ShieldAlert /> {t('integ.preview.unassigned')}
           </Button>
         </div>
         {run.isError ? (
@@ -64,11 +71,7 @@ export function PreviewPanel() {
         {result ? (
           <PreviewResult result={result} />
         ) : (
-          <p className="text-sm text-muted-foreground">
-            Choose a preview. The learner opens an assigned lesson; an unassigned learner is denied;
-            a signed-out visitor is asked to sign in; the trainer sees only assigned cohorts and
-            authorised content.
-          </p>
+          <p className="text-sm text-muted-foreground">{t('integ.preview.prompt')}</p>
         )}
       </div>
     </Panel>
@@ -76,6 +79,8 @@ export function PreviewPanel() {
 }
 
 function PreviewResult({ result }: { result: AccessPreview }) {
+  const { t, i18n } = useTranslation('integrations')
+  const lang = i18n.language
   const statuses = result.steps.map((s) => s.status as FlowStatus)
   const ok = result.outcome === 'launched'
   return (
@@ -83,45 +88,51 @@ function PreviewResult({ result }: { result: AccessPreview }) {
       <div className="flex flex-wrap items-center gap-3">
         <StatusPill tone={ok ? 'good' : result.outcome === 'sign_in_required' ? 'warn' : 'bad'}>
           {ok
-            ? 'Allowed'
+            ? t('integ.preview.allowed')
             : result.outcome === 'sign_in_required'
-              ? 'Sign in required'
-              : 'Access denied'}
+              ? t('integ.preview.signInRequired')
+              : t('integ.preview.denied')}
         </StatusPill>
-        <p className="text-sm font-medium text-ink">{result.demoUser}</p>
+        <p className="text-sm font-medium text-ink">{tr(result.demoUser, lang)}</p>
       </div>
-      <p className="text-sm text-ink/80">{result.headline}</p>
-      <FlowStrip statuses={statuses} details={result.steps.map((s) => s.detail)} />
+      <p className="text-sm text-ink/80">{tr(result.headline, lang)}</p>
+      <FlowStrip statuses={statuses} details={result.steps.map((s) => tr(s.detail, lang))} />
       {result.content ? (
         <div className="grid gap-1 rounded-xl border bg-sand/50 p-4 text-sm">
           <p className="flex items-center gap-2 font-medium text-ink">
             <ShieldCheck aria-hidden className="size-4 text-teal" />
-            {result.content.title} ({result.content.language})
+            {tr(result.content.title, lang)} (
+            {lang === 'ar' &&
+            i18n.exists(`integ.hosting.languages.${result.content.language}`, {
+              ns: 'integrations',
+            })
+              ? t(`integ.hosting.languages.${result.content.language}` as never)
+              : result.content.language}
+            )
           </p>
-          <p className="break-all font-mono text-xs text-muted-foreground">
+          <p dir="ltr" className="break-all text-start font-mono text-xs text-muted-foreground">
             {result.content.protectedUrl}
           </p>
-          <p className="text-xs text-muted-foreground">
-            Example protected address. It is not served from this demo.
-          </p>
+          <p className="text-xs text-muted-foreground">{t('integ.preview.exampleAddress')}</p>
         </div>
       ) : null}
       {result.persona === 'visitor' ? (
         <div className="rounded-xl border border-dashed p-4 text-sm">
-          <p className="font-medium text-ink">Sign in to continue</p>
-          <p className="text-muted-foreground">
-            Protected learning content opens only after sign in, identity check and Academy
-            permissions.
-          </p>
+          <p className="font-medium text-ink">{t('integ.preview.signInTitle')}</p>
+          <p className="text-muted-foreground">{t('integ.preview.signInBody')}</p>
         </div>
       ) : null}
       {result.cohorts.length > 0 ? (
         <div className="grid gap-2">
-          <p className="text-sm font-medium text-ink">Assigned cohorts only</p>
+          <p className="text-sm font-medium text-ink">{t('integ.preview.cohorts')}</p>
           <ul className="grid gap-1 text-sm text-ink/80">
             {result.cohorts.map((c) => (
               <li key={c.code}>
-                {c.code}: {c.title} ({c.learners} confirmed)
+                {t('integ.preview.cohortLine', {
+                  code: c.code,
+                  title: tr(c.title, lang),
+                  count: c.learners,
+                })}
               </li>
             ))}
           </ul>
@@ -129,15 +140,15 @@ function PreviewResult({ result }: { result: AccessPreview }) {
       ) : null}
       {result.exports.length > 0 ? (
         <div className="grid gap-2">
-          <p className="text-sm font-medium text-ink">Export actions</p>
+          <p className="text-sm font-medium text-ink">{t('integ.preview.exports')}</p>
           <ul className="grid gap-1.5">
             {result.exports.map((e) => (
               <li key={e.label} className="flex flex-wrap items-center gap-2 text-sm">
                 <StatusPill tone={e.allowed ? 'good' : 'bad'}>
-                  {e.allowed ? 'Allowed, restricted' : 'Blocked'}
+                  {e.allowed ? t('integ.preview.allowedRestricted') : t('integ.preview.blocked')}
                 </StatusPill>
-                <span>{e.label}</span>
-                <span className="text-xs text-muted-foreground">{e.reason}</span>
+                <span>{tr(e.label, lang)}</span>
+                <span className="text-xs text-muted-foreground">{tr(e.reason, lang)}</span>
               </li>
             ))}
           </ul>

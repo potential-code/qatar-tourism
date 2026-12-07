@@ -1,8 +1,10 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { UserSearch } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { tr } from '@/i18n/localised'
 import {
   type IdentityCandidate,
   type IdentityReviewItem,
@@ -22,6 +24,8 @@ function Candidate({
   c: IdentityCandidate
   onLinked: () => void
 }) {
+  const { t, i18n } = useTranslation('integrations')
+  const lang = i18n.language
   const link = useIntegrationMutation(
     () =>
       linkCrmIdentity(
@@ -29,20 +33,20 @@ function Candidate({
         c.userId,
         `Confirmed match with ${c.display} (${c.basis.toLowerCase()})`,
       ),
-    `Linked ${item.externalLearnerId} to ${c.display}. No account was created.`,
+    t('crm.identity.linked', { ext: item.externalLearnerId, display: c.display }),
   )
   return (
     <li className="grid gap-2 rounded-lg border bg-card p-3 text-sm sm:grid-cols-[1fr_auto] sm:items-center">
       <div className="grid gap-0.5">
         <p className="font-medium text-ink">
-          {c.name} ({c.display})
+          {tr(c.name, lang)} ({c.display})
         </p>
         <p className="text-xs text-muted-foreground">
-          {c.email} · {c.basis}
+          {c.email} · {tr(c.basis, lang)}
         </p>
         {c.linkedTo ? (
           <p className="text-xs text-destructive">
-            Already linked to {c.linkedTo}. Linking again would create a duplicate.
+            {t('crm.identity.alreadyLinked', { id: c.linkedTo })}
           </p>
         ) : null}
       </div>
@@ -51,35 +55,44 @@ function Candidate({
         variant="outline"
         disabled={Boolean(c.linkedTo) || link.isPending}
         onClick={() => link.mutate(undefined, { onSuccess: onLinked })}
-        aria-label={`Link ${item.externalLearnerId} to ${c.display}`}
+        aria-label={t('crm.identity.linkLabel', {
+          ext: item.externalLearnerId,
+          display: c.display,
+        })}
       >
-        Link to this learner
+        {t('crm.identity.link')}
       </Button>
     </li>
   )
 }
 
 function ReviewItem({ item }: { item: IdentityReviewItem }) {
+  const { t, i18n } = useTranslation('integrations')
   const [term, setTerm] = useState('')
   const search = useMutation({ mutationFn: (q: string) => searchLearners(q) })
   return (
     <li className="grid gap-3 rounded-xl border p-4">
       <div className="flex flex-wrap items-center gap-3">
         <p className="font-medium text-ink">{item.externalLearnerId}</p>
-        <StatusPill tone="warn">Needs review</StatusPill>
+        <StatusPill tone="warn">{t('crm.identity.needsReview')}</StatusPill>
         {item.crmRecord ? (
           <span className="text-sm text-muted-foreground">
-            CRM record: {item.crmRecord.name}, {item.crmRecord.email}
+            {t('crm.identity.crmRecord', {
+              name: tr(item.crmRecord.name, i18n.language),
+              email: item.crmRecord.email,
+            })}
           </span>
         ) : null}
       </div>
       {item.waitingEvents.length > 0 ? (
         <p className="text-xs text-muted-foreground">
-          Waiting events: {item.waitingEvents.join(', ')}
+          {t('crm.identity.waiting', {
+            ids: item.waitingEvents.join(i18n.language === 'ar' ? '، ' : ', '),
+          })}
         </p>
       ) : null}
       <div>
-        <p className="mb-1.5 text-sm font-medium text-ink">Proposed matches</p>
+        <p className="mb-1.5 text-sm font-medium text-ink">{t('crm.identity.proposed')}</p>
         {item.candidates.length > 0 ? (
           <ul className="grid gap-2">
             {item.candidates.map((c) => (
@@ -87,9 +100,7 @@ function ReviewItem({ item }: { item: IdentityReviewItem }) {
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            No proposed match. Search by name, email or learner ID.
-          </p>
+          <p className="text-sm text-muted-foreground">{t('crm.identity.noProposal')}</p>
         )}
       </div>
       <form
@@ -101,13 +112,13 @@ function ReviewItem({ item }: { item: IdentityReviewItem }) {
       >
         <div className="grid min-w-52 grow gap-1.5">
           <label htmlFor={`search-${item.mappingId}`} className="text-sm font-medium text-ink">
-            Search existing learners
+            {t('crm.identity.search')}
           </label>
           <Input
             id={`search-${item.mappingId}`}
             value={term}
             onChange={(e) => setTerm(e.target.value)}
-            placeholder="Name, email or LRN-0042"
+            placeholder={t('crm.identity.searchPlaceholder')}
           />
         </div>
         <Button
@@ -115,7 +126,7 @@ function ReviewItem({ item }: { item: IdentityReviewItem }) {
           variant="outline"
           disabled={search.isPending || term.trim().length < 2}
         >
-          <UserSearch /> Search
+          <UserSearch /> {t('crm.identity.searchButton')}
         </Button>
       </form>
       {search.data ? (
@@ -126,9 +137,7 @@ function ReviewItem({ item }: { item: IdentityReviewItem }) {
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            No learner found. A new account is never created from a CRM record.
-          </p>
+          <p className="text-sm text-muted-foreground">{t('crm.identity.notFound')}</p>
         )
       ) : null}
     </li>
@@ -137,22 +146,18 @@ function ReviewItem({ item }: { item: IdentityReviewItem }) {
 
 /** The identity review queue for missing or ambiguous matches. A duplicate is never created. */
 export function IdentityReview() {
+  const { t } = useTranslation('integrations')
   const query = useQuery(identityReviewQuery())
   return (
-    <Panel
-      title="Identity review queue"
-      description="CRM records with a missing or ambiguous match wait here. Match them to an existing learner; no duplicate account is created."
-    >
+    <Panel title={t('crm.identity.title')} description={t('crm.identity.description')}>
       {query.isPending ? (
-        <p className="text-sm text-muted-foreground">Loading the queue</p>
+        <p className="text-sm text-muted-foreground">{t('crm.identity.loading')}</p>
       ) : query.isError ? (
         <p role="alert" className="text-sm text-destructive">
-          The queue could not be loaded.
+          {t('crm.identity.loadError')}
         </p>
       ) : query.data.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          Nothing to review. Every CRM record is matched.
-        </p>
+        <p className="text-sm text-muted-foreground">{t('crm.identity.empty')}</p>
       ) : (
         <ul className="grid gap-4">
           {query.data.map((item) => (

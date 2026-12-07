@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { errorText } from '@/features/learning/utils/errorText'
 import { ApiError } from '@/lib/api-error'
 import { cn } from '@/lib/utils'
 import { useSessionFormat } from '../hooks/useSessionFormat'
@@ -50,7 +51,7 @@ export function MyBookingCard({
       await leave.mutateAsync(booking.rsvpId)
       toast.success(t('myBooking.left'))
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : t('myBooking.leaveFailed'))
+      toast.error(error instanceof ApiError ? errorText(error.message) : t('myBooking.leaveFailed'))
     }
   }
 

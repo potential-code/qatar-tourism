@@ -37,7 +37,7 @@ export const CONTENT_ITEMS = [
       en: 'pve-en-xapi',
       ar: 'pve-ar-xapi',
     },
-    titles: { en: 'Planning a visitor experience', ar: 'تخطيط تجربة الزائر' },
+    titles: { en: 'Planning a visitor experience', ar: 'التخطيط لتجربة الزائر' },
   },
 ] as const
 

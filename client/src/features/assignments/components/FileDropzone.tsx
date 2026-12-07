@@ -3,6 +3,7 @@ import { type DragEvent, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
+import { errorText } from '@/features/learning/utils/errorText'
 import { cn } from '@/lib/utils'
 import type { UploadState } from '../hooks/useFileUpload'
 import type { UploadLimits } from '../types'
@@ -122,7 +123,7 @@ export function FileDropzone({ state, limits, onFile, onRemove }: FileDropzonePr
       {state.status === 'invalid' || state.status === 'error' ? (
         <p role="alert" className="flex items-start gap-1.5 text-sm text-destructive">
           <AlertCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
-          {state.message}
+          {errorText(state.message)}
         </p>
       ) : null}
     </div>

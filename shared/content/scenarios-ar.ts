@@ -7,15 +7,15 @@ export const AR_PRACTICE: Readonly<Record<string, string>> = {
   // Scenario titles
   'Changed booking': 'تغيّر الحجز',
   'Unclear directions': 'اتجاهات غير واضحة',
-  'Accessibility preference': 'احتياج إلى تسهيلات الوصول',
+  'Accessibility preference': 'احتياجات الوصول',
   'Group running late': 'مجموعة متأخرة عن الموعد',
   // Visitor openings
   'I booked this experience for today and now I am told it is unavailable. What can you do?':
     'حجزتُ هذه التجربة لهذا اليوم، والآن يُقال لي إنها غير متاحة. ماذا يمكنك أن تفعل؟',
   'I am lost and worried I will miss the meeting point.':
-    'لقد ضللت الطريق وأخشى أن يفوتني موعد نقطة اللقاء.',
+    'لقد ضللت الطريق، وأخشى أن يفوتني الموعد عند نقطة اللقاء.',
   'We want to join, but one person in our group needs step-free access.':
-    'نرغب في المشاركة، لكن أحد أفراد مجموعتنا يحتاج إلى مسار بلا درجات.',
+    'نرغب في المشاركة، لكن أحد أفراد مجموعتنا يحتاج إلى مسار خالٍ من الدرج.',
   'Half our group has not arrived and we do not want to lose our session.':
     'لم يصل نصف مجموعتنا بعد، ولا نريد أن نخسر جلستنا.',
   // Learner objectives
@@ -42,14 +42,15 @@ export const AR_PRACTICE: Readonly<Record<string, string>> = {
   'Okay, let me repeat that back to you.': 'حسنًا، دعني أعيد عليك ما فهمته.',
   'That makes sense. Thank you for being patient.': 'هذا واضح. شكرًا لصبرك.',
   'She uses a wheelchair and cannot manage steps or long uneven paths.':
-    'هي تستخدم كرسيًا متحركًا ولا تستطيع صعود الدرجات ولا السير في مسارات طويلة غير مستوية.',
+    'إنها تستخدم كرسيًا متحركًا، ولا تستطيع صعود الدرج ولا السير في مسارات طويلة غير مستوية.',
   'So is the route suitable, or not?': 'إذن، هل المسار مناسب أم لا؟',
   'An alternative would be welcome. What would you suggest?': 'سنرحّب ببديل. ماذا تقترح؟',
-  'Please confirm that you will check and come back to us.': 'أرجو تأكيد أنك ستتحقق وتعود إلينا.',
+  'Please confirm that you will check and come back to us.':
+    'أرجو أن تؤكد لي أنك ستتحقق من الأمر وتعود إلينا.',
   'Thank you for taking this seriously.': 'شكرًا لأنك أخذت الأمر على محمل الجد.',
   'They are about twenty minutes away. Can you hold the session?':
-    'سيصلون خلال نحو عشرين دقيقة. هل يمكنك إبقاء الجلسة لنا؟',
-  'Surely you can make an exception just this once?': 'بالتأكيد يمكنكم عمل استثناء لمرة واحدة فقط؟',
+    'سيصلون خلال عشرين دقيقة تقريبًا. هل يمكنكم الاحتفاظ بالجلسة لنا؟',
+  'Surely you can make an exception just this once?': 'ألا يمكنكم أن تستثنونا هذه المرة فقط؟',
   'Who decides that, and how long will it take?': 'من يقرر ذلك، وكم سيستغرق الأمر؟',
   'Okay. Please let us know as soon as you hear.': 'حسنًا. أرجو إبلاغنا فور وصول الرد.',
   'Understood. Thank you for being straightforward.': 'مفهوم. شكرًا لصراحتك ووضوحك.',

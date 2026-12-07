@@ -27,7 +27,8 @@ export function PortalShell({
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const reduce = useReducedMotion()
   const { t } = useTranslation('learner')
-  // Trainer and admin portals stay English and LTR whatever language the visitor chose.
+  // Every portal follows the visitor's saved language and direction; `portalLanguage` pins none
+  // today, but the hook stays so a portal could pin one again.
   usePortalLanguage(portal)
 
   return (

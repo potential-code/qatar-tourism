@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { spring } from '@/components/motion/variants'
 import { tr } from '@/i18n/localised'
 import { cn } from '@/lib/utils'
+import { roleplayCopy } from '@/services/roleplay/engine/copy-ar'
 import type { TranscriptTurn } from '../types'
 
 interface ChatBubbleProps {
@@ -18,8 +19,9 @@ export function ChatBubble({ turn, onSpeak, className }: ChatBubbleProps) {
   const reduce = useReducedMotion()
   const { t, i18n } = useTranslation('learner')
   const visitor = turn.speaker === 'visitor'
-  // The scripted visitor lines are stored in English; the learner's own words show as typed.
-  const text = visitor ? tr(turn.text, i18n.language) : turn.text
+  // The scripted visitor lines are stored in English; the learner's own words show as typed
+  // (only the prerecorded demonstration's English replies have an Arabic variant).
+  const text = visitor ? tr(turn.text, i18n.language) : roleplayCopy(turn.text, i18n.language)
   return (
     <motion.li
       layout={reduce ? false : 'position'}
@@ -33,7 +35,7 @@ export function ChatBubble({ turn, onSpeak, className }: ChatBubbleProps) {
           aria-hidden
           className="mt-1 flex size-8 shrink-0 items-center justify-center rounded-full bg-maroon-mist font-display text-sm text-maroon-deep"
         >
-          V
+          {t('roleplay.chat.visitorInitial')}
         </span>
       ) : null}
       <div

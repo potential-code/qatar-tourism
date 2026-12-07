@@ -9,11 +9,13 @@ import {
 } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { PersonAvatar } from '@/components/data/PersonAvatar'
 import { Stagger, StaggerItem } from '@/components/motion/Reveal'
 import { cardHover } from '@/components/motion/variants'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { tr } from '@/i18n/localised'
 import { ManagePage } from '../../hub/components/ManagePage'
 import { CardsSkeleton, ErrorPanel } from '../../hub/components/QueryStates'
 import { trainersQuery } from '../queries/trainers.queries'
@@ -25,21 +27,20 @@ export function TrainersPage() {
   const reduce = useReducedMotion()
   const [selected, setSelected] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
+  const { t: tx, i18n } = useTranslation('mgmt')
+  const lang = i18n.language
 
   return (
     <ManagePage
-      title="Trainer management"
-      description="Ten fictional trainers. Open a profile to edit it, approve programmes and review role-based rights."
+      title={tx('trainers.title')}
+      description={tx('trainers.description')}
       actions={
         <Button onClick={() => setAdding(true)}>
-          <UserPlus /> Provision trainer
+          <UserPlus /> {tx('trainers.provision')}
         </Button>
       }
     >
-      <p className="-mt-4 text-sm text-muted-foreground">
-        Trainer accounts are provisioned by administrators. Public self-registration can never
-        create a trainer.
-      </p>
+      <p className="-mt-4 text-sm text-muted-foreground">{tx('trainers.provisionNote')}</p>
       {query.isPending ? (
         <CardsSkeleton count={9} className="grid gap-5 lg:grid-cols-2 xl:grid-cols-3" />
       ) : query.isError ? (
@@ -68,34 +69,39 @@ export function TrainersPage() {
                     <p className="text-xs font-medium tracking-wide text-teal tabular-nums">
                       {t.code}
                     </p>
-                    <p className="font-display text-xl leading-tight text-ink">{t.fullName}</p>
-                    <p className="text-sm text-muted-foreground">{t.headline}</p>
+                    <p className="font-display text-xl leading-tight text-ink">
+                      {tr(t.fullName, lang)}
+                    </p>
+                    <p className="text-sm text-muted-foreground">{tr(t.headline, lang)}</p>
                   </div>
                 </div>
-                <p className="line-clamp-2 text-sm leading-relaxed text-ink/80">{t.bio}</p>
+                <p className="line-clamp-2 text-sm leading-relaxed text-ink/80">
+                  {tr(t.bio, lang)}
+                </p>
                 <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <Languages className="size-3.5" aria-hidden /> {t.languages.join(' and ')}
+                  <Languages className="size-3.5" aria-hidden />{' '}
+                  {t.languages.map((l) => tr(l, lang)).join(lang === 'ar' ? ' و' : ' and ')}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {t.programmes.map((p) => (
                     <Badge key={p} className="bg-teal-mist text-teal-deep">
-                      Program {p}
+                      {tx('trainers.programme', { code: p })}
                     </Badge>
                   ))}
                   {t.programmes.length === 0 ? (
-                    <Badge variant="outline">No programmes approved</Badge>
+                    <Badge variant="outline">{tx('trainers.noProgrammes')}</Badge>
                   ) : null}
                 </div>
                 <dl className="mt-auto grid grid-cols-3 gap-2 border-t pt-4 text-xs text-muted-foreground">
                   <div className="grid gap-1">
                     <dt className="flex items-center gap-1">
-                      <CalendarClock className="size-3.5" aria-hidden /> Upcoming
+                      <CalendarClock className="size-3.5" aria-hidden /> {tx('trainers.upcoming')}
                     </dt>
                     <dd className="font-display text-lg text-ink tabular-nums">{t.upcoming}</dd>
                   </div>
                   <div className="grid gap-1">
                     <dt className="flex items-center gap-1">
-                      <ClipboardList className="size-3.5" aria-hidden /> To mark
+                      <ClipboardList className="size-3.5" aria-hidden /> {tx('trainers.toMark')}
                     </dt>
                     <dd className="font-display text-lg text-ink tabular-nums">
                       {t.pendingMarking}
@@ -103,7 +109,7 @@ export function TrainersPage() {
                   </div>
                   <div className="grid gap-1">
                     <dt className="flex items-center gap-1">
-                      <CalendarRange className="size-3.5" aria-hidden /> Sessions
+                      <CalendarRange className="size-3.5" aria-hidden /> {tx('trainers.sessions')}
                     </dt>
                     <dd className="font-display text-lg text-ink tabular-nums">{t.sessions}</dd>
                   </div>
@@ -120,9 +126,9 @@ export function TrainersPage() {
               <span className="grid size-12 place-items-center rounded-full bg-white text-teal shadow-xs">
                 <Plus className="size-5" aria-hidden />
               </span>
-              <span className="font-display text-xl text-ink">Provision a trainer</span>
+              <span className="font-display text-xl text-ink">{tx('trainers.addCard.title')}</span>
               <span className="max-w-64 text-sm text-muted-foreground">
-                Create an administrator-approved trainer account with approved programmes.
+                {tx('trainers.addCard.body')}
               </span>
             </button>
           </StaggerItem>

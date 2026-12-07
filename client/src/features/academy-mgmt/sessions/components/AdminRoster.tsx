@@ -1,12 +1,14 @@
 import { learnerDisplayId } from '@shared/utils/identity'
 import { ArrowDown, ArrowUp, Hourglass, Users } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { tr } from '@/i18n/localised'
 import { ApiError } from '@/lib/api-error'
 import { ReasonDialog } from '../../hub/components/ReasonDialog'
 import { StatusPill } from '../../hub/components/StatusPill'
-import { humanise, qDateTime } from '../../hub/utils/format'
+import { qDateTime } from '../../hub/utils/format'
 import { type SessionDetail, useMoveWaitlistEntry } from '../queries/sessions.queries'
 
 const ATTEND = {
@@ -25,6 +27,7 @@ type RosterEntry = SessionDetail['roster'][number]
  * waitlist priority be changed, one place at a time, with a mandatory reason that is audited.
  */
 export function AdminRoster({ roster }: { roster: RosterEntry[] }) {
+  const { t, i18n } = useTranslation('mgmt')
   const move = useMoveWaitlistEntry()
   const [pending, setPending] = useState<{ entry: RosterEntry; direction: 'up' | 'down' } | null>(
     null,
@@ -40,10 +43,11 @@ export function AdminRoster({ roster }: { roster: RosterEntry[] }) {
     <div className="grid gap-6">
       <section className="grid gap-2" aria-labelledby="roster-confirmed">
         <h3 id="roster-confirmed" className="flex items-center gap-2 text-sm font-medium text-ink">
-          <Users className="size-4 text-teal" aria-hidden /> Confirmed roster ({confirmed.length})
+          <Users className="size-4 text-teal" aria-hidden />{' '}
+          {t('sessions.roster.confirmedHeading', { count: confirmed.length })}
         </h3>
         {confirmed.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No confirmed bookings yet.</p>
+          <p className="text-sm text-muted-foreground">{t('sessions.roster.noConfirmed')}</p>
         ) : (
           <ul className="divide-y rounded-xl border">
             {confirmed.map((r) => (
@@ -53,7 +57,9 @@ export function AdminRoster({ roster }: { roster: RosterEntry[] }) {
               >
                 <Who entry={r} />
                 {r.attendance ? (
-                  <StatusPill tone={ATTEND[r.attendance]}>{humanise(r.attendance)}</StatusPill>
+                  <StatusPill tone={ATTEND[r.attendance]}>
+                    {t(`sessions.attendance.${r.attendance}`)}
+                  </StatusPill>
                 ) : null}
               </li>
             ))}
@@ -64,7 +70,7 @@ export function AdminRoster({ roster }: { roster: RosterEntry[] }) {
       {offered.length > 0 ? (
         <section className="grid gap-2" aria-labelledby="roster-offered">
           <h3 id="roster-offered" className="text-sm font-medium text-ink">
-            Offered, seat reserved ({offered.length})
+            {t('sessions.roster.offeredHeading', { count: offered.length })}
           </h3>
           <ul className="divide-y rounded-xl border border-warning/40">
             {offered.map((r) => (
@@ -74,7 +80,11 @@ export function AdminRoster({ roster }: { roster: RosterEntry[] }) {
               >
                 <Who entry={r} />
                 <StatusPill tone="warn">
-                  Offer until {r.offerExpiresAt ? qDateTime(r.offerExpiresAt) : 'the deadline'}
+                  {t('sessions.roster.offerUntil', {
+                    date: r.offerExpiresAt
+                      ? qDateTime(r.offerExpiresAt)
+                      : t('sessions.roster.theDeadline'),
+                  })}
                 </StatusPill>
               </li>
             ))}
@@ -84,14 +94,12 @@ export function AdminRoster({ roster }: { roster: RosterEntry[] }) {
 
       <section className="grid gap-2" aria-labelledby="roster-waitlist">
         <h3 id="roster-waitlist" className="flex items-center gap-2 text-sm font-medium text-ink">
-          <Hourglass className="size-4 text-teal" aria-hidden /> Waitlist ({waiting.length})
+          <Hourglass className="size-4 text-teal" aria-hidden />{' '}
+          {t('sessions.roster.waitlistHeading', { count: waiting.length })}
         </h3>
-        <p className="text-xs text-muted-foreground">
-          Waitlisted learners are not booked and are never marked attending. Moving someone is an
-          administrator override: a reason is required and it is audited.
-        </p>
+        <p className="text-xs text-muted-foreground">{t('sessions.roster.waitlistNote')}</p>
         {waiting.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nobody is waiting.</p>
+          <p className="text-sm text-muted-foreground">{t('sessions.roster.nobodyWaiting')}</p>
         ) : (
           <ol className="divide-y rounded-xl border">
             {waiting.map((r, index) => (
@@ -109,7 +117,7 @@ export function AdminRoster({ roster }: { roster: RosterEntry[] }) {
                   <Button
                     size="icon-sm"
                     variant="ghost"
-                    aria-label={`Move ${r.name} up the waitlist`}
+                    aria-label={t('sessions.roster.moveUp', { name: tr(r.name, i18n.language) })}
                     disabled={index === 0}
                     onClick={() => setPending({ entry: r, direction: 'up' })}
                   >
@@ -118,7 +126,7 @@ export function AdminRoster({ roster }: { roster: RosterEntry[] }) {
                   <Button
                     size="icon-sm"
                     variant="ghost"
-                    aria-label={`Move ${r.name} down the waitlist`}
+                    aria-label={t('sessions.roster.moveDown', { name: tr(r.name, i18n.language) })}
                     disabled={index === waiting.length - 1}
                     onClick={() => setPending({ entry: r, direction: 'down' })}
                   >
@@ -133,20 +141,28 @@ export function AdminRoster({ roster }: { roster: RosterEntry[] }) {
 
       {inactive.length > 0 ? (
         <p className="text-xs text-muted-foreground">
-          {inactive.length} cancelled or moved booking(s) are kept in the audit history.
+          {t('sessions.roster.inactive', { count: inactive.length })}
         </p>
       ) : null}
 
       <ReasonDialog
         open={Boolean(pending)}
         onOpenChange={(open) => !open && setPending(null)}
-        title="Override waitlist priority"
+        title={t('sessions.roster.overrideTitle')}
         description={
           pending
-            ? `Move ${pending.entry.name} (${learnerDisplayId(pending.entry.learnerCode)}) one place ${pending.direction} the waitlist. Seat offers follow this order.`
+            ? t(
+                pending.direction === 'up'
+                  ? 'sessions.roster.overrideUp'
+                  : 'sessions.roster.overrideDown',
+                {
+                  name: tr(pending.entry.name, i18n.language),
+                  id: learnerDisplayId(pending.entry.learnerCode),
+                },
+              )
             : ''
         }
-        confirmLabel="Move learner"
+        confirmLabel={t('sessions.roster.moveLearner')}
         pending={move.isPending}
         onConfirm={async (reason) => {
           if (!pending) return
@@ -156,12 +172,12 @@ export function AdminRoster({ roster }: { roster: RosterEntry[] }) {
               direction: pending.direction,
               reason,
             })
-            toast.success('Waitlist order changed', { description: 'Recorded in the audit trail.' })
+            toast.success(t('sessions.roster.moved'), {
+              description: t('sessions.roster.movedBody'),
+            })
             setPending(null)
           } catch (error) {
-            toast.error(
-              error instanceof ApiError ? error.message : 'The order could not be changed.',
-            )
+            toast.error(error instanceof ApiError ? error.message : t('sessions.roster.moveFailed'))
           }
         }}
       />
@@ -170,9 +186,10 @@ export function AdminRoster({ roster }: { roster: RosterEntry[] }) {
 }
 
 function Who({ entry }: { entry: RosterEntry }) {
+  const { i18n } = useTranslation()
   return (
     <span>
-      <span className="font-medium">{entry.name}</span>{' '}
+      <span className="font-medium">{tr(entry.name, i18n.language)}</span>{' '}
       <span className="text-xs text-muted-foreground tabular-nums">
         {learnerDisplayId(entry.learnerCode)}
       </span>

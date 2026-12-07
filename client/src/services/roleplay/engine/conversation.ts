@@ -104,7 +104,7 @@ export function replay(
 const firstWord = (text: string) =>
   text
     .trim()
-    .split(/[\s,.!?]+/)[0]
+    .split(/[\s,.!?،؟]+/)[0]
     ?.toLowerCase() ?? ''
 
 /**

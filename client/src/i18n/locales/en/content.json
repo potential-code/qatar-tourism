@@ -62,5 +62,50 @@
     "passedToast": "Completed. {{title}} is done and your progress is updated.",
     "iframeTitle": "{{title}} ({{version}})",
     "loadError": "This unit could not be opened"
+  },
+  "cmi": {
+    "not attempted": "not attempted",
+    "unknown": "unknown",
+    "incomplete": "incomplete",
+    "completed": "completed",
+    "passed": "passed",
+    "failed": "failed",
+    "browsed": "browsed"
+  },
+  "time": {
+    "zero": "0 min",
+    "seconds": "{{s}} s",
+    "minutes": "{{m}} min",
+    "minutesSeconds": "{{m}} min {{s}} s"
+  },
+  "single": {
+    "formatLabel": "SCORM 2004 sample package",
+    "versionLine": "Package version {{version}}. Built as a standards-compatible sample, not exported from Articulate.",
+    "passed": "Module passed",
+    "passedNote": "Passed with at least 80 percent. Your progress was updated once.",
+    "captions": "Captions: this package has no audio or video, so there is nothing to caption. Closing saves your place.",
+    "time": "Time in module",
+    "restart": "Restart",
+    "restartTitle": "Restart the module?",
+    "restartBody": "Your saved place and answers in this package will be cleared and it will start from the beginning. A pass you already achieved stays recorded.",
+    "passedToast": "Passed. {{title}} is complete and your progress is updated.",
+    "iframeTitle": "{{title}}: SCORM 2004 sample package"
+  },
+  "runtime": {
+    "connected": "SCORM 2004 runtime connected",
+    "location": "Location {{location}}",
+    "start": "start",
+    "score": "Score {{score}}%",
+    "saving": "Saving",
+    "error": "Not saved, it will retry on the next step",
+    "saved": "Saved",
+    "waiting": "Waiting for the package to start"
+  },
+  "result": {
+    "completed": "completed",
+    "success": "success",
+    "notSuccessful": "not successful",
+    "score": "score {{n}}%",
+    "sep": ", "
   }
 }

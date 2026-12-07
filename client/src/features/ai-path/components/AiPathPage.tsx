@@ -12,7 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { LoadError } from '@/features/learning/components/LoadError'
 import { ProgrammeSwitcher } from '@/features/learning/components/ProgrammeSwitcher'
 import { type ProgrammeContext, WithProgramme } from '@/features/learning/components/WithProgramme'
-import { PAGE_IMAGE } from '@/features/learning/utils/imagery'
+import { altText, PAGE_IMAGE } from '@/features/learning/utils/imagery'
 import { recommendationQuery } from '../queries/ai-path.queries'
 import { GeneratingSteps } from './GeneratingSteps'
 import { InputsPanel } from './InputsPanel'
@@ -71,7 +71,7 @@ function AiPath({ ctx }: { ctx: ProgrammeContext }) {
       />
       <PhotoPanel
         src={PAGE_IMAGE.aiPath.src}
-        alt={PAGE_IMAGE.aiPath.alt}
+        alt={altText(PAGE_IMAGE.aiPath.alt)}
         fade="start"
         className="rounded-xl"
       >

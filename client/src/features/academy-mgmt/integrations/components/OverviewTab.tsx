@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { Globe2, KeyRound, ServerCog, ShieldCheck, Waypoints } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { tr } from '@/i18n/localised'
 import { Panel } from '../../hub/components/Panel'
 import { CardsSkeleton, ErrorPanel } from '../../hub/components/QueryStates'
 import { summaryQuery } from '../queries/integrations.queries'
@@ -26,6 +28,7 @@ function Tile({ icon, label, children }: { icon: ReactNode; label: string; child
 
 /** Overview: current states, the access flow, previews, the audit trail and the adapters. */
 export function OverviewTab({ onOpenTab }: { onOpenTab: (tab: string) => void }) {
+  const { t, i18n } = useTranslation('integrations')
   const summary = useQuery(summaryQuery())
   return (
     <div className="grid gap-6">
@@ -35,40 +38,35 @@ export function OverviewTab({ onOpenTab }: { onOpenTab: (tab: string) => void })
         <ErrorPanel error={summary.error} onRetry={() => summary.refetch()} />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <Tile icon={<KeyRound className="size-4" />} label="Single sign-on">
+          <Tile icon={<KeyRound className="size-4" />} label={t('integ.overview.sso')}>
             <StateBadge state={summary.data.sso} />
           </Tile>
-          <Tile icon={<ServerCog className="size-4" />} label="API access">
+          <Tile icon={<ServerCog className="size-4" />} label={t('integ.overview.api')}>
             <StateBadge state={summary.data.api} />
           </Tile>
-          <Tile icon={<ShieldCheck className="size-4" />} label="Content hosting">
-            {summary.data.hosting}
+          <Tile icon={<ShieldCheck className="size-4" />} label={t('integ.overview.hosting')}>
+            {tr(summary.data.hosting, i18n.language)}
           </Tile>
-          <Tile icon={<Globe2 className="size-4" />} label="Data residency">
-            {summary.data.residencyToConfirm} of 6 rows still to be confirmed
+          <Tile icon={<Globe2 className="size-4" />} label={t('integ.overview.residency')}>
+            {t('integ.overview.residencyToConfirm', { n: summary.data.residencyToConfirm })}
           </Tile>
         </div>
       )}
-      <Panel
-        title="How access works"
-        description="Every protected launch passes the same four checks."
-      >
+      <Panel title={t('integ.overview.howTitle')} description={t('integ.overview.howDescription')}>
         <div className="grid gap-4">
           <FlowStrip />
-          <p className="text-sm text-muted-foreground">
-            One Academy account spans Program A and Program B. Federation with a customer identity
-            provider is optional and needs configuration; without it, learners sign in with their
-            Academy account.
-          </p>
+          <p className="text-sm text-muted-foreground">{t('integ.overview.oneAccount')}</p>
           <p className="flex items-center gap-2 text-sm text-ink/80">
             <Waypoints aria-hidden className="size-4 text-teal" />
-            Two-way CRM integration: {summary.data?.crmMode ?? '…'}.{' '}
+            {t('integ.overview.crmLine', {
+              mode: summary.data ? tr(summary.data.crmMode, i18n.language) : '…',
+            })}{' '}
             <button
               type="button"
               className="font-medium text-teal-deep underline underline-offset-2"
               onClick={() => onOpenTab('crm')}
             >
-              Open CRM Integration
+              {t('integ.overview.openCrm')}
             </button>
           </p>
         </div>

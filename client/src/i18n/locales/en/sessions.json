@@ -80,7 +80,8 @@
   "location": {
     "venueTbc": "Venue to be confirmed",
     "onlineTbc": "Online room to be confirmed",
-    "demoRoom": "Demo meeting room {{ref}}"
+    "demoRoom": "Demo meeting room {{ref}}",
+    "sep": ", "
   },
   "duration": {
     "minutes": "{{count}} minutes",

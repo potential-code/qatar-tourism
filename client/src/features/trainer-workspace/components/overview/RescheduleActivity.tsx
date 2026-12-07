@@ -1,10 +1,14 @@
 import { History } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { CornerPattern } from '@/components/brand/CornerPattern'
+import { tr } from '@/i18n/localised'
 import { qatarDateTime } from '@/lib/format/qatar-time'
 import type { OverviewData } from '../../types'
 
 /** Recent reschedules of the trainer's sessions: the separate history the brief asks for. */
 export function RescheduleActivity({ data }: { data: OverviewData }) {
+  const { t, i18n } = useTranslation('trainer')
+  const lang = i18n.language
   if (data.reschedules.length === 0) return null
   return (
     <section
@@ -16,20 +20,26 @@ export function RescheduleActivity({ data }: { data: OverviewData }) {
         id="resched-heading"
         className="flex items-center gap-2 font-display text-2xl font-light text-ink"
       >
-        <History aria-hidden className="size-5 text-teal" /> Reschedule history
+        <History aria-hidden className="size-5 text-teal" /> {t('overview.reschedules.heading')}
       </h2>
       <ul className="flex flex-col gap-3">
         {data.reschedules.map((r) => (
           <li key={r.id} className="rounded-lg bg-sand p-3 text-sm">
             <p className="font-medium text-ink">
-              {r.sessionTitle}{' '}
+              {tr(r.sessionTitle, lang)}{' '}
               <span className="font-normal text-muted-foreground">({r.sessionCode})</span>
             </p>
             <p className="text-ink-soft">
-              {qatarDateTime(r.previousStartsAt)} moved to {qatarDateTime(r.newStartsAt)}
+              {t('overview.reschedules.moved', {
+                from: qatarDateTime(r.previousStartsAt),
+                to: qatarDateTime(r.newStartsAt),
+              })}
             </p>
             <p className="text-muted-foreground">
-              {r.affected} learners notified. Reason: {r.reason}
+              {t('overview.reschedules.notified', {
+                count: r.affected,
+                reason: tr(r.reason, lang),
+              })}
             </p>
           </li>
         ))}

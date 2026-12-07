@@ -62,8 +62,8 @@ export function AttemptHistory({
                 </span>
                 <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <ModeIcon aria-hidden className="size-3" />
-                  {attempt.mode === 'voice' ? t('roleplay.modes.voice') : t('roleplay.modes.text')},{' '}
-                  {qatarDateTime(attempt.completedAt)}
+                  {attempt.mode === 'voice' ? t('roleplay.modes.voice') : t('roleplay.modes.text')}
+                  {i18n.language === 'ar' ? '،' : ','} {qatarDateTime(attempt.completedAt)}
                 </span>
               </span>
               <span className="flex shrink-0 flex-wrap justify-end gap-1">

@@ -15,12 +15,14 @@ import { SectionError } from '@/features/public-site/components/SectionState'
 import { programmeSlug } from '../content'
 import { trainerQuery } from '../queries/programmes.queries'
 import { languagesText, programmeName } from '../utils/copy'
+import { useSeedText } from '../utils/seed'
 import { BookAction } from './BookAction'
 import { SessionTicket } from './SessionTicket'
 
 /** Public trainer profile (brief §16): bio, expertise, languages, programmes, sessions. */
 export function TrainerProfilePage({ code }: { code: string }) {
   const { t } = useTranslation('public')
+  const seed = useSeedText()
   const { data, isPending, isError, error, refetch } = useQuery(trainerQuery(code))
   const missing = isError && (error as { status?: number }).status === 404
   return (
@@ -61,21 +63,25 @@ export function TrainerProfilePage({ code }: { code: string }) {
           <>
             <Reveal className="grid gap-8 rounded-xl bg-white p-6 shadow-black/10 shadow-xl ring-1 ring-ink/5 md:grid-cols-[auto_1fr] md:p-10">
               <PersonAvatar
-                name={data.fullName}
+                name={seed(data.fullName)}
                 src={data.avatarPath}
                 tone="teal"
                 className="size-28 text-3xl"
               />
               <div className="grid gap-5">
                 <div className="grid gap-1">
-                  <h1 className="font-display font-light text-4xl md:text-5xl">{data.fullName}</h1>
-                  <p className="text-lg text-teal-deep">{data.headline}</p>
+                  <h1 className="font-display font-light text-4xl md:text-5xl">
+                    {seed(data.fullName)}
+                  </h1>
+                  <p className="text-lg text-teal-deep">{seed(data.headline)}</p>
                 </div>
-                <p className="max-w-[65ch] text-muted-foreground leading-relaxed">{data.bio}</p>
+                <p className="max-w-[65ch] text-muted-foreground leading-relaxed">
+                  {seed(data.bio)}
+                </p>
                 <div className="flex flex-wrap gap-2">
                   {data.expertise.map((item) => (
                     <Badge key={item} variant="outline" className="border-teal/25 text-teal-deep">
-                      {item}
+                      {seed(item)}
                     </Badge>
                   ))}
                 </div>
@@ -104,7 +110,7 @@ export function TrainerProfilePage({ code }: { code: string }) {
                   </div>
                   <div className="grid gap-1">
                     <dt className="text-muted-foreground text-xs">{t('trainer.organisation')}</dt>
-                    <dd>{data.organisation}</dd>
+                    <dd>{seed(data.organisation)}</dd>
                   </div>
                 </dl>
                 <DemoBadge className="w-fit" />
@@ -112,7 +118,7 @@ export function TrainerProfilePage({ code }: { code: string }) {
             </Reveal>
             <section aria-labelledby="trainer-sessions" className="grid gap-6">
               <h2 id="trainer-sessions" className="font-display font-light text-3xl">
-                {t('trainer.upcoming', { name: data.fullName.split(' ')[0] })}
+                {t('trainer.upcoming', { name: seed(data.fullName).split(' ')[0] })}
               </h2>
               {data.upcomingSessions.length === 0 ? (
                 <EmptyState

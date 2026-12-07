@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { useTranslation } from 'react-i18next'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { cn } from '@/lib/utils'
 import type { Decision } from '../types'
@@ -12,26 +13,27 @@ interface DecisionPickerProps {
 
 /** Return for revision, or approve (only at or above the pass mark). */
 export function DecisionPicker({ value, onChange, total, passPercent }: DecisionPickerProps) {
+  const { t } = useTranslation('review')
   const id = useId()
   const canApprove = total >= passPercent
   const options: { value: Decision; title: string; body: string; disabled?: boolean }[] = [
     {
       value: 'returned',
-      title: 'Return for revision',
-      body: 'The learner revises and submits a new version.',
+      title: t('decision.returnTitle'),
+      body: t('decision.returnBody'),
     },
     {
       value: 'approved',
-      title: 'Approve',
+      title: t('decision.approveTitle'),
       body: canApprove
-        ? 'The requirement is complete.'
-        : `Needs at least ${passPercent}. This mark is ${total}.`,
+        ? t('decision.approveBody')
+        : t('decision.approveBlocked', { pass: passPercent, total }),
       disabled: !canApprove,
     },
   ]
   return (
     <fieldset className="grid gap-2">
-      <legend className="mb-1 text-sm font-medium text-ink">Decision</legend>
+      <legend className="mb-1 text-sm font-medium text-ink">{t('decision.legend')}</legend>
       <RadioGroup
         value={value ?? ''}
         onValueChange={(v) => onChange(v as Decision)}

@@ -1,9 +1,11 @@
 import type { RuleGroup } from '@shared/content/paths'
 import { Lock, Pencil, Plus } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 import { easeOut } from '@/components/motion'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { tr } from '@/i18n/localised'
 import type { RuleRow } from '../types'
 import { describeGroup } from '../utils/rules'
 
@@ -26,6 +28,7 @@ export function RulesLadder({
   onEdit: (rule: RuleRow) => void
   onAdd: () => void
 }) {
+  const { t, i18n } = useTranslation('integrations')
   const reduce = useReducedMotion()
   const ordered = [...rules].sort(
     (a, b) => Number(a.isDefault) - Number(b.isDefault) || b.priority - a.priority,
@@ -35,15 +38,12 @@ export function RulesLadder({
       <header className="flex flex-wrap items-end justify-between gap-3 border-b px-5 py-4">
         <div className="grid gap-1">
           <h2 id="rules-title" className="font-display text-xl text-ink">
-            Assignment rules
+            {t('paths.ladder.title')}
           </h2>
-          <p className="text-sm text-muted-foreground">
-            Evaluated from the highest priority down. The first match wins; the default applies when
-            nothing else matches or the profile is incomplete.
-          </p>
+          <p className="text-sm text-muted-foreground">{t('paths.ladder.body')}</p>
         </div>
         <Button size="sm" variant="outline" onClick={onAdd}>
-          <Plus aria-hidden /> Add rule
+          <Plus aria-hidden /> {t('paths.ladder.addRule')}
         </Button>
       </header>
       <ol className="grid">
@@ -61,38 +61,43 @@ export function RulesLadder({
                 {rule.isDefault ? '0' : rule.priority}
               </span>
               <span className="text-[10px] text-muted-foreground">
-                {rule.isDefault ? 'fallback' : 'priority'}
+                {rule.isDefault ? t('paths.ladder.fallback') : t('paths.ladder.priority')}
               </span>
             </div>
             <div className="grid min-w-0 gap-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="font-medium text-ink">{rule.name}</p>
+                <p className="font-medium text-ink">{tr(rule.name, i18n.language)}</p>
                 {rule.isDefault ? (
                   <Badge className="gap-1 border-teal/20 bg-teal-mist text-teal-deep">
-                    <Lock aria-hidden className="size-3" /> Default
+                    <Lock aria-hidden className="size-3" /> {t('paths.common.default')}
                   </Badge>
                 ) : null}
                 <Badge variant="outline" className={STATUS_STYLE[rule.status]}>
-                  {rule.status[0]?.toUpperCase()}
-                  {rule.status.slice(1)}
+                  {i18n.language === 'ar'
+                    ? t(`paths.common.${rule.status}` as 'paths.common.draft')
+                    : `${rule.status[0]?.toUpperCase()}${rule.status.slice(1)}`}
                 </Badge>
               </div>
-              <p className="text-sm text-ink/80">{rule.summary}</p>
+              <p className="text-sm text-ink/80">{tr(rule.summary, i18n.language)}</p>
               {rule.isDefault ? null : (
                 <p className="text-xs text-muted-foreground">
-                  Evaluates: {describeGroup(rule.conditions as RuleGroup)}
+                  {t('paths.ladder.evaluates', {
+                    text: describeGroup(rule.conditions as RuleGroup),
+                  })}
                 </p>
               )}
               <p className="text-xs">
-                <span className="text-muted-foreground">Assigns </span>
-                <span className="font-medium text-teal-deep">{rule.pathName}</span>
+                <span className="text-muted-foreground">{t('paths.ladder.assigns')} </span>
+                <span className="font-medium text-teal-deep">
+                  {tr(rule.pathName, i18n.language)}
+                </span>
               </p>
             </div>
             <Button
               size="icon-sm"
               variant="ghost"
               onClick={() => onEdit(rule)}
-              aria-label={`Edit rule ${rule.name}`}
+              aria-label={t('paths.ladder.editRule', { name: tr(rule.name, i18n.language) })}
             >
               <Pencil aria-hidden />
             </Button>
@@ -100,8 +105,7 @@ export function RulesLadder({
         ))}
       </ol>
       <p className="border-t bg-sand/60 px-5 py-3 text-xs text-muted-foreground">
-        AI path recommendations can only choose from these approved options. They cannot rewrite
-        these mandatory rules.
+        {t('paths.ladder.aiNote')}
       </p>
     </section>
   )

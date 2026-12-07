@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { KeyRound, RotateCcw } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { tr } from '@/i18n/localised'
 import { type SsoInput, saveSsoConfig } from '@/services/integrations.service'
 import {
   beginSsoTest,
@@ -27,6 +29,7 @@ const PROTOCOLS = [
 
 /** SSO: provider settings, role mapping and the mock-IdP Test sign in. */
 export function SsoTab() {
+  const { t, i18n } = useTranslation('integrations')
   const query = useQuery(snapshotQuery())
   const [form, setForm] = useState<SsoInput | null>(null)
   const [assertion, setAssertion] = useState<IdpAssertion | null>(null)
@@ -40,17 +43,14 @@ export function SsoTab() {
     }
   }, [query.data, form])
 
-  const save = useIntegrationMutation(
-    saveSsoConfig,
-    'Demo configuration saved. Run Test sign in to check it.',
-  )
+  const save = useIntegrationMutation(saveSsoConfig, t('integ.sso.saved'))
   const begin = useIntegrationMutation(beginSsoTest)
   const complete = useIntegrationMutation(completeSsoTest)
 
   if (query.isPending || !form) return <CardsSkeleton count={2} className="grid gap-5" />
   if (query.isError) return <ErrorPanel error={query.error} onRetry={() => query.refetch()} />
   const sso = query.data.sso
-  const errors = issueMap(save.error)
+  const errors = issueMap(save.error, i18n.language)
   const startTest = () =>
     begin.mutate(undefined, {
       onSuccess: (a) => {
@@ -69,8 +69,8 @@ export function SsoTab() {
   return (
     <div className="grid gap-6">
       <Panel
-        title="Single sign-on"
-        description="Federation with a customer identity provider is optional and needs configuration. One Academy account spans every programme either way."
+        title={t('integ.sso.title')}
+        description={t('integ.sso.description')}
         action={<StateBadge state={sso.state} />}
       >
         <form
@@ -81,7 +81,7 @@ export function SsoTab() {
           }}
         >
           <div className="grid gap-5 md:grid-cols-2">
-            <Field id="sso-name" label="Provider display name" error={errors.providerName}>
+            <Field id="sso-name" label={t('integ.sso.providerName')} error={errors.providerName}>
               <Input
                 id="sso-name"
                 value={form.providerName}
@@ -89,7 +89,7 @@ export function SsoTab() {
                 aria-invalid={Boolean(errors.providerName)}
               />
             </Field>
-            <Field id="sso-protocol" label="Protocol" error={errors.protocol}>
+            <Field id="sso-protocol" label={t('integ.sso.protocol')} error={errors.protocol}>
               <OptionSelect
                 id="sso-protocol"
                 value={form.protocol}
@@ -99,23 +99,24 @@ export function SsoTab() {
                 options={PROTOCOLS}
               />
             </Field>
-            <Field id="sso-entity" label="Metadata / issuer address (demo)" error={errors.entityId}>
+            <Field id="sso-entity" label={t('integ.sso.entity')} error={errors.entityId}>
               <Input
                 id="sso-entity"
+                dir="ltr"
                 value={form.entityId}
                 onChange={(e) => setForm({ ...form, entityId: e.target.value })}
                 aria-invalid={Boolean(errors.entityId)}
               />
             </Field>
             <ReadOnlyValue
-              label="Client secret (masked)"
+              label={t('integ.sso.secret')}
               value={sso.maskedSecret}
-              hint="A placeholder. No real secret is stored or shown in the browser."
+              hint={t('integ.common.placeholderHint')}
             />
             <Field
               id="sso-learner"
-              label="Learner role mapping"
-              hint="Provider group that maps to the Academy learner role."
+              label={t('integ.sso.learnerMapping')}
+              hint={t('integ.sso.learnerHint')}
               error={errors.learnerRole}
             >
               <Input
@@ -131,8 +132,8 @@ export function SsoTab() {
             </Field>
             <Field
               id="sso-trainer"
-              label="Trainer role mapping"
-              hint="Provider group that maps to the Academy trainer role."
+              label={t('integ.sso.trainerMapping')}
+              hint={t('integ.sso.trainerHint')}
               error={errors.trainerRole}
             >
               <Input
@@ -150,22 +151,21 @@ export function SsoTab() {
           <FieldNote id="sso" error={errors['']} />
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" disabled={save.isPending}>
-              {save.isPending ? 'Saving' : 'Save demo configuration'}
+              {save.isPending ? t('integ.common.saving') : t('integ.common.save')}
             </Button>
             <Button type="button" variant="outline" onClick={startTest} disabled={begin.isPending}>
-              <KeyRound /> Test sign in
+              <KeyRound /> {t('integ.sso.testSignIn')}
             </Button>
             <p className="text-xs text-muted-foreground">
-              Last test: {sso.lastTestAt ? qDateTime(sso.lastTestAt) : 'not run'}
+              {t('integ.sso.lastTest', {
+                when: sso.lastTestAt ? qDateTime(sso.lastTestAt) : t('integ.sso.notRun'),
+              })}
             </p>
           </div>
         </form>
       </Panel>
 
-      <Panel
-        title="Test sign in"
-        description="The test hands over to a mock identity provider and returns to the same learner account."
-      >
+      <Panel title={t('integ.sso.testSignIn')} description={t('integ.sso.testDescription')}>
         <div className="grid gap-4">
           <FlowStrip
             statuses={
@@ -181,7 +181,7 @@ export function SsoTab() {
               role="status"
               className="rounded-lg border border-success/25 bg-success/10 px-4 py-3 text-sm text-ink"
             >
-              {result.message}
+              {tr(result.message, i18n.language)}
             </p>
           ) : result ? (
             <div
@@ -189,15 +189,15 @@ export function SsoTab() {
               className="flex flex-wrap items-center gap-3 rounded-lg border border-destructive/25 bg-destructive/10 px-4 py-3 text-sm"
             >
               <p className="grow text-ink">
-                <span className="font-medium">Test failed. </span>
-                {result.reason}
+                <span className="font-medium">{t('integ.sso.testFailed')}</span>
+                {tr(result.reason, i18n.language)}
               </p>
               <Button size="sm" variant="outline" onClick={startTest}>
-                <RotateCcw /> Retry
+                <RotateCcw /> {t('integ.sso.retry')}
               </Button>
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">Run Test sign in to see the flow.</p>
+            <p className="text-sm text-muted-foreground">{t('integ.sso.runPrompt')}</p>
           )}
         </div>
       </Panel>

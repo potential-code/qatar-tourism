@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { CalendarClock, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -17,6 +18,7 @@ import { clockQuery, useAdvanceClock, useResetClock } from '../queries/certifica
  * runs the reminder sweep. Reusable wherever a presenter needs it.
  */
 export function DemoClockControl({ className }: { className?: string }) {
+  const { t } = useTranslation('integrations')
   const clock = useQuery(clockQuery())
   const advance = useAdvanceClock()
   const reset = useResetClock()
@@ -26,11 +28,11 @@ export function DemoClockControl({ className }: { className?: string }) {
   const busy = advance.isPending || reset.isPending
 
   const fail = (error: unknown) =>
-    toast.error(error instanceof ApiError ? error.message : 'The demo clock could not be changed')
+    toast.error(error instanceof ApiError ? error.message : t('certs.clock.failed'))
 
   return (
     <section
-      aria-label="Demo clock"
+      aria-label={t('certs.clock.region')}
       className={cn(
         'flex flex-wrap items-end gap-x-6 gap-y-3 rounded-xl border border-teal/20 bg-teal-mist px-4 py-3',
         className,
@@ -38,15 +40,15 @@ export function DemoClockControl({ className }: { className?: string }) {
     >
       <div className="grid gap-0.5">
         <p className="flex items-center gap-1.5 text-xs font-medium text-teal-deep">
-          <CalendarClock aria-hidden className="size-4" /> Demo clock
+          <CalendarClock aria-hidden className="size-4" /> {t('certs.clock.label')}
         </p>
         <p className="font-medium text-ink" aria-live="polite">
           {clock.data ? qatarDate(clock.data.now, { month: 'long' }) : '…'}
           <span className="ms-2 text-sm font-normal text-muted-foreground">
             {clock.data
               ? clock.data.offsetDays === 0
-                ? 'not advanced'
-                : `advanced ${clock.data.offsetDays} days`
+                ? t('certs.clock.notAdvanced')
+                : t('certs.clock.advancedDays', { count: clock.data.offsetDays })
               : ''}
           </span>
         </p>
@@ -59,7 +61,12 @@ export function DemoClockControl({ className }: { className?: string }) {
           advance.mutate(parsed, {
             onSuccess: ({ clock: next, sweep }) =>
               toast.success(
-                `Clock advanced ${parsed} day${parsed === 1 ? '' : 's'} to ${qatarDate(next.now, { month: 'long' })}. Reminders created: ${sweep.reminders}, expiry notices: ${sweep.expiries}.`,
+                t('certs.clock.advancedToast', {
+                  count: parsed,
+                  date: qatarDate(next.now, { month: 'long' }),
+                  reminders: sweep.reminders,
+                  expiries: sweep.expiries,
+                }),
               ),
             onError: fail,
           })
@@ -67,7 +74,7 @@ export function DemoClockControl({ className }: { className?: string }) {
       >
         <div className="grid gap-1">
           <Label htmlFor="clock-days" className="text-xs">
-            Advance by (days)
+            {t('certs.clock.advanceBy')}
           </Label>
           <Input
             id="clock-days"
@@ -82,7 +89,7 @@ export function DemoClockControl({ className }: { className?: string }) {
           />
         </div>
         <Button type="submit" size="sm" disabled={!valid || busy}>
-          {advance.isPending ? 'Advancing' : 'Advance clock'}
+          {advance.isPending ? t('certs.clock.advancing') : t('certs.clock.advance')}
         </Button>
         <Button
           type="button"
@@ -91,17 +98,17 @@ export function DemoClockControl({ className }: { className?: string }) {
           disabled={busy || clock.data?.offsetDays === 0}
           onClick={() =>
             reset.mutate(undefined, {
-              onSuccess: () => toast.success('Demo clock reset to the real elapsed time.'),
+              onSuccess: () => toast.success(t('certs.clock.resetToast')),
               onError: fail,
             })
           }
         >
-          <RotateCcw aria-hidden /> Reset clock
+          <RotateCcw aria-hidden /> {t('certs.clock.reset')}
         </Button>
       </form>
       {!valid ? (
         <p role="alert" className="basis-full text-xs text-destructive">
-          Enter a whole number of days from 1 to {MAX_ADVANCE_DAYS}.
+          {t('certs.clock.invalid', { max: MAX_ADVANCE_DAYS })}
         </p>
       ) : null}
     </section>

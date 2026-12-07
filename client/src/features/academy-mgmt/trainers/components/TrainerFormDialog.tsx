@@ -1,6 +1,6 @@
 import type { ProgrammeCode } from '@shared/constants'
-import { PROGRAMME_LABELS } from '@shared/schemas/admin-labels'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { DemoFillButton } from '@/components/DemoFillButton'
 import { Button } from '@/components/ui/button'
@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { tr } from '@/i18n/localised'
 import { ApiError } from '@/lib/api-error'
 import { Field } from '../../hub/components/Field'
 import { useCreateTrainer, useUpdateTrainer } from '../queries/trainers.queries'
@@ -37,15 +38,17 @@ const split = (text: string) =>
     .map((part) => part.trim())
     .filter(Boolean)
 
+type ErrorField = 'fullName' | 'email' | 'headline' | 'bio' | 'languages' | 'organisation'
+
+/** Field codes with an error; the message is `mgmt:trainers.form.errors.<field>`. */
 function validate(v: Values, creating: boolean) {
-  const e: Partial<Record<keyof Values, string>> = {}
-  if (v.fullName.trim().length < 2) e.fullName = 'Enter the full name'
-  if (creating && !v.email.trim().toLowerCase().endsWith('@example.com'))
-    e.email = 'Use a fictional address ending in example.com'
-  if (v.headline.trim().length < 2) e.headline = 'Enter a headline'
-  if (v.bio.trim().length < 10) e.bio = 'Write a short bio of at least 10 characters'
-  if (split(v.languages).length === 0) e.languages = 'Add at least one language'
-  if (v.organisation.trim().length < 2) e.organisation = 'Enter the organisation'
+  const e: Partial<Record<keyof Values, ErrorField>> = {}
+  if (v.fullName.trim().length < 2) e.fullName = 'fullName'
+  if (creating && !v.email.trim().toLowerCase().endsWith('@example.com')) e.email = 'email'
+  if (v.headline.trim().length < 2) e.headline = 'headline'
+  if (v.bio.trim().length < 10) e.bio = 'bio'
+  if (split(v.languages).length === 0) e.languages = 'languages'
+  if (v.organisation.trim().length < 2) e.organisation = 'organisation'
   return e
 }
 
@@ -62,6 +65,7 @@ export function TrainerFormDialog({
   initial?: Partial<Values>
 }) {
   const creating = !trainerId
+  const { t: tx, i18n } = useTranslation('mgmt')
   const create = useCreateTrainer()
   const update = useUpdateTrainer(trainerId ?? '')
   const [v, setV] = useState<Values>({
@@ -90,7 +94,10 @@ export function TrainerFormDialog({
   }, [open, initial, creating])
 
   const errors = validate(v, creating)
-  const err = (k: keyof Values) => (submitted ? (errors[k] ?? null) : null)
+  const err = (k: keyof Values) => {
+    const code = submitted ? errors[k] : undefined
+    return code ? tx(`trainers.form.errors.${code}`) : null
+  }
   const set = <K extends keyof Values>(k: K, value: Values[K]) =>
     setV((prev) => ({ ...prev, [k]: value }))
   const pending = create.isPending || update.isPending
@@ -114,16 +121,20 @@ export function TrainerFormDialog({
           email: v.email.trim(),
           programmes: v.programmes,
         })
-        toast.success(`Trainer ${r.code} provisioned`, {
-          description: 'The account was created by an administrator and audited.',
+        toast.success(tx('trainers.form.created', { code: r.code }), {
+          description: tx('trainers.form.createdDescription'),
         })
       } else {
         await update.mutateAsync(profile)
-        toast.success('Trainer profile updated')
+        toast.success(tx('trainers.form.updated'))
       }
       onOpenChange(false)
     } catch (error) {
-      setServerError(error instanceof ApiError ? error.message : 'The trainer could not be saved')
+      setServerError(
+        error instanceof ApiError
+          ? tr(error.message, i18n.language)
+          : tx('trainers.form.saveFailed'),
+      )
     }
   }
 
@@ -132,12 +143,10 @@ export function TrainerFormDialog({
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl font-normal">
-            {creating ? 'Provision a trainer' : 'Edit trainer profile'}
+            {creating ? tx('trainers.form.createTitle') : tx('trainers.form.editTitle')}
           </DialogTitle>
           <DialogDescription>
-            {creating
-              ? 'Trainer accounts are created by an administrator only. Public self-registration can never create a trainer.'
-              : 'All trainers and providers are fictional.'}
+            {creating ? tx('trainers.form.createDescription') : tx('trainers.form.editDescription')}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -158,7 +167,7 @@ export function TrainerFormDialog({
             />
           ) : null}
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field id="tf-name" label="Full name" error={err('fullName')}>
+            <Field id="tf-name" label={tx('trainers.form.fullName')} error={err('fullName')}>
               <Input
                 id="tf-name"
                 value={v.fullName}
@@ -166,7 +175,7 @@ export function TrainerFormDialog({
               />
             </Field>
             {creating ? (
-              <Field id="tf-email" label="Email" error={err('email')}>
+              <Field id="tf-email" label={tx('trainers.form.email')} error={err('email')}>
                 <Input
                   id="tf-email"
                   type="email"
@@ -175,7 +184,11 @@ export function TrainerFormDialog({
                 />
               </Field>
             ) : (
-              <Field id="tf-org" label="Organisation" error={err('organisation')}>
+              <Field
+                id="tf-org"
+                label={tx('trainers.form.organisation')}
+                error={err('organisation')}
+              >
                 <Input
                   id="tf-org"
                   value={v.organisation}
@@ -183,7 +196,7 @@ export function TrainerFormDialog({
                 />
               </Field>
             )}
-            <Field id="tf-headline" label="Headline" error={err('headline')}>
+            <Field id="tf-headline" label={tx('trainers.form.headline')} error={err('headline')}>
               <Input
                 id="tf-headline"
                 value={v.headline}
@@ -192,8 +205,8 @@ export function TrainerFormDialog({
             </Field>
             <Field
               id="tf-languages"
-              label="Languages"
-              hint="Separate with commas"
+              label={tx('trainers.form.languages')}
+              hint={tx('trainers.form.commaHint')}
               error={err('languages')}
             >
               <Input
@@ -203,7 +216,11 @@ export function TrainerFormDialog({
               />
             </Field>
             <div className="sm:col-span-2">
-              <Field id="tf-expertise" label="Expertise" hint="Separate with commas">
+              <Field
+                id="tf-expertise"
+                label={tx('trainers.form.expertise')}
+                hint={tx('trainers.form.commaHint')}
+              >
                 <Input
                   id="tf-expertise"
                   value={v.expertise}
@@ -212,7 +229,7 @@ export function TrainerFormDialog({
               </Field>
             </div>
             <div className="sm:col-span-2">
-              <Field id="tf-bio" label="Bio" error={err('bio')}>
+              <Field id="tf-bio" label={tx('trainers.form.bio')} error={err('bio')}>
                 <Textarea
                   id="tf-bio"
                   rows={4}
@@ -225,7 +242,9 @@ export function TrainerFormDialog({
           </div>
           {creating ? (
             <fieldset className="grid gap-2">
-              <legend className="mb-2 text-sm font-medium">Approved programmes</legend>
+              <legend className="mb-2 text-sm font-medium">
+                {tx('trainers.form.approvedProgrammes')}
+              </legend>
               <div className="flex flex-wrap gap-4">
                 {(['A', 'B', 'C'] as const).map((code) => (
                   <label
@@ -243,7 +262,7 @@ export function TrainerFormDialog({
                         )
                       }
                     />
-                    {PROGRAMME_LABELS[code]}
+                    {tx('trainers.programme', { code })}
                   </label>
                 ))}
               </div>
@@ -264,10 +283,14 @@ export function TrainerFormDialog({
               onClick={() => onOpenChange(false)}
               disabled={pending}
             >
-              Cancel
+              {tx('trainers.form.cancel')}
             </Button>
             <Button type="submit" disabled={pending}>
-              {pending ? 'Saving' : creating ? 'Provision trainer' : 'Save changes'}
+              {pending
+                ? tx('trainers.form.saving')
+                : creating
+                  ? tx('trainers.form.submitCreate')
+                  : tx('trainers.form.submitEdit')}
             </Button>
           </DialogFooter>
         </form>

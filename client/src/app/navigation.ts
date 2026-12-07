@@ -22,6 +22,7 @@ import {
   UserRound,
   Users,
 } from 'lucide-react'
+import type { resources } from '@/i18n'
 
 /**
  * Single source of truth for portal navigation (brief §5 learner, §10 trainer, §12 admin).
@@ -52,10 +53,29 @@ export type LearnerNavKey =
   | 'myLearningRecord'
   | 'profile'
 
+/** Keys of `common:trainerNav.*`. */
+export type TrainerNavKey = keyof (typeof resources)['en']['common']['trainerNav']
+/** Keys of `common:adminNav.*`. */
+export type AdminNavKey = keyof (typeof resources)['en']['common']['adminNav']
+export type NavLabelKey = LearnerNavKey | TrainerNavKey | AdminNavKey
+
+/**
+ * Namespace and prefix each portal's `labelKey` resolves under: learner items use `learner:nav`,
+ * trainer items `common:trainerNav`, admin items `common:adminNav`.
+ */
+export const NAV_KEY_PREFIX: Record<Role, string> = {
+  learner: 'learner:nav.',
+  trainer: 'common:trainerNav.',
+  admin: 'common:adminNav.',
+}
+
 export interface NavItem {
   label: string
-  /** Translation key under `learner:nav`; `label` stays the English text and the fallback. */
-  labelKey?: LearnerNavKey
+  /**
+   * Translation key under the portal's prefix (`NAV_KEY_PREFIX`); `label` stays the English text
+   * and the fallback.
+   */
+  labelKey?: NavLabelKey
   to: string
   icon?: LucideIcon
   /** Nested children render indented under the parent (admin hierarchy, brief §12). */
@@ -134,14 +154,29 @@ export const LEARNER_NAV: NavSection[] = [
 export const TRAINER_NAV: NavSection[] = [
   {
     items: [
-      { label: 'Overview', to: '/trainer', icon: LayoutDashboard },
-      { label: 'My sessions', to: '/trainer/sessions', icon: CalendarDays },
-      { label: 'Assigned learners', to: '/trainer/learners', icon: Users },
-      { label: 'Attendance and scores', to: '/trainer/attendance', icon: ClipboardList },
-      { label: 'Assignments', to: '/trainer/assignments', icon: FileText },
-      { label: 'Notification log', to: '/trainer/sessions/notification-log', icon: Bell },
-      { label: 'Resources', to: '/trainer/resources', icon: FolderOpen },
-      { label: 'Profile', to: '/trainer/profile', icon: UserRound },
+      { label: 'Overview', labelKey: 'overview', to: '/trainer', icon: LayoutDashboard },
+      { label: 'My sessions', labelKey: 'mySessions', to: '/trainer/sessions', icon: CalendarDays },
+      {
+        label: 'Assigned learners',
+        labelKey: 'assignedLearners',
+        to: '/trainer/learners',
+        icon: Users,
+      },
+      {
+        label: 'Attendance and scores',
+        labelKey: 'attendance',
+        to: '/trainer/attendance',
+        icon: ClipboardList,
+      },
+      { label: 'Assignments', labelKey: 'assignments', to: '/trainer/assignments', icon: FileText },
+      {
+        label: 'Notification log',
+        labelKey: 'notificationLog',
+        to: '/trainer/sessions/notification-log',
+        icon: Bell,
+      },
+      { label: 'Resources', labelKey: 'resources', to: '/trainer/resources', icon: FolderOpen },
+      { label: 'Profile', labelKey: 'profile', to: '/trainer/profile', icon: UserRound },
     ],
   },
 ]
@@ -152,56 +187,116 @@ export const ADMIN_NAV: NavSection[] = [
     items: [
       {
         label: 'Dashboard',
+        labelKey: 'dashboard',
         to: '/admin',
         icon: LayoutDashboard,
         children: [
-          { label: 'Overview dashboard', to: '/admin' },
-          { label: 'AI Analytics', to: '/admin/ai-analytics', icon: Sparkles },
+          { label: 'Overview dashboard', labelKey: 'overviewDashboard', to: '/admin' },
+          {
+            label: 'AI Analytics',
+            labelKey: 'aiAnalytics',
+            to: '/admin/ai-analytics',
+            icon: Sparkles,
+          },
         ],
       },
       {
         label: 'Reports',
+        labelKey: 'reports',
         to: '/admin/reports',
         icon: BarChart3,
         children: [
-          { label: 'Program A users', to: '/admin/reports/program-a' },
-          { label: 'Program B users', to: '/admin/reports/program-b' },
-          { label: 'Program C users', to: '/admin/reports/program-c' },
-          { label: 'All learners', to: '/admin/reports/learners' },
-          { label: 'Trainers', to: '/admin/reports/trainers' },
-          { label: 'Sessions and attendance', to: '/admin/reports/sessions' },
-          { label: 'Assessments and improvement', to: '/admin/reports/assessments' },
-          { label: 'Assessment Results', to: '/admin/reports/assessment-results' },
-          { label: 'Assignments', to: '/admin/reports/assignments' },
-          { label: 'Certification', to: '/admin/reports/certification' },
-          { label: 'CPD progress', to: '/admin/reports/cpd' },
-          { label: 'Approvals', to: '/admin/reports/approvals' },
-          { label: 'External review', to: '/admin/reports/external-review' },
-          { label: 'Waitlist', to: '/admin/reports/waitlist' },
-          { label: 'Locked accounts', to: '/admin/reports/account-status' },
-          { label: 'Content by language', to: '/admin/reports/content' },
-          { label: 'CRM sync status', to: '/admin/reports/crm-sync' },
-          { label: 'Notifications and exports', to: '/admin/reports/notifications' },
+          { label: 'Program A users', labelKey: 'programAUsers', to: '/admin/reports/program-a' },
+          { label: 'Program B users', labelKey: 'programBUsers', to: '/admin/reports/program-b' },
+          { label: 'Program C users', labelKey: 'programCUsers', to: '/admin/reports/program-c' },
+          { label: 'All learners', labelKey: 'allLearners', to: '/admin/reports/learners' },
+          { label: 'Trainers', labelKey: 'trainers', to: '/admin/reports/trainers' },
+          {
+            label: 'Sessions and attendance',
+            labelKey: 'sessionsAttendance',
+            to: '/admin/reports/sessions',
+          },
+          {
+            label: 'Assessments and improvement',
+            labelKey: 'assessmentsImprovement',
+            to: '/admin/reports/assessments',
+          },
+          {
+            label: 'Assessment Results',
+            labelKey: 'assessmentResults',
+            to: '/admin/reports/assessment-results',
+          },
+          { label: 'Assignments', labelKey: 'assignments', to: '/admin/reports/assignments' },
+          { label: 'Certification', labelKey: 'certification', to: '/admin/reports/certification' },
+          { label: 'CPD progress', labelKey: 'cpdProgress', to: '/admin/reports/cpd' },
+          { label: 'Approvals', labelKey: 'approvals', to: '/admin/reports/approvals' },
+          {
+            label: 'External review',
+            labelKey: 'externalReview',
+            to: '/admin/reports/external-review',
+          },
+          { label: 'Waitlist', labelKey: 'waitlist', to: '/admin/reports/waitlist' },
+          {
+            label: 'Locked accounts',
+            labelKey: 'lockedAccounts',
+            to: '/admin/reports/account-status',
+          },
+          {
+            label: 'Content by language',
+            labelKey: 'contentByLanguage',
+            to: '/admin/reports/content',
+          },
+          { label: 'CRM sync status', labelKey: 'crmSync', to: '/admin/reports/crm-sync' },
+          {
+            label: 'Notifications and exports',
+            labelKey: 'notificationsExports',
+            to: '/admin/reports/notifications',
+          },
         ],
       },
       {
         label: 'Academy Management',
+        labelKey: 'academyManagement',
         to: '/admin/manage',
         icon: Settings2,
         children: [
-          { label: 'User management', to: '/admin/manage/users' },
-          { label: 'Trainer management', to: '/admin/manage/trainers' },
-          { label: 'Programme management', to: '/admin/manage/programmes' },
-          { label: 'Learning path management', to: '/admin/manage/paths' },
-          { label: 'Course and content management', to: '/admin/manage/courses' },
-          { label: 'Session management', to: '/admin/manage/sessions' },
-          { label: 'Assessment and rubric management', to: '/admin/manage/assessments' },
-          { label: 'Roles and permissions', to: '/admin/manage/roles' },
-          { label: 'Integrations and Security', to: '/admin/manage/integrations' },
-          { label: 'Content Library', to: '/admin/manage/content' },
-          { label: 'Enrolments and Approvals', to: '/admin/manage/approvals' },
-          { label: 'Certificates and CPD', to: '/admin/manage/certificates' },
-          { label: 'Audit and demo reset', to: '/admin/manage/audit' },
+          { label: 'User management', labelKey: 'users', to: '/admin/manage/users' },
+          {
+            label: 'Trainer management',
+            labelKey: 'trainerManagement',
+            to: '/admin/manage/trainers',
+          },
+          { label: 'Programme management', labelKey: 'programmes', to: '/admin/manage/programmes' },
+          { label: 'Learning path management', labelKey: 'paths', to: '/admin/manage/paths' },
+          {
+            label: 'Course and content management',
+            labelKey: 'courses',
+            to: '/admin/manage/courses',
+          },
+          { label: 'Session management', labelKey: 'sessions', to: '/admin/manage/sessions' },
+          {
+            label: 'Assessment and rubric management',
+            labelKey: 'assessments',
+            to: '/admin/manage/assessments',
+          },
+          { label: 'Roles and permissions', labelKey: 'roles', to: '/admin/manage/roles' },
+          {
+            label: 'Integrations and Security',
+            labelKey: 'integrations',
+            to: '/admin/manage/integrations',
+          },
+          { label: 'Content Library', labelKey: 'contentLibrary', to: '/admin/manage/content' },
+          {
+            label: 'Enrolments and Approvals',
+            labelKey: 'enrolmentsApprovals',
+            to: '/admin/manage/approvals',
+          },
+          {
+            label: 'Certificates and CPD',
+            labelKey: 'certificatesCpd',
+            to: '/admin/manage/certificates',
+          },
+          { label: 'Audit and demo reset', labelKey: 'audit', to: '/admin/manage/audit' },
         ],
       },
     ],

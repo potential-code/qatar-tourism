@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Eye, Timer } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -12,24 +13,32 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { tr } from '@/i18n/localised'
 import { OptionSelect } from '../../hub/components/OptionSelect'
 import { Pager } from '../../hub/components/Pager'
 import { ErrorPanel, TableSkeleton } from '../../hub/components/QueryStates'
 import { StatusPill, type Tone } from '../../hub/components/StatusPill'
 import { TableFrame } from '../../hub/components/TableFrame'
 import { type AttemptFilter, attemptsQuery } from '../queries/assessments.queries'
-import { instant, KIND_LABELS, LANGUAGE_LABELS, toOptions } from '../utils/labels'
+import { instant, toOptions, useAssessLabels } from '../utils/labels'
 import { AttemptDetailSheet } from './AttemptDetailSheet'
 
-const OUTCOMES: Record<string, { label: string; tone: Tone }> = {
-  passed: { label: 'Passed', tone: 'good' },
-  not_passed: { label: 'Not passed', tone: 'bad' },
-  in_progress: { label: 'In progress', tone: 'warn' },
-  baseline: { label: 'Baseline recorded', tone: 'info' },
+const OUTCOMES: Record<string, { tone: Tone }> = {
+  passed: { tone: 'good' },
+  not_passed: { tone: 'bad' },
+  in_progress: { tone: 'warn' },
+  baseline: { tone: 'info' },
 }
+
+type OutcomeKey = 'passed' | 'not_passed' | 'in_progress' | 'baseline'
+const isOutcome = (value: string): value is OutcomeKey => value in OUTCOMES
 
 /** Attempts: every Pre and Post attempt, with its outcome, language and rule version. */
 export function AttemptsTab() {
+  const { t, i18n } = useTranslation('integrations')
+  const L = useAssessLabels()
+  const outcomeLabel = (value: string) =>
+    isOutcome(value) ? t(`assess.attempts.outcomes.${value}`) : value
   const [filter, setFilter] = useState<AttemptFilter>({ page: 1, pageSize: 25 })
   const [openId, setOpenId] = useState<string | null>(null)
   const query = useQuery(attemptsQuery(filter))
@@ -41,42 +50,42 @@ export function AttemptsTab() {
       <div className="flex flex-wrap items-end gap-3">
         <div className="grid gap-1">
           <Label htmlFor="attempt-search" className="text-xs text-muted-foreground">
-            Search learner
+            {t('assess.attempts.search')}
           </Label>
           <Input
             id="attempt-search"
-            placeholder="Name or ID, for example LRN-0042"
+            placeholder={t('assess.attempts.searchPlaceholder')}
             value={filter.search ?? ''}
             onChange={(e) => patch({ search: e.target.value || undefined })}
             className="h-9 w-64"
           />
         </div>
         <Select
-          label="Programme"
+          label={t('assess.attempts.programme')}
           value={filter.programme ?? null}
           onChange={(v) => patch({ programme: (v as AttemptFilter['programme']) ?? undefined })}
           options={[
-            { value: 'A', label: 'Program A' },
-            { value: 'B', label: 'Program B' },
+            { value: 'A', label: t('assess.labels.programA') },
+            { value: 'B', label: t('assess.labels.programB') },
           ]}
         />
         <Select
-          label="Assessment"
+          label={t('assess.attempts.assessment')}
           value={filter.kind ?? null}
           onChange={(v) => patch({ kind: (v as AttemptFilter['kind']) ?? undefined })}
-          options={toOptions(KIND_LABELS)}
+          options={toOptions(L.kind)}
         />
         <Select
-          label="Outcome"
+          label={t('assess.attempts.outcome')}
           value={filter.outcome ?? null}
           onChange={(v) => patch({ outcome: (v as AttemptFilter['outcome']) ?? undefined })}
-          options={Object.entries(OUTCOMES).map(([value, o]) => ({ value, label: o.label }))}
+          options={Object.keys(OUTCOMES).map((value) => ({ value, label: outcomeLabel(value) }))}
         />
         <Select
-          label="Language"
+          label={t('assess.attempts.language')}
           value={filter.language ?? null}
           onChange={(v) => patch({ language: (v as AttemptFilter['language']) ?? undefined })}
-          options={toOptions(LANGUAGE_LABELS)}
+          options={toOptions(L.language)}
         />
       </div>
 
@@ -86,26 +95,26 @@ export function AttemptsTab() {
         <ErrorPanel error={query.error} onRetry={() => query.refetch()} />
       ) : (
         <div className="overflow-hidden rounded-xl border bg-card">
-          <TableFrame label="Assessment attempts">
+          <TableFrame label={t('assess.attempts.tableLabel')}>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Learner</TableHead>
-                  <TableHead>Programme</TableHead>
-                  <TableHead>Assessment</TableHead>
-                  <TableHead className="text-end">Attempt</TableHead>
-                  <TableHead>Language</TableHead>
-                  <TableHead className="text-end">Score</TableHead>
-                  <TableHead>Outcome</TableHead>
-                  <TableHead>Submitted</TableHead>
-                  <TableHead className="text-end">Detail</TableHead>
+                  <TableHead>{t('assess.attempts.cols.learner')}</TableHead>
+                  <TableHead>{t('assess.attempts.cols.programme')}</TableHead>
+                  <TableHead>{t('assess.attempts.cols.assessment')}</TableHead>
+                  <TableHead className="text-end">{t('assess.attempts.cols.attempt')}</TableHead>
+                  <TableHead>{t('assess.attempts.cols.language')}</TableHead>
+                  <TableHead className="text-end">{t('assess.attempts.cols.score')}</TableHead>
+                  <TableHead>{t('assess.attempts.cols.outcome')}</TableHead>
+                  <TableHead>{t('assess.attempts.cols.submitted')}</TableHead>
+                  <TableHead className="text-end">{t('assess.attempts.cols.detail')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {query.data.items.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={9} className="py-8 text-center text-muted-foreground">
-                      No attempts match these filters.
+                      {t('assess.attempts.empty')}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -114,24 +123,27 @@ export function AttemptsTab() {
                     return (
                       <TableRow key={a.id}>
                         <TableCell className="whitespace-nowrap">
-                          <p className="font-medium text-ink">{a.learnerName}</p>
+                          <p className="font-medium text-ink">{tr(a.learnerName, i18n.language)}</p>
                           <p className="text-xs text-muted-foreground">{a.displayId}</p>
                         </TableCell>
                         <TableCell>{a.programme}</TableCell>
-                        <TableCell>{a.kind === 'pre' ? 'Pre' : 'Post'}</TableCell>
+                        <TableCell>
+                          {a.kind === 'pre' ? L.kindShort.pre : L.kindShort.post}
+                        </TableCell>
                         <TableCell className="text-end tabular-nums">{a.attemptNo}</TableCell>
-                        <TableCell>{LANGUAGE_LABELS[a.language]}</TableCell>
+                        <TableCell>{L.language[a.language]}</TableCell>
                         <TableCell className="text-end tabular-nums">
-                          {a.score === null ? 'None' : `${a.score}%`}
+                          {a.score === null ? t('assess.attempts.none') : `${a.score}%`}
                         </TableCell>
                         <TableCell>
                           <div className="flex flex-wrap items-center gap-1">
                             <StatusPill tone={outcome?.tone ?? 'neutral'}>
-                              {outcome?.label}
+                              {outcomeLabel(a.outcome)}
                             </StatusPill>
                             {a.autoSubmitted ? (
                               <StatusPill tone="warn">
-                                <Timer aria-hidden className="size-3" /> Timed out
+                                <Timer aria-hidden className="size-3" />{' '}
+                                {t('assess.attempts.timedOut')}
                               </StatusPill>
                             ) : null}
                           </div>
@@ -144,9 +156,12 @@ export function AttemptsTab() {
                             size="sm"
                             variant="ghost"
                             onClick={() => setOpenId(a.id)}
-                            aria-label={`View attempt ${a.attemptNo} for ${a.learnerName}`}
+                            aria-label={t('assess.attempts.viewAria', {
+                              no: a.attemptNo,
+                              name: tr(a.learnerName, i18n.language),
+                            })}
                           >
-                            <Eye /> View
+                            <Eye /> {t('assess.attempts.view')}
                           </Button>
                         </TableCell>
                       </TableRow>
@@ -182,6 +197,7 @@ function Select({
   onChange: (value: string | null) => void
   options: { value: string; label: string }[]
 }) {
+  const { t } = useTranslation('integrations')
   return (
     <div className="grid gap-1">
       <Label className="text-xs text-muted-foreground">{label}</Label>
@@ -190,8 +206,8 @@ function Select({
         onChange={onChange}
         options={options}
         allowNone
-        noneLabel="All"
-        placeholder="All"
+        noneLabel={t('assess.labels.all')}
+        placeholder={t('assess.labels.all')}
         ariaLabel={label}
         className="h-9 w-40 rounded-lg bg-white"
       />

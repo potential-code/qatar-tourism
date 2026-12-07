@@ -81,6 +81,7 @@ function groupByStage(units: Unit[]) {
  */
 export function UnitList({ units, levels }: { units: Unit[]; levels: number }) {
   const { t } = useTranslation('public')
+  const sep = t('trainer.listSep')
   const groups = groupByStage(units)
   return (
     <ol className="relative grid gap-6 before:absolute before:inset-y-6 before:start-[1.2rem] before:w-px before:bg-gradient-to-b before:from-teal before:via-sky before:to-gold md:before:start-[1.45rem]">
@@ -110,7 +111,7 @@ export function UnitList({ units, levels }: { units: Unit[]; levels: number }) {
               >
                 {t('units.stage', { n: String(index + 1).padStart(2, '0') })}
                 {levels > 1 && group.stage !== 'Onboarding'
-                  ? `, ${t('units.level', { n: group.level })}`
+                  ? `${sep}${t('units.level', { n: group.level })}`
                   : ''}
               </p>
               <h3 className="font-display font-light text-2xl leading-snug">
@@ -145,8 +146,8 @@ export function UnitList({ units, levels }: { units: Unit[]; levels: number }) {
                         : KIND_KEY[unit.kind]
                           ? t(KIND_KEY[unit.kind] as 'units.kindActivity')
                           : t('units.kindActivity')}
-                      {unit.durationMinutes ? `, ${minutesLabel(unit.durationMinutes)}` : ''}
-                      {unit.note ? `, ${dataText(t, 'note', NOTES, unit.note)}` : ''}
+                      {unit.durationMinutes ? `${sep}${minutesLabel(unit.durationMinutes)}` : ''}
+                      {unit.note ? `${sep}${dataText(t, 'note', NOTES, unit.note)}` : ''}
                     </p>
                     {unit.completionText ? (
                       <p className="text-muted-foreground text-xs">

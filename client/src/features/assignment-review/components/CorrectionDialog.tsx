@@ -1,5 +1,6 @@
 import { AlertCircle } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Label } from '@/components/ui/label'
@@ -21,6 +22,7 @@ interface CorrectionDialogProps {
 
 /** Correcting a final mark: needs a reason, which goes to the audit log (brief §10). */
 export function CorrectionDialog({ detail, review, open, onOpenChange }: CorrectionDialogProps) {
+  const { t } = useTranslation('review')
   const fields = useMarkingFields(detail.assignment.rubric, {
     breakdown: review.breakdown ?? {},
     feedback: review.feedback,
@@ -42,11 +44,14 @@ export function CorrectionDialog({ detail, review, open, onOpenChange }: Correct
       {
         onSuccess: (result) => {
           onOpenChange(false)
-          toast.success(result.unchanged ? 'Nothing changed' : 'Mark corrected', {
-            description: result.unchanged
-              ? 'The mark already had these values.'
-              : 'The change and your reason are in the audit log. The learner has been notified.',
-          })
+          toast.success(
+            result.unchanged ? t('correction.toast.unchanged') : t('correction.toast.corrected'),
+            {
+              description: result.unchanged
+                ? t('correction.toast.unchangedBody')
+                : t('correction.toast.correctedBody'),
+            },
+          )
         },
       },
     )
@@ -56,9 +61,9 @@ export function CorrectionDialog({ detail, review, open, onOpenChange }: Correct
     <ActionDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Correct a final mark"
-      description="Changes to a finalised mark need a reason. The before and after values and your reason are recorded in the audit log."
-      confirmLabel="Save correction"
+      title={t('correction.title')}
+      description={t('correction.description')}
+      confirmLabel={t('correction.confirm')}
       onConfirm={submit}
       pending={correct.isPending}
     >
@@ -70,7 +75,7 @@ export function CorrectionDialog({ detail, review, open, onOpenChange }: Correct
           onChange={fields.setPart}
         />
         <div className="grid gap-2">
-          <Label htmlFor="correction-feedback">Feedback</Label>
+          <Label htmlFor="correction-feedback">{t('correction.feedback')}</Label>
           <Textarea
             id="correction-feedback"
             rows={3}
@@ -87,17 +92,17 @@ export function CorrectionDialog({ detail, review, open, onOpenChange }: Correct
           />
         ) : null}
         <div className="grid gap-2">
-          <Label htmlFor="correction-reason">Reason for the correction (required)</Label>
+          <Label htmlFor="correction-reason">{t('correction.reasonLabel')}</Label>
           <Textarea
             id="correction-reason"
             rows={2}
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             aria-invalid={reason.length > 0 && !reasonOk}
-            placeholder="For example: the follow-up section was under-marked."
+            placeholder={t('correction.reasonPlaceholder')}
           />
           {reason.length > 0 && !reasonOk ? (
-            <p className="text-xs text-destructive">Give a reason of at least 10 characters.</p>
+            <p className="text-xs text-destructive">{t('correction.reasonTooShort')}</p>
           ) : null}
         </div>
         {correct.isError ? (

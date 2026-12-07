@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { DemoBadge, PageHeader, SimulatedTag } from '@/components/layout'
 import { useConversation } from '../hooks/useConversation'
 import { promptsQuery } from '../queries/ai.queries'
@@ -7,7 +8,8 @@ import { ResultsCanvas } from './ResultsCanvas'
 
 /** Brief §13: full-width conversational analytics workspace, read-only, labelled as a demo. */
 export function AnalyticsWorkspace() {
-  const prompts = useQuery(promptsQuery())
+  const { t, i18n } = useTranslation('analytics')
+  const prompts = useQuery(promptsQuery(i18n.language))
   const conversation = useConversation()
   const list = prompts.data?.prompts ?? []
 
@@ -16,12 +18,12 @@ export function AnalyticsWorkspace() {
       <PageHeader
         title={
           <span className="flex items-center gap-3">
-            AI Analytics
-            <SimulatedTag label="Demo analytics assistant" className="font-sans text-xs" />
+            {t('page.title')}
+            <SimulatedTag label={t('page.assistant')} className="font-sans text-xs" />
           </span>
         }
-        description="Ask questions in plain English. Answers are computed read-only from the same governed metrics as the Dashboard, restricted to your authorised data."
-        breadcrumbs={[{ label: 'Dashboard', to: '/admin' }, { label: 'AI Analytics' }]}
+        description={t('page.description')}
+        breadcrumbs={[{ label: t('page.dashboard'), to: '/admin' }, { label: t('page.title') }]}
         actions={<DemoBadge compact />}
       />
       <div className="grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start gap-6">

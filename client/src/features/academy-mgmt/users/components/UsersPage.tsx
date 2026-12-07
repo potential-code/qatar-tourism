@@ -5,6 +5,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { ChevronRight, Search, UserPlus, UsersRound } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { PersonAvatar } from '@/components/data/PersonAvatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -18,6 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { tr } from '@/i18n/localised'
 import { ManagePage } from '../../hub/components/ManagePage'
 import { OptionSelect, optionsOf } from '../../hub/components/OptionSelect'
 import { Pager } from '../../hub/components/Pager'
@@ -26,7 +28,7 @@ import { StatusPill } from '../../hub/components/StatusPill'
 import { TableFrame } from '../../hub/components/TableFrame'
 import { qDate } from '../../hub/utils/format'
 import { usersListQuery } from '../queries/users.queries'
-import { ACCOUNT_STATUS, ROLE_LABEL } from '../utils/status'
+import { ACCOUNT_STATUS, ROLE_LABEL, userLabel } from '../utils/status'
 import { LearnerFormDialog } from './LearnerFormDialog'
 
 export type UsersSearch = Partial<AdminUserListQuery>
@@ -38,6 +40,8 @@ export function UsersPage({
   search: UsersSearch
   onSearch: (next: UsersSearch) => void
 }) {
+  const { t, i18n } = useTranslation('mgmt')
+  const lang = i18n.language
   const query = useQuery(usersListQuery(search))
   const navigate = useNavigate()
   const reduce = useReducedMotion()
@@ -59,11 +63,11 @@ export function UsersPage({
 
   return (
     <ManagePage
-      title="User management"
-      description="Every account in the Academy. Add a fictional learner, invite them through the demo log and follow their journey."
+      title={t('users.list.title')}
+      description={t('users.list.description')}
       actions={
         <Button onClick={() => setAdding(true)}>
-          <UserPlus /> Add learner
+          <UserPlus /> {t('users.list.add')}
         </Button>
       }
     >
@@ -77,24 +81,27 @@ export function UsersPage({
             <Input
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="Search by name, email or learner ID"
-              aria-label="Search users"
+              placeholder={t('users.list.searchPlaceholder')}
+              aria-label={t('users.list.searchLabel')}
               className="h-10 rounded-lg ps-9"
             />
           </div>
           <OptionSelect
-            ariaLabel="Role"
+            ariaLabel={t('users.list.roleFilter')}
             className="h-10 w-40 rounded-lg bg-white"
             value={search.role}
             onChange={(v) =>
               onSearch({ ...search, role: (v ?? undefined) as UsersSearch['role'], page: 1 })
             }
-            options={optionsOf(ROLE_LABEL)}
+            options={Object.keys(ROLE_LABEL).map((value) => ({
+              value,
+              label: userLabel('role', value),
+            }))}
             allowNone
-            noneLabel="All roles"
+            noneLabel={t('users.list.allRoles')}
           />
           <OptionSelect
-            ariaLabel="Account status"
+            ariaLabel={t('users.list.statusFilter')}
             className="h-10 w-40 rounded-lg bg-white"
             value={search.status}
             onChange={(v) =>
@@ -102,13 +109,13 @@ export function UsersPage({
             }
             options={Object.entries(ACCOUNT_STATUS).map(([value, s]) => ({
               value,
-              label: s.label,
+              label: userLabel('accountStatus', value, s.label),
             }))}
             allowNone
-            noneLabel="All statuses"
+            noneLabel={t('users.list.allStatuses')}
           />
           <OptionSelect
-            ariaLabel="Programme"
+            ariaLabel={t('users.list.programmeFilter')}
             className="h-10 w-44 rounded-lg bg-white"
             value={search.programme}
             onChange={(v) =>
@@ -118,9 +125,12 @@ export function UsersPage({
                 page: 1,
               })
             }
-            options={optionsOf(PROGRAMME_LABELS)}
+            options={optionsOf(PROGRAMME_LABELS).map((o) => ({
+              ...o,
+              label: userLabel('programme', o.value, o.label),
+            }))}
             allowNone
-            noneLabel="All programmes"
+            noneLabel={t('users.list.allProgrammes')}
           />
           {filtered ? (
             <Button
@@ -130,7 +140,7 @@ export function UsersPage({
                 onSearch({ pageSize: search.pageSize })
               }}
             >
-              Reset filters
+              {t('actions.resetFilters', { ns: 'common' })}
             </Button>
           ) : null}
         </div>
@@ -144,27 +154,27 @@ export function UsersPage({
         ) : query.data.items.length === 0 ? (
           <EmptyState
             icon={UsersRound}
-            title="No accounts match these filters"
-            description="Try a different name or learner ID, or reset the filters."
+            title={t('users.list.emptyTitle')}
+            description={t('users.list.emptyBody')}
             action={
               <Button variant="outline" onClick={() => onSearch({ pageSize: search.pageSize })}>
-                Reset filters
+                {t('actions.resetFilters', { ns: 'common' })}
               </Button>
             }
           />
         ) : (
-          <TableFrame label="Accounts">
+          <TableFrame label={t('users.list.tableLabel')}>
             <Table>
               <TableHeader>
                 <TableRow className="bg-sand/60 hover:bg-sand/60">
-                  <TableHead className="ps-6">Person</TableHead>
-                  <TableHead>Organisation</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Programmes</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Last activity</TableHead>
+                  <TableHead className="ps-6">{t('users.list.colPerson')}</TableHead>
+                  <TableHead>{t('users.list.colOrganisation')}</TableHead>
+                  <TableHead>{t('users.list.colRole')}</TableHead>
+                  <TableHead>{t('users.list.colProgrammes')}</TableHead>
+                  <TableHead>{t('users.list.colStatus')}</TableHead>
+                  <TableHead>{t('users.list.colLastActivity')}</TableHead>
                   <TableHead className="w-10 pe-6">
-                    <span className="sr-only">Open</span>
+                    <span className="sr-only">{t('actions.open', { ns: 'common' })}</span>
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -195,18 +205,18 @@ export function UsersPage({
                                 open(row.id)
                               }}
                             >
-                              {row.name}
+                              {tr(row.name, lang)}
                             </button>
                             <span className="text-xs text-muted-foreground tabular-nums">
-                              {row.learnerCode ?? 'Staff account'}
+                              {row.learnerCode ?? t('users.list.staffAccount')}
                             </span>
                           </div>
                         </div>
                       </TableCell>
                       <TableCell className="max-w-56 truncate text-sm">
-                        {row.organisation ?? 'Not specified'}
+                        {tr(row.organisation, lang) ?? t('users.list.notSpecified')}
                       </TableCell>
-                      <TableCell className="text-sm">{ROLE_LABEL[row.role] ?? row.role}</TableCell>
+                      <TableCell className="text-sm">{userLabel('role', row.role)}</TableCell>
                       <TableCell>
                         <div className="flex gap-1">
                           {row.programmes.length ? (
@@ -220,20 +230,26 @@ export function UsersPage({
                               </Badge>
                             ))
                           ) : (
-                            <span className="text-xs text-muted-foreground">None</span>
+                            <span className="text-xs text-muted-foreground">
+                              {t('status.none', { ns: 'common' })}
+                            </span>
                           )}
                         </div>
                       </TableCell>
                       <TableCell>
-                        <StatusPill tone={status.tone}>{status.label}</StatusPill>
+                        <StatusPill tone={status.tone}>
+                          {userLabel('accountStatus', row.status, status.label)}
+                        </StatusPill>
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground tabular-nums">
-                        {row.lastActivityAt ? qDate(row.lastActivityAt) : 'No activity yet'}
+                        {row.lastActivityAt
+                          ? qDate(row.lastActivityAt)
+                          : t('users.list.noActivity')}
                       </TableCell>
                       <TableCell className="pe-6">
                         <ChevronRight
                           aria-hidden
-                          className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-teal"
+                          className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-teal rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
                         />
                       </TableCell>
                     </motion.tr>

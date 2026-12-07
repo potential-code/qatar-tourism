@@ -1,0 +1,430 @@
+{
+  "labels": {
+    "format": {
+      "in_person": "In person",
+      "online": "Live online"
+    },
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "full": "Full",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "attendance": {
+      "pending": "Pending",
+      "attended": "Attended",
+      "late": "Late",
+      "absent": "Absent",
+      "excused": "Excused"
+    },
+    "rsvp": {
+      "confirmed": "Confirmed",
+      "waitlisted": "Waitlisted",
+      "cancelled": "Cancelled",
+      "moved": "Moved",
+      "offered": "Seat offered"
+    },
+    "venueTbc": "Venue to be confirmed",
+    "demoMeetingRoom": "Demo meeting room {{ref}}",
+    "onlineRoomTbc": "Online room to be confirmed"
+  },
+  "sessions": {
+    "list": {
+      "title": "My sessions",
+      "description": "Create, publish, reschedule and cancel your sessions. Times are Qatar time.",
+      "notificationLog": "Notification log",
+      "create": "Create session",
+      "filterLabel": "Filter by state",
+      "all": "All",
+      "emptyTitle": "You have no sessions yet",
+      "emptyBody": "Create your first session and publish it to the eligible catalogue.",
+      "filteredEmptyTitle": "No {{status}} sessions",
+      "filteredEmptyBody": "Choose another state to see more sessions."
+    },
+    "card": {
+      "programme": "{{code}}, Program {{programme}}",
+      "when": "{{time}} Qatar time. {{format}},",
+      "outstanding": "{{count}} attendance records outstanding",
+      "manage": "Manage"
+    },
+    "detail": {
+      "forbidden": "This session belongs to another trainer",
+      "loadFailed": "The session could not be loaded",
+      "saveFailed": "The change could not be saved. Try again.",
+      "descriptionLevel": "{{code}}. Program {{programme}}, {{level}}: {{stage}}.",
+      "descriptionOptional": "{{code}}. Program {{programme}}, optional session.",
+      "publish": "Publish",
+      "publishedToast": "Published to the eligible catalogue.",
+      "reschedule": "Reschedule",
+      "reason": "Reason: {{reason}}",
+      "joinInstructions": "Join instructions",
+      "simulatedClassroom": "Simulated online classroom",
+      "materials": "Materials",
+      "cancelHeading": "Cancel session",
+      "cancelBody": "Releases every reservation, tells each learner and offers alternative sessions. History is kept.",
+      "cancelButton": "Cancel session",
+      "bookings": "Bookings",
+      "roster": "Roster, attendance and scores",
+      "notifications": "Notifications",
+      "markCompleted": "Mark session completed",
+      "completedToast": "Session marked completed."
+    },
+    "history": {
+      "title": "Reschedule history",
+      "empty": "This session has kept its original time.",
+      "fromTo": "From {{from}} to {{to}}",
+      "locationChanged": "Location changed: {{from}} to {{to}}",
+      "noneValue": "none",
+      "reason": "Reason: {{reason}}",
+      "notified": "{{count}} learners notified. Event {{eventId}}"
+    },
+    "affected": {
+      "loadFailed": "The affected learners could not be counted. Try again.",
+      "willNotify": "registered learners will receive an in-app notification and a simulated demo email.",
+      "waitlist": "{{count}} waitlisted learners get a separate waitlist update.",
+      "conflicts": "{{count}} learners have another booking at the new time ({{names}}). They keep their place and can choose another session."
+    },
+    "reschedule": {
+      "title": "Reschedule session",
+      "currently": "Currently {{range}}. The session keeps its ID and every booking.",
+      "newDate": "New date (Qatar)",
+      "startTime": "Start time",
+      "endTime": "End time",
+      "timezone": "Timezone",
+      "venueRoom": "Venue and room",
+      "meetingRef": "Demo meeting-room reference",
+      "venueChangeNote": "Venue change: learners are told the new location.",
+      "roomChangeNote": "Meeting room change: learners are told the new location.",
+      "reason": "Reason",
+      "reasonPlaceholder": "For example: the room is needed for an Academy briefing.",
+      "errEndAfterStart": "Choose an end time after the start time.",
+      "errNewTime": "Choose a new date or time.",
+      "errReason": "Give a reason of at least 5 characters. Learners see it in their notification.",
+      "errConnection": "The connection failed. Press Confirm again: learners will not be notified twice.",
+      "keep": "Keep current time",
+      "pending": "Rescheduling",
+      "confirm": "Confirm reschedule"
+    },
+    "cancel": {
+      "title": "Cancel this session?",
+      "description": "{{title}}, {{range}}. The session and its history are kept. Every reservation is released and no learner is marked complete.",
+      "reason": "Reason",
+      "errConnection": "The connection failed. Press Cancel session again: learners will not be notified twice.",
+      "keep": "Keep session",
+      "pending": "Cancelling",
+      "confirm": "Cancel session"
+    },
+    "result": {
+      "rescheduledTitle": "Session rescheduled",
+      "cancelledTitle": "Session cancelled",
+      "body": "In-app notifications have been created for {{count}} registered learners. Demo emails have been generated in the notification log; no external emails were sent.",
+      "event": "Event {{eventId}}",
+      "demoEmail": "Demo email, not sent",
+      "waitlist": "{{count}} waitlisted learners received a separate waitlist update.",
+      "replayed": "This change was already confirmed. Nothing new was sent, so no learner received a duplicate.",
+      "conflicts": "Booking conflicts at the new time: {{names}}. They can confirm or choose another eligible session in My sessions.",
+      "alternatives": "Alternatives offered to learners",
+      "alternative": "{{title}}, {{range}}, {{count}} seats left",
+      "noAlternatives": "No other open sessions in this programme right now. Learners will see new sessions as they are published.",
+      "viewAffected": "View affected learners",
+      "viewLog": "View notification log"
+    }
+  },
+  "form": {
+    "page": {
+      "createTitle": "Create a session",
+      "editTitle": "Edit session",
+      "description": "Required fields follow the Academy session standard. Times are entered in Qatar time."
+    },
+    "toast": {
+      "updated": "Session updated.",
+      "published": "{{code}} published to the eligible catalogue.",
+      "draft": "{{code}} saved as a draft.",
+      "saveFailed": "The session could not be saved. Check your connection and try again."
+    },
+    "session": {
+      "title": "Session",
+      "description": "What learners see in the catalogue.",
+      "titleField": "Title",
+      "programme": "Programme",
+      "programmeOption": "Program {{code}}: {{title}}",
+      "programmeLocked": "Programme reassignment needs an admin.",
+      "programmeApproved": "Only programmes you are approved for.",
+      "trainer": "Trainer",
+      "level": "Level",
+      "stage": "Path stage",
+      "prerequisite": "Prerequisite",
+      "prerequisiteNote": "Locked sessions explain the missing prerequisite to learners.",
+      "optionalNote": "Program {{code}} sessions are optional and never become required programme gates.",
+      "descriptionField": "Description"
+    },
+    "time": {
+      "title": "Date and time",
+      "description": "Asia/Qatar is the default timezone. Learners also see their local time.",
+      "date": "Date (Qatar)",
+      "timezone": "Timezone",
+      "startTime": "Start time",
+      "endTime": "End time",
+      "learnerLocal": "Learner-local preview: {{local}}",
+      "capacity": "Capacity (seats)",
+      "deadline": "Booking deadline",
+      "deadlineTime": "Time"
+    },
+    "place": {
+      "title": "Format and place",
+      "description": "In person needs a venue, room and access note. Live online needs a demo meeting room and join instructions.",
+      "format": "Format",
+      "venue": "Venue (fictional)",
+      "room": "Room",
+      "accessNote": "Access note",
+      "meetingRef": "Demo meeting-room reference",
+      "simulated": "Simulated online classroom: no real meeting is created",
+      "joinInstructions": "Join instructions"
+    },
+    "policy": {
+      "title": "Policy and materials",
+      "cancellationPolicy": "Cancellation policy",
+      "materials": "Materials (one per line)",
+      "materialsPlaceholder": "Greeting practice card"
+    },
+    "footer": {
+      "discard": "Discard",
+      "saveChanges": "Save changes",
+      "saveDraft": "Save as draft",
+      "publish": "Publish to catalogue"
+    },
+    "errors": {
+      "title": "Enter a title of at least 3 characters",
+      "date": "Choose a date",
+      "description": "Describe the session in at least 10 characters",
+      "cancellationPolicy": "State the cancellation policy",
+      "capacity": "Capacity must be a whole number from 1 to 200"
+    }
+  },
+  "overview": {
+    "hero": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening",
+      "heading": "{{greeting}}, {{name}}",
+      "photoAlt": "Katara Towers at dusk on the Lusail waterfront",
+      "trainerCode": "Trainer {{code}}",
+      "summary": "{{upcoming}} upcoming sessions with {{seats}} learners booked.",
+      "waiting": "{{count}} attendance records are waiting for you.",
+      "upToDate": "Attendance is up to date.",
+      "nextSession": "Next session",
+      "manageSession": "Manage session",
+      "roster": "Roster"
+    },
+    "stats": {
+      "upcoming": "Upcoming sessions",
+      "seatsBooked": "{{booked}} of {{offered}} seats booked",
+      "assigned": "Assigned learners",
+      "assignedHint": "Booked on your sessions",
+      "outstanding": "Attendance outstanding",
+      "draftScores": "{{count}} scores saved as draft",
+      "marking": "Marking queue",
+      "markingHint": "Assignment submissions to review"
+    },
+    "attention": {
+      "heading": "Needs your attention",
+      "outstanding": "{{count}} attendance records outstanding",
+      "recordAttendance": "Record attendance",
+      "markingQueue": "{{count}} assignments in your marking queue",
+      "markingDetail": "Practical assignments assigned to you for rubric marking.",
+      "openMarking": "Open marking queue",
+      "requestCancel": "{{code}} asked to cancel inside 24 hours",
+      "requestReschedule": "{{code}} asked to reschedule inside 24 hours",
+      "requestDetail": "{{title}}. Reason: {{reason}}. Sent for admin review.",
+      "notGiven": "not given",
+      "caughtUp": "All caught up. No attendance, marking or change requests are waiting.",
+      "footer": "Reschedule requests: {{count}}. Late changes are reviewed by the Academy administrator."
+    },
+    "feedback": {
+      "heading": "Recent feedback",
+      "emptyTitle": "No feedback yet",
+      "emptyBody": "Feedback you give with session scores appears here.",
+      "scoreAria": "Score {{score}} out of 100",
+      "finalScore": "Final score",
+      "draftScore": "Draft score"
+    },
+    "timeline": {
+      "heading": "Upcoming sessions",
+      "all": "All sessions",
+      "emptyTitle": "Nothing scheduled",
+      "emptyBody": "Create a session to publish it to the eligible catalogue.",
+      "create": "Create a session"
+    },
+    "statusMix": {
+      "title": "Your sessions by state",
+      "empty": "No sessions yet",
+      "center": "sessions"
+    },
+    "reschedules": {
+      "heading": "Reschedule history",
+      "moved": "{{from}} moved to {{to}}",
+      "notified": "{{count}} learners notified. Reason: {{reason}}"
+    }
+  },
+  "shared": {
+    "booked": "{{confirmed}} of {{capacity}} booked",
+    "waitlisted": "{{count}} waitlisted",
+    "loading": "Loading"
+  },
+  "attendance": {
+    "title": "Attendance and scores",
+    "description": "Record attendance, score with the session rubric and export marks.",
+    "emptyTitle": "No published sessions",
+    "emptyBody": "Publish a session to record attendance for it.",
+    "needs": "Needs attendance",
+    "all": "All sessions",
+    "rowConfirmed": "{{time}} {{label}}. {{count}} confirmed",
+    "rowOutstanding": ", {{count}} attendance outstanding",
+    "correction": {
+      "title": "Correct a final record",
+      "reason": "Reason (recorded in the audit log)",
+      "keep": "Keep as is",
+      "save": "Save correction"
+    },
+    "exportDone": "Exported {{rows}} rows to {{name}}. The export was recorded in the audit log.",
+    "exportFailed": "The export failed. Try again.",
+    "exportBlocked": "Personal data cannot be exported. Only learner IDs and scores can be exported.",
+    "exportMarks": "Export marks (learner ID and score)",
+    "exportPersonal": "Export personal data",
+    "deniedLogged": "This attempt was recorded in the audit log as denied.",
+    "rosterCaption": "Confirmed session roster. Scrolls sideways on small screens.",
+    "learnerId": "Learner ID",
+    "displayName": "Display name",
+    "rsvp": "RSVP",
+    "attendanceCol": "Attendance",
+    "score": "Score",
+    "actions": "Actions",
+    "attendanceFor": "Attendance for {{code}}",
+    "notApplicable": "Not applicable",
+    "pass": "Pass",
+    "belowPass": "Below pass mark",
+    "final": "Final",
+    "draft": "Draft",
+    "absenceNoScore": "No score: absence never passes",
+    "notScored": "Not scored",
+    "editScore": "Edit score",
+    "scoreAction": "Score",
+    "waitlistHeading": "Waitlist roster ({{count}})",
+    "waitlistIntro": "Not booked and not attending. Offered learners hold a reserved seat until their offer ends. Only administrators can change the queue order.",
+    "nobodyWaiting": "Nobody is waiting for this session.",
+    "waitlistCaption": "Offered and waitlisted learners",
+    "place": "Place",
+    "status": "Status",
+    "offer": "Offer",
+    "seatOffered": "Seat offered",
+    "offerUntil": ", until {{date}}",
+    "waitlisted": "Waitlisted",
+    "forbidden": "This roster belongs to another trainer",
+    "loadFailed": "The roster could not be loaded",
+    "marked": "{{code}} marked {{value}}.",
+    "markedRemoved": "{{code}} marked {{value}}. Their score was removed: absence never counts as a pass.",
+    "saveFailed": "Attendance could not be saved. Try again.",
+    "headerDescription": "{{range}}. Rubric out of 100, pass at {{passMark}}.",
+    "sessionDetails": "Session details",
+    "programme": "{{code}}, Program {{programme}}",
+    "cancelledNote": "This session was cancelled. It records no attendance or scores and unlocks nothing for learners.",
+    "earlyNote": "This session has not started yet. In this demonstration you can still record attendance and scores so the walkthrough can continue.",
+    "statConfirmed": "Confirmed learners",
+    "statRecorded": "Attendance recorded",
+    "statOf": " of {{count}}",
+    "statFinals": "Final scores",
+    "statPassed": "Passed",
+    "statAtOrAbove": "At or above {{passMark}}",
+    "noLearnersTitle": "No learners booked yet",
+    "noLearnersBody": "Learners appear here as soon as they book this session.",
+    "confirmedRoster": "Confirmed roster ({{count}})",
+    "correctionDescription": "{{code}} has a final score. Changing attendance to {{value}} is a correction.",
+    "correctionDescriptionRemoves": "{{code}} has a final score. Changing attendance to {{value}} is a correction and removes the score, because absence never passes."
+  },
+  "score": {
+    "rubric": {
+      "preparation": "Preparation",
+      "communication": "Communication",
+      "practical": "Practical application",
+      "professionalism": "Professionalism"
+    },
+    "wholeNumber": "{{label}} must be a whole number from 0 to {{max}}.",
+    "reasonRequired": "This score is final. Give a reason for the correction (at least 5 characters).",
+    "finalSaved": "Final score {{total}}/100 saved. Learner progress updated.",
+    "draftSaved": "Draft score {{total}}/100 saved.",
+    "saveFailed": "The score could not be saved. Try again.",
+    "title": "Score {{code}} {{name}}",
+    "description": "Session rubric out of 100. Demo pass mark {{passMark}}. Attendance: {{attendance}}.",
+    "of": "(of {{max}})",
+    "totalAria": "Total {{total}} out of 100",
+    "pass": "Pass",
+    "belowPass": "Below pass mark",
+    "feedback": "Short feedback",
+    "correctionReason": "Correction reason (required, audited)",
+    "saveDraft": "Save draft",
+    "saveCorrection": "Save correction",
+    "submitFinal": "Submit final score"
+  },
+  "learners": {
+    "title": "Assigned learners",
+    "description": "Learners booked on your sessions. You see their learner ID and display name only.",
+    "search": "Search by learner ID or name",
+    "privacy": "Email, phone and identity data are hidden for trainers.",
+    "noMatchTitle": "No learner matches that search",
+    "noneTitle": "No learners yet",
+    "noMatchBody": "Check the learner ID and try again.",
+    "noneBody": "Learners appear when they book your sessions.",
+    "sectionAria": "{{count}} assigned learners",
+    "caption": "Assigned learners. Scrolls sideways on small screens.",
+    "cols": {
+      "learnerId": "Learner ID",
+      "displayName": "Display name",
+      "latestSession": "Latest session",
+      "booking": "Booking",
+      "attendance": "Attendance",
+      "score": "Session score"
+    },
+    "notRecorded": "Not recorded",
+    "notScored": "Not scored",
+    "pass": "Pass",
+    "belowPass": "Below pass",
+    "draft": "Draft"
+  },
+  "profile": {
+    "title": "Profile",
+    "description": "How learners see you in the session catalogue.",
+    "portrait": "Portrait of {{name}}",
+    "trainerCode": "Trainer {{code}}",
+    "languages": "Languages",
+    "languagesJoin": " and ",
+    "provider": "Provider",
+    "delivered": "Sessions delivered",
+    "approved": "Approved programmes: {{list}}. Programme changes are made by an Academy administrator.",
+    "programme": "Program {{code}} ({{title}})",
+    "fictional": "Fictional trainer profile for this demonstration. Names, bios and providers are not real people or organisations."
+  },
+  "resources": {
+    "title": "Resources",
+    "description": "Rubrics, operating guides and the materials attached to your sessions. Demonstration content.",
+    "photoAlt": "Reading terraces at Qatar National Library",
+    "rubric": "Session rubric",
+    "rubricNote": "Out of 100. Demo pass mark {{passMark}}.",
+    "guides": {
+      "rubric": {
+        "title": "Session rubric guide",
+        "body": "How to award preparation, communication, practical application and professionalism points with evidence."
+      },
+      "attendance": {
+        "title": "Attendance and absence",
+        "body": "Mark pending, attended, late, absent or excused. Absence never becomes a pass, and corrections need a reason."
+      },
+      "reschedule": {
+        "title": "Rescheduling checklist",
+        "body": "Check the affected learner count, give a clear reason and highlight any venue change before you confirm."
+      }
+    },
+    "materials": "Materials on your sessions",
+    "noMaterials": "None of your sessions lists materials yet. Add them when you create or edit a session."
+  }
+}

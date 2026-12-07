@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { StatusPill } from '@/features/academy-mgmt/hub/components/StatusPill'
+import { tr } from '@/i18n/localised'
 import { cn } from '@/lib/utils'
 import type { CredentialView } from '@/services/credentials/lifecycle'
 import { useDownloadCredentialPdf } from '../queries/record.queries'
@@ -25,7 +26,8 @@ export function CredentialCard({
   onRenew?: (code: string) => void
   readOnly?: boolean
 }) {
-  const { t } = useTranslation('record')
+  const { t, i18n } = useTranslation('record')
+  const programmeTitle = tr(credential.programmeTitle, i18n.language)
   const format = useRecordFormat()
   const download = useDownloadCredentialPdf()
   const { lifecycle } = credential
@@ -41,7 +43,7 @@ export function CredentialCard({
       t('credentials.fields.programme'),
       t('common.programmeTitle', {
         code: credential.programmeCode,
-        title: credential.programmeTitle,
+        title: programmeTitle,
       }),
     ],
     [t('credentials.fields.credentialId'), credential.code],
@@ -69,9 +71,7 @@ export function CredentialCard({
             <Award aria-hidden className="size-6" />
           </span>
           <div>
-            <h3 className="font-display text-lg leading-tight text-ink">
-              {credential.programmeTitle}
-            </h3>
+            <h3 className="font-display text-lg leading-tight text-ink">{programmeTitle}</h3>
             {credential.priorCycle ? (
               <p className="text-xs text-muted-foreground">{t('credentials.priorCycle')}</p>
             ) : null}

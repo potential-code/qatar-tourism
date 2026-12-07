@@ -24,19 +24,19 @@ export const AR_CURRICULUM: Readonly<Record<string, string>> = {
   'Greet, ask a useful question, listen and offer a clear next step.':
     'رحّب بالزائر، واطرح سؤالًا مفيدًا، وأنصت جيدًا، ثم اقترح خطوة تالية واضحة.',
   'Understanding visitor needs': 'فهم احتياجات الزائر',
-  'Branching scenario with a family choosing an activity.': 'سيناريو متفرّع لعائلة تختار نشاطًا.',
+  'Branching scenario with a family choosing an activity.': 'سيناريو متفرّع عن عائلة تختار نشاطًا.',
   'Clear and inclusive communication': 'تواصل واضح وشامل',
   'Plain language, accessibility preferences and checking understanding.':
     'لغة مبسّطة، ومراعاة احتياجات الوصول، والتأكد من الفهم.',
   'Recovering a difficult service moment': 'تدارك موقف خدمة صعب',
   'A disappointed visitor faces a changed booking. Practise acknowledgement, options and escalation.':
-    'زائر منزعج بسبب تغيّر حجزه. تدرّب على الإقرار بالموقف وتقديم الخيارات والتصعيد.',
+    'زائر مستاء بسبب تغيّر حجزه. تدرّب على الإقرار بالموقف وتقديم الخيارات والتصعيد.',
   'Planning a helpful visitor response': 'التخطيط لاستجابة مفيدة للزائر',
   'One-page checklist with a short written response.':
     'قائمة مراجعة من صفحة واحدة مع ردّ كتابي قصير.',
   'Delivering service in practice': 'تقديم الخدمة عمليًا',
   'Role-play in pairs, feedback, attendance and scored demonstration.':
-    'لعب أدوار ثنائي، وملاحظات، وحضور، وتطبيق عملي مُقيَّم.',
+    'لعب أدوار في ثنائيات، وملاحظات، وحضور، وتطبيق عملي مُقيَّم.',
   'Telling a concise destination story': 'سرد قصة موجزة عن الوجهة',
   'Program C sample overview with a fictional story-planning worksheet.':
     'نظرة عامة على نموذج البرنامج C مع ورقة عمل افتراضية لتخطيط القصة.',
@@ -49,12 +49,12 @@ export const AR_CURRICULUM: Readonly<Record<string, string>> = {
     'فيديو مع ترجمة نصية ونص مكتوب؛ يكتمل عند مشاهدة 90 بالمئة.',
   'Three choices, feedback and retry; package reports completion and score.':
     'ثلاثة خيارات مع ملاحظات وإعادة المحاولة؛ تُبلِّغ الحزمة عن الإكمال والدرجة.',
-  'Add three formative questions.': 'ثلاثة أسئلة تكوينية.',
+  'Add three formative questions.': 'أضِف ثلاثة أسئلة تكوينية.',
   'Minimum 80 percent on module quiz.': 'الحد الأدنى 80 بالمئة في اختبار الوحدة.',
   'B uses a 100–150 word task; A develops it into the practical assignment.':
     'يستخدم البرنامج B مهمة من 100 إلى 150 كلمة، ويطوّرها البرنامج A إلى المهمة العملية.',
   'Role-play in pairs, feedback, attendance and scored demonstration. A only.':
-    'لعب أدوار ثنائي، وملاحظات، وحضور، وتطبيق عملي مُقيَّم. للبرنامج A فقط.',
+    'لعب أدوار في ثنائيات، وملاحظات، وحضور، وتطبيق عملي مُقيَّم. للبرنامج A فقط.',
   'No claim of a fully built third programme.': 'لا يُقصد به برنامج ثالث مكتمل البناء.',
   // Package labels
   'Captioned video with transcript': 'فيديو مترجم نصيًا مع النص المكتوب',
@@ -63,13 +63,13 @@ export const AR_CURRICULUM: Readonly<Record<string, string>> = {
   'Branching HTML preview (not a verified SCORM package)':
     'معاينة HTML متفرّعة (ليست حزمة SCORM موثّقة)',
   // Programmes
-  'Tourism Service Professional': 'محترف خدمة السياحة',
+  'Tourism Service Professional': 'محترف الخدمة السياحية',
   'Service professionals who want a structured, certified route.':
     'محترفو الخدمة الراغبون في مسار منظّم ومعتمد.',
   'Build service skills through self-paced learning, guided practice and trainer-led sessions. Complete assessments and a practical assignment to earn a demonstration certificate.':
     'نمِّ مهارات الخدمة عبر التعلّم الذاتي والتدريب الموجَّه وجلسات المدرّب. أكمل التقييمات والمهمة العملية لتحصل على شهادة تجريبية.',
   'Two levels • Hybrid • Approximately 4 hours • Certification track':
-    'مستويان • مدمج • نحو 4 ساعات • مسار الشهادة',
+    'مستويان • مدمج • نحو 4 ساعات • مسار الاعتماد',
   'Approximately 4 hours': 'نحو 4 ساعات',
   Hybrid: 'مدمج',
   'Join Program A': 'انضم إلى البرنامج A',
@@ -94,23 +94,23 @@ export const AR_CURRICULUM: Readonly<Record<string, string>> = {
   'Sample overview': 'نظرة عامة نموذجية',
   'Explore sample programme': 'استكشف البرنامج النموذجي',
   // Paths
-  'B Hotel guest services': 'ب: خدمات ضيوف الفنادق',
+  'B Hotel guest services': 'البرنامج B: خدمات ضيوف الفنادق',
   'C01, C02, C03 and C05 with a complaint role-play, then the post-assessment.':
-    'الدروس C01 وC02 وC03 وC05 مع لعب أدوار لشكوى، ثم التقييم البعدي.',
-  'B Transport services': 'ب: خدمات النقل',
+    'الوحدات C01 وC02 وC03 وC05 مع لعب أدوار لشكوى، ثم التقييم البعدي.',
+  'B Transport services': 'البرنامج B: خدمات النقل',
   'C01, C03, C02 with a transport context and C05, with a directions role-play, then the post-assessment.':
-    'الدروس C01 وC03 وC02 (بسياق النقل) وC05 مع لعب أدوار للإرشاد إلى الاتجاهات، ثم التقييم البعدي.',
-  'B General visitor service': 'ب: خدمة الزوّار العامة',
+    'الوحدات C01 وC03 وC02 (بسياق النقل) وC05 مع لعب أدوار للإرشاد إلى الاتجاهات، ثم التقييم البعدي.',
+  'B General visitor service': 'البرنامج B: خدمة الزوّار العامة',
   'General C01–C03 and C05 with a practice scenario of the learner’s choice, then the post-assessment.':
-    'الدروس C01 إلى C03 وC05 مع سيناريو تدريبي يختاره المتعلّم، ثم التقييم البعدي.',
-  'A Professional pathway': 'أ: المسار المهني',
+    'الوحدات العامة C01 إلى C03 وC05 مع سيناريو تدريبي يختاره المتعلّم، ثم التقييم البعدي.',
+  'A Professional pathway': 'البرنامج A: المسار المهني',
   'Foundation units, practice, trainer session, assignment and post-assessment (C01–C06 plus all A assessments and the practical assignment).':
-    'وحدات تأسيسية وتدريب وجلسة مع المدرّب ومهمة وتقييم بعدي (الدروس C01 إلى C06 وجميع تقييمات البرنامج A والمهمة العملية).',
-  'C Destination storytelling preview': 'ج: معاينة سرد قصص الوجهات',
+    'وحدات تأسيسية وتدريب وجلسة مع المدرّب ومهمة وتقييم بعدي (الوحدات C01 إلى C06 وجميع تقييمات البرنامج A والمهمة العملية).',
+  'C Destination storytelling preview': 'البرنامج C: معاينة سرد قصص الوجهات',
   'Illustrative sample: the C07 preview and story-planning worksheet.':
     'نموذج توضيحي: معاينة C07 وورقة عمل تخطيط القصة.',
   // Path items, stages, notes
-  'Pre-assessment (baseline)': 'التقييم القبلي (خط الأساس)',
+  'Pre-assessment (baseline)': 'التقييم القبلي (الأساسي)',
   'Post-assessment': 'التقييم البعدي',
   'Final assessment': 'التقييم النهائي',
   'Foundation quiz': 'اختبار التأسيس',
@@ -130,9 +130,9 @@ export const AR_CURRICULUM: Readonly<Record<string, string>> = {
   'Visitor service response plan': 'خطة الاستجابة لخدمة الزائر',
   'Short visitor response': 'ردّ قصير على زائر',
   'Prepare a 300–500 word response plan for a visitor whose booked experience has changed. Include discovery questions, two feasible options, an escalation path and a follow-up message. Alternatively upload a two-minute fictional role-play.':
-    'أعدّ خطة استجابة من 300 إلى 500 كلمة لزائر تغيّرت تجربته المحجوزة. ضمّنها أسئلة استكشافية وخيارين ممكنين ومسار تصعيد ورسالة متابعة. ويمكنك بدلًا من ذلك رفع لعب أدوار افتراضي مدته دقيقتان.',
+    'أعدّ خطة استجابة من 300 إلى 500 كلمة لزائر تغيّرت تجربته المحجوزة. ضمّنها أسئلة استكشافية وخيارين ممكنين ومسار تصعيد ورسالة متابعة. ويمكنك بدلًا من ذلك رفع تسجيل للعب أدوار افتراضي مدته دقيقتان.',
   'Write a 100–150 word response to a fictional visitor whose plans have changed. Acknowledge the change, ask one useful question and offer a clear next step.':
-    'اكتب ردًّا من 100 إلى 150 كلمة لزائر افتراضي تغيّرت خططه. أقرّ بالتغيير، واطرح سؤالًا مفيدًا واحدًا، وقدّم خطوة تالية واضحة.',
+    'اكتب ردًّا من 100 إلى 150 كلمة على زائر افتراضي تغيّرت خططه. أقرّ بالتغيير، واطرح سؤالًا مفيدًا واحدًا، وقدّم خطوة تالية واضحة.',
   // C01 video script and scenes
   'A helpful welcome begins with attention. Greet the visitor, introduce yourself and ask what they need today. Listen before suggesting an option. If the request is unclear, ask one short follow-up question. Offer information you can verify and explain the next step in plain language. Before the conversation ends, check that the visitor knows what to do next. A confident service experience is built through clarity, respect and follow-through.':
     'يبدأ الترحيب المفيد بالانتباه. رحّب بالزائر، وعرِّف بنفسك، واسأله عمّا يحتاجه اليوم. أنصت قبل أن تقترح أي خيار. وإذا لم يكن الطلب واضحًا فاطرح سؤال متابعة قصيرًا. قدِّم معلومات يمكنك التحقق منها، واشرح الخطوة التالية بلغة بسيطة. وقبل أن ينتهي الحديث، تأكّد من أن الزائر يعرف ما عليه فعله. وتُبنى تجربة الخدمة الواثقة على الوضوح والاحترام والمتابعة.',
@@ -150,7 +150,7 @@ export const AR_CURRICULUM: Readonly<Record<string, string>> = {
   'Recover service': 'تدارك الخدمة',
   'Protect information': 'حماية المعلومات',
   // Stage and action labels generated by the progress rules and journey read model
-  Certification: 'الشهادة',
+  Certification: 'الاعتماد',
   'Level 1: Foundation learning': 'المستوى 1: التعلّم التأسيسي',
   'Level 1: AI practice': 'المستوى 1: التدريب بالذكاء الاصطناعي',
   'Level 2: Trainer-led application': 'المستوى 2: التطبيق مع المدرّب',
@@ -220,7 +220,7 @@ export const AR_CURRICULUM: Readonly<Record<string, string>> = {
   'A guided museum visit': 'جولة إرشادية في المتحف',
   'A 75-minute family tour with step-free access, starting in 20 minutes. Availability confirmed with the venue desk.':
     'جولة عائلية مدتها 75 دقيقة بوصول بلا درج، تبدأ بعد 20 دقيقة. تم تأكيد التوفر مع مكتب الموقع.',
-  'A short dhow cruise': 'رحلة قصيرة بالقارب الشراعي',
+  'A short dhow cruise': 'رحلة قصيرة على متن قارب داو تقليدي',
   'A 60-minute bay cruise with seats held until 15:00. Boarding ramp available. Availability confirmed with the operator.':
     'رحلة بحرية في الخليج مدتها 60 دقيقة، والمقاعد محجوزة حتى الساعة 15:00. يتوفر منحدر للصعود. تم تأكيد التوفر مع المشغّل.',
   'Confirm the booking, give the meeting point and time, and check they know what to do next':
@@ -232,7 +232,7 @@ export const AR_CURRICULUM: Readonly<Record<string, string>> = {
     'ما زال على العائلة أن تكتشف الخطوة التالية بمفردها. جرّب تأكيدها معهم.',
   'A visitor looks unsure after your directions. What is the best way to check understanding?':
     'يبدو الزائر غير متأكد بعد إرشاداتك. ما أفضل طريقة للتحقق من فهمه؟',
-  'Ask "Is that clear?" and move on': 'اسأل «هل هذا واضح؟» ثم انتقل إلى غيره',
+  'Ask "Is that clear?" and move on': 'اسأل «هل هذا واضح؟» ثم تابع',
   'Invite them to repeat the key step back to you': 'اطلب منهم إعادة الخطوة الأساسية على مسامعك',
   'Repeat the directions faster': 'كرّر الإرشادات بسرعة أكبر',
   'Inviting a short repeat-back confirms the key step without putting the visitor on the spot.':
@@ -264,13 +264,14 @@ export const AR_CURRICULUM: Readonly<Record<string, string>> = {
   'Acknowledge the change and its impact on the visitor': 'أقرّ بالتغيير وأثره على الزائر',
   'Ask one or two discovery questions about time and priorities':
     'اطرح سؤالًا أو سؤالين استكشافيين عن الوقت والأولويات',
-  'Verify availability before offering anything': 'تحقق من التوفر قبل أن تعرض أي شيء',
+  'Verify availability before offering anything': 'تحقّق من التوفر قبل أن تعرض أي شيء',
   'Offer two feasible, confirmed options': 'اعرض خيارين ممكنين ومؤكَّدين',
-  'Know when and to whom you escalate': 'اعرف متى تصعّد الأمر ولمن',
-  'Confirm the next step and a follow-up message': 'أكّد الخطوة التالية وأرسل رسالة متابعة',
+  'Know when and to whom you escalate': 'اعرف متى تصعّد الأمر وإلى مَن',
+  'Confirm the next step and a follow-up message': 'أكّد الخطوة التالية ورسالة المتابعة',
   'Choose one place and one visitor you are speaking to.':
     'اختر مكانًا واحدًا وزائرًا واحدًا تتحدث إليه.',
-  'Pick a single memorable detail and why it matters.': 'اختر تفصيلًا واحدًا لا يُنسى ولماذا هو مهم.',
+  'Pick a single memorable detail and why it matters.':
+    'اختر تفصيلًا واحدًا لا يُنسى، ووضّح سبب أهميته.',
   'Close with a clear suggestion of what to see next.':
     'اختم باقتراح واضح لما يمكن زيارته بعد ذلك.',
   'Simulated AI practice': 'تدريب محاكى بالذكاء الاصطناعي',

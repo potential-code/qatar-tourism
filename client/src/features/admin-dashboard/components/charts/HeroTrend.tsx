@@ -1,13 +1,19 @@
+import { useTranslation } from 'react-i18next'
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts'
+import { useChartDirection } from '@/components/data/charts'
+import { useLocale } from '@/lib/format/useLocale'
 
 /**
  * New registrations per week, drawn in white on the teal hero. A plain recharts area because the
  * kit's charts take series colours, which would vanish on the hero's teal surface.
  */
 export function HeroTrend({ data }: { data: readonly { key: string; value: number }[] }) {
+  const { t } = useTranslation('admin')
+  const locale = useLocale()
+  const dir = useChartDirection()
   const points = data.map((d) => ({
     ...d,
-    label: new Intl.DateTimeFormat('en-GB', {
+    label: new Intl.DateTimeFormat(locale, {
       day: 'numeric',
       month: 'short',
       timeZone: 'UTC',
@@ -29,12 +35,12 @@ export function HeroTrend({ data }: { data: readonly { key: string; value: numbe
               <stop offset="100%" stopColor="white" stopOpacity={0} />
             </linearGradient>
           </defs>
-          <XAxis dataKey="label" hide />
+          <XAxis dataKey="label" hide {...dir.categoryXAxis} />
           <Tooltip
             cursor={{ stroke: 'rgb(255 255 255 / 0.4)' }}
             contentStyle={{ borderRadius: 12, border: 'none', fontSize: 12 }}
-            formatter={(value) => [`${value} new learners`, 'Week of']}
-            labelFormatter={(label) => `Week of ${label}`}
+            formatter={(value) => [t('kpi.trendValue', { value }), t('kpi.trendWeekOf')]}
+            labelFormatter={(label) => t('kpi.trendLabel', { label })}
           />
           <Area
             type="monotone"

@@ -2,6 +2,7 @@ import { RefreshCw, TriangleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
+import { errorText } from '@/features/learning/utils/errorText'
 import { ApiError } from '@/lib/api-error'
 
 /** Error state with the API's message and a retry (CONVENTIONS: every data view has one). */
@@ -15,7 +16,7 @@ export function LoadError({
   title?: string
 }) {
   const { t } = useTranslation('learner')
-  const message = error instanceof ApiError ? error.message : t('learning.error.generic')
+  const message = error instanceof ApiError ? errorText(error.message) : t('learning.error.generic')
   return (
     <div role="alert" className="rounded-xl border border-destructive/20 bg-white">
       <EmptyState

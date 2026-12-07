@@ -1,16 +1,22 @@
 import { ChevronDown, Mail, Smartphone } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { tr } from '@/i18n/localised'
 import { qatarDateTime } from '@/lib/format/qatar-time'
 import type { LogRow } from '../types'
 import { DeliveryStateBadge } from './DeliveryStateBadge'
 
-const KIND_LABEL: Record<string, string> = {
-  session_rescheduled: 'Session rescheduled',
-  session_cancelled: 'Session cancelled',
-  session_waitlist_update: 'Waitlist update',
-  waitlist_promoted: 'Waitlist seat confirmed',
-}
+const KINDS = [
+  'session_rescheduled',
+  'session_cancelled',
+  'session_waitlist_update',
+  'waitlist_promoted',
+] as const
+type Kind = (typeof KINDS)[number]
+const isKind = (kind: string): kind is Kind => (KINDS as readonly string[]).includes(kind)
+
+const COLUMNS = ['learnerId', 'displayName', 'channel', 'deliveryState', 'read'] as const
 
 /** One event (one event ID) and every message it produced, per learner and channel. */
 export function NotificationEventCard({
@@ -22,6 +28,8 @@ export function NotificationEventCard({
   rows: LogRow[]
   defaultOpen?: boolean
 }) {
+  const { t, i18n } = useTranslation('notifications')
+  const lang = i18n.language
   const first = rows[0] as LogRow
   const learners = new Set(rows.map((r) => r.learnerCode)).size
   const emails = rows.filter((r) => r.channel === 'email').length
@@ -32,17 +40,19 @@ export function NotificationEventCard({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="outline" className="border-maroon/20 text-maroon-deep">
-              {KIND_LABEL[first.kind] ?? first.kind}
+              {isKind(first.kind) ? t(`kind.${first.kind}`) : first.kind}
             </Badge>
             <span className="text-xs text-muted-foreground">
               {first.sessionCode}, {qatarDateTime(first.createdAt)}
             </span>
           </div>
-          <p className="mt-1 font-medium text-ink">{first.sessionTitle}</p>
-          <p className="truncate text-xs text-muted-foreground">Event {eventId}</p>
+          <p className="mt-1 font-medium text-ink">{tr(first.sessionTitle, lang)}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {t('event.label', { id: eventId })}
+          </p>
         </div>
         <div className="flex items-center gap-4 text-sm text-ink-soft">
-          <span>{learners} learners</span>
+          <span>{t('event.learners', { count: learners })}</span>
           <span className="inline-flex items-center gap-1">
             <Smartphone aria-hidden className="size-4" /> {inApp}
           </span>
@@ -57,19 +67,20 @@ export function NotificationEventCard({
       </CollapsibleTrigger>
       <CollapsibleContent>
         <div className="border-t px-4 py-3 md:px-5">
-          <p className="text-xs text-muted-foreground">
-            Example message. Each learner receives it with their own name.
-          </p>
-          <p className="mt-1 text-sm font-medium text-ink">{first.subject}</p>
-          <p className="mt-1 text-sm text-ink-soft">{first.body}</p>
+          <p className="text-xs text-muted-foreground">{t('event.example')}</p>
+          <p className="mt-1 text-sm font-medium text-ink">{tr(first.subject, lang)}</p>
+          <p className="mt-1 text-sm text-ink-soft">{tr(first.body, lang)}</p>
         </div>
-        <section className="overflow-x-auto border-t" aria-label={`Messages for event ${eventId}`}>
+        <section
+          className="overflow-x-auto border-t"
+          aria-label={t('event.messagesFor', { id: eventId })}
+        >
           <table className="w-full min-w-[560px] text-sm">
             <thead className="bg-sand text-xs text-muted-foreground">
               <tr>
-                {['Learner ID', 'Display name', 'Channel', 'Delivery state', 'Read'].map((h) => (
+                {COLUMNS.map((h) => (
                   <th key={h} scope="col" className="px-4 py-2 text-start font-medium">
-                    {h}
+                    {t(`event.columns.${h}`)}
                   </th>
                 ))}
               </tr>
@@ -84,13 +95,19 @@ export function NotificationEventCard({
                 .map((r) => (
                   <tr key={r.id}>
                     <td className="px-4 py-2 font-medium tabular-nums">{r.learnerCode}</td>
-                    <td className="px-4 py-2">{r.recipientName}</td>
-                    <td className="px-4 py-2">{r.channel === 'email' ? 'Demo email' : 'In-app'}</td>
+                    <td className="px-4 py-2">{tr(r.recipientName, lang)}</td>
+                    <td className="px-4 py-2">
+                      {r.channel === 'email' ? t('event.channelEmail') : t('event.channelInApp')}
+                    </td>
                     <td className="px-4 py-2">
                       <DeliveryStateBadge state={r.state} channel={r.channel} />
                     </td>
                     <td className="px-4 py-2 text-muted-foreground">
-                      {r.channel === 'in_app' ? (r.readAt ? 'Read' : 'Unread') : 'Not applicable'}
+                      {r.channel === 'in_app'
+                        ? r.readAt
+                          ? t('event.read')
+                          : t('event.unread')
+                        : t('event.notApplicable')}
                     </td>
                   </tr>
                 ))}

@@ -1,5 +1,6 @@
 import { ArrowUp, Loader2 } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 
@@ -11,6 +12,7 @@ export function Composer({
   onSend: (text: string) => void
   pending: boolean
 }) {
+  const { t } = useTranslation('analytics')
   const [text, setText] = useState('')
   const submit = () => {
     if (!text.trim() || pending) return
@@ -26,7 +28,7 @@ export function Composer({
       }}
     >
       <label htmlFor="ai-question" className="sr-only">
-        Ask a question about the Academy data
+        {t('composer.label')}
       </label>
       <Textarea
         id="ai-question"
@@ -40,13 +42,13 @@ export function Composer({
           }
         }}
         rows={2}
-        placeholder="Ask about enrolments, completion, improvement, marking, attendance or certification"
+        placeholder={t('composer.placeholder')}
         className="min-h-20 resize-none rounded-xl bg-white pe-14 text-sm"
       />
       <Button
         type="submit"
         size="icon"
-        aria-label="Send question"
+        aria-label={t('composer.send')}
         disabled={pending || !text.trim()}
         className="absolute end-3 bottom-3 size-9"
       >

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -10,6 +11,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { useLocale } from '@/lib/format/useLocale'
 import { Field } from '../../hub/components/Field'
 import type { ApprovalRow } from '../queries/approvals.queries'
 
@@ -29,6 +31,8 @@ export function ApproveDialog({
   onCancel: () => void
   onConfirm: (input: { reason?: string; recognisedAmount?: number }) => void
 }) {
+  const { t } = useTranslation('mgmt')
+  const locale = useLocale()
   const [note, setNote] = useState('')
   const [amount, setAmount] = useState('')
   useEffect(() => {
@@ -46,12 +50,12 @@ export function ApproveDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl font-normal">
-            Approve {request?.code}
+            {t('approvals.approveDialog.title', { code: request?.code ?? '' })}
           </DialogTitle>
           <DialogDescription>
             {certificate
-              ? 'Confirm the evidence and the CPD recognised. The learner is told, and the decision is audited with your name and the time.'
-              : 'The learner is enrolled in the programme. If the request names a session, approval does not bypass capacity: a full session puts the learner on its waitlist.'}
+              ? t('approvals.approveDialog.certificateDescription')
+              : t('approvals.approveDialog.enrolmentDescription')}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -68,8 +72,11 @@ export function ApproveDialog({
           {certificate ? (
             <Field
               id="recognised-amount"
-              label={`Recognised CPD (${request?.unit ?? 'hours'}), claimed ${request?.claimedAmount ?? ''}`}
-              error={invalid ? 'Enter an amount above zero' : null}
+              label={t('approvals.approveDialog.recognisedLabel', {
+                unit: t(`approvals.approveDialog.units.${request?.unit ?? 'hours'}`),
+                claimed: request?.claimedAmount?.toLocaleString(locale) ?? '',
+              })}
+              error={invalid ? t('approvals.approveDialog.amountError') : null}
             >
               <Input
                 id="recognised-amount"
@@ -82,7 +89,7 @@ export function ApproveDialog({
               />
             </Field>
           ) : null}
-          <Field id="approve-note" label="Note (optional, recorded in the audit trail)">
+          <Field id="approve-note" label={t('approvals.approveDialog.noteLabel')}>
             <Textarea
               id="approve-note"
               value={note}
@@ -93,10 +100,10 @@ export function ApproveDialog({
           </Field>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onCancel} disabled={pending}>
-              Cancel
+              {t('approvals.approveDialog.cancel')}
             </Button>
             <Button type="submit" disabled={pending || invalid}>
-              {pending ? 'Saving' : 'Approve'}
+              {pending ? t('approvals.approveDialog.saving') : t('approvals.approveDialog.approve')}
             </Button>
           </DialogFooter>
         </form>

@@ -45,7 +45,7 @@ export function VoiceComposer({
   onSampleUsed,
 }: VoiceComposerProps) {
   const reduce = useReducedMotion()
-  const { t } = useTranslation('learner')
+  const { t, i18n } = useTranslation('learner')
   const mic = useMicrophone()
   const speech = useSpeechRecognition()
   const [stage, setStage] = useState<Stage>(mic.permission === 'granted' ? 'ready' : 'intro')
@@ -146,6 +146,9 @@ export function VoiceComposer({
             <div className="grid flex-1 gap-1">
               <p className="font-medium text-ink">{t('roleplay.voice.introTitle')}</p>
               <p className="text-sm text-muted-foreground">{t('roleplay.voice.introBody')}</p>
+              {i18n.language === 'ar' ? (
+                <p className="text-sm text-muted-foreground">{t('roleplay.voice.languageNote')}</p>
+              ) : null}
             </div>
             <div className="flex flex-wrap gap-2">
               <Button onClick={allow}>{t('roleplay.voice.allow')}</Button>

@@ -1,6 +1,7 @@
 import type { CredentialLifecycle } from '@shared/constants/enums'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -13,6 +14,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { LIFECYCLE_TONE } from '@/features/learner-record/utils/status'
+import { tr } from '@/i18n/localised'
 import { ApiError } from '@/lib/api-error'
 import type { ValidityFilter } from '@/services/cpd.service'
 import type { CredentialView } from '@/services/credentials/lifecycle'
@@ -28,6 +30,7 @@ import {
   useRevokeCredential,
 } from '../queries/certificates-admin.queries'
 
+/** English lifecycle labels (keys of the filter); screens show `certs.lifecycle.*`. */
 export const LIFECYCLE_LABEL: Record<CredentialLifecycle, string> = {
   active: 'Active',
   expiring_soon: 'Expiring soon',
@@ -39,6 +42,7 @@ export const LIFECYCLE_LABEL: Record<CredentialLifecycle, string> = {
 const PAGE = 25
 
 export function IssuedTab() {
+  const { t } = useTranslation('integrations')
   const [validity, setValidity] = useState<ValidityFilter>('all')
   const [search, setSearch] = useState('')
   const [shown, setShown] = useState(PAGE)
@@ -52,7 +56,7 @@ export function IssuedTab() {
   const rows = query.data?.items ?? []
   const options = (['all', ...Object.keys(LIFECYCLE_LABEL)] as ValidityFilter[]).map((v) => ({
     value: v,
-    label: `${v === 'all' ? 'All credentials' : LIFECYCLE_LABEL[v]}${counts ? ` (${counts[v]})` : ''}`,
+    label: `${v === 'all' ? t('certs.issued.allCredentials') : t(`certs.lifecycle.${v}`)}${counts ? ` (${counts[v]})` : ''}`,
   }))
 
   const act = async (reason: string) => {
@@ -62,25 +66,25 @@ export function IssuedTab() {
       else await reissue.mutateAsync({ code: dialog.code, reason })
       toast.success(
         dialog.kind === 'revoke'
-          ? `${dialog.code} revoked. The learner keeps the record; the CRM event log was updated.`
-          : `${dialog.code} reissued as a new credential.`,
+          ? t('certs.issued.revokedToast', { code: dialog.code })
+          : t('certs.issued.reissuedToast', { code: dialog.code }),
       )
       setDialog(null)
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : 'The change could not be saved')
+      toast.error(error instanceof ApiError ? error.message : t('certs.issued.saveFailed'))
     }
   }
 
   return (
     <Panel
-      title="Issued credentials"
-      description="Every Program A credential with its validity today. Status is derived from expiry and the demo clock."
+      title={t('certs.issued.title')}
+      description={t('certs.issued.description')}
       bodyClassName="grid gap-4 p-0"
     >
       <div className="flex flex-wrap items-end gap-3 px-6 pt-5">
         <div className="grid gap-1.5">
           <label htmlFor="issued-validity" className="text-sm font-medium">
-            Validity
+            {t('certs.issued.validity')}
           </label>
           <OptionSelect
             id="issued-validity"
@@ -95,7 +99,7 @@ export function IssuedTab() {
         </div>
         <div className="grid gap-1.5">
           <label htmlFor="issued-search" className="text-sm font-medium">
-            Search
+            {t('certs.issued.search')}
           </label>
           <Input
             id="issued-search"
@@ -104,12 +108,12 @@ export function IssuedTab() {
               setSearch(e.target.value)
               setShown(PAGE)
             }}
-            placeholder="Learner, LRN-0042 or credential ID"
+            placeholder={t('certs.issued.searchPlaceholder')}
             className="w-72 max-w-full"
           />
         </div>
         <p className="ms-auto text-sm text-muted-foreground" role="status">
-          {rows.length} credential{rows.length === 1 ? '' : 's'}
+          {t('certs.issued.count', { count: rows.length })}
         </p>
       </div>
       {query.isPending ? (
@@ -118,20 +122,20 @@ export function IssuedTab() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Credential</TableHead>
-              <TableHead>Learner</TableHead>
-              <TableHead>Issued</TableHead>
-              <TableHead>Expires</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Links</TableHead>
-              <TableHead className="text-end">Actions</TableHead>
+              <TableHead>{t('certs.columns.credential')}</TableHead>
+              <TableHead>{t('certs.columns.learner')}</TableHead>
+              <TableHead>{t('certs.columns.issued')}</TableHead>
+              <TableHead>{t('certs.columns.expires')}</TableHead>
+              <TableHead>{t('certs.columns.status')}</TableHead>
+              <TableHead>{t('certs.columns.links')}</TableHead>
+              <TableHead className="text-end">{t('certs.columns.actions')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
-                  No credentials match these filters.
+                  {t('certs.issued.empty')}
                 </TableCell>
               </TableRow>
             ) : (
@@ -143,20 +147,24 @@ export function IssuedTab() {
       {rows.length > shown ? (
         <div className="px-6 pb-5">
           <Button variant="outline" onClick={() => setShown((n) => n + PAGE)}>
-            Show more ({rows.length - shown} remaining)
+            {t('certs.issued.showMore', { count: rows.length - shown })}
           </Button>
         </div>
       ) : null}
       <ReasonDialog
         open={dialog !== null}
         onOpenChange={(open) => !open && setDialog(null)}
-        title={dialog?.kind === 'revoke' ? 'Revoke credential' : 'Reissue credential'}
+        title={
+          dialog?.kind === 'revoke' ? t('certs.issued.revokeTitle') : t('certs.issued.reissueTitle')
+        }
         description={
           dialog?.kind === 'revoke'
-            ? `Revoking ${dialog.code} marks it Revoked. The record is kept.`
-            : `Reissuing ${dialog?.code} creates a new credential with a fresh validity period.`
+            ? t('certs.issued.revokeDescription', { code: dialog.code })
+            : t('certs.issued.reissueDescription', { code: dialog?.code ?? '' })
         }
-        confirmLabel={dialog?.kind === 'revoke' ? 'Revoke' : 'Reissue'}
+        confirmLabel={
+          dialog?.kind === 'revoke' ? t('certs.issued.revoke') : t('certs.issued.reissue')
+        }
         destructive={dialog?.kind === 'revoke'}
         pending={revoke.isPending || reissue.isPending}
         onConfirm={(reason) => void act(reason)}
@@ -172,16 +180,19 @@ function IssuedRow({
   c: CredentialView
   onAction: (action: { kind: 'revoke' | 'reissue'; code: string }) => void
 }) {
+  const { t, i18n } = useTranslation('integrations')
   return (
     <TableRow>
       <TableCell className="font-medium whitespace-nowrap">
         {c.code}
         {c.priorCycle ? (
-          <span className="block text-xs font-normal text-muted-foreground">Prior cycle</span>
+          <span className="block text-xs font-normal text-muted-foreground">
+            {t('certs.issued.priorCycle')}
+          </span>
         ) : null}
       </TableCell>
       <TableCell className="min-w-44">
-        {c.learnerName}
+        {tr(c.learnerName, i18n.language)}
         <span className="block text-xs text-muted-foreground">{c.learnerDisplayId}</span>
       </TableCell>
       <TableCell className="whitespace-nowrap">{qDate(c.issuedAt)}</TableCell>
@@ -191,20 +202,28 @@ function IssuedRow({
         (c.lifecycle === 'expiring_soon' || c.lifecycle === 'expired') ? (
           <span className="block text-xs text-muted-foreground">
             {c.daysToExpiry >= 0
-              ? `${c.daysToExpiry} days left`
-              : `${Math.abs(c.daysToExpiry)} days ago`}
+              ? t('certs.issued.daysLeft', { count: c.daysToExpiry })
+              : t('certs.issued.daysAgo', { count: Math.abs(c.daysToExpiry) })}
           </span>
         ) : null}
       </TableCell>
       <TableCell>
-        <StatusPill tone={LIFECYCLE_TONE[c.lifecycle]}>{LIFECYCLE_LABEL[c.lifecycle]}</StatusPill>
+        <StatusPill tone={LIFECYCLE_TONE[c.lifecycle]}>
+          {t(`certs.lifecycle.${c.lifecycle}`)}
+        </StatusPill>
       </TableCell>
       <TableCell className="text-xs text-muted-foreground">
-        {c.supersedesCode ? <span className="block">Renews {c.supersedesCode}</span> : null}
-        {c.supersededByCode ? (
-          <span className="block">Replaced by {c.supersededByCode}</span>
+        {c.supersedesCode ? (
+          <span className="block">{t('certs.issued.renews', { code: c.supersedesCode })}</span>
         ) : null}
-        {c.revokeReason ? <span className="block max-w-48">{c.revokeReason}</span> : null}
+        {c.supersededByCode ? (
+          <span className="block">
+            {t('certs.issued.replacedBy', { code: c.supersededByCode })}
+          </span>
+        ) : null}
+        {c.revokeReason ? (
+          <span className="block max-w-48">{tr(c.revokeReason, i18n.language)}</span>
+        ) : null}
       </TableCell>
       <TableCell className="text-end whitespace-nowrap">
         {c.lifecycle === 'revoked' ? (
@@ -213,7 +232,7 @@ function IssuedRow({
             variant="outline"
             onClick={() => onAction({ kind: 'reissue', code: c.code })}
           >
-            Reissue
+            {t('certs.issued.reissue')}
           </Button>
         ) : c.lifecycle !== 'superseded' ? (
           <Button
@@ -221,7 +240,7 @@ function IssuedRow({
             variant="ghost"
             onClick={() => onAction({ kind: 'revoke', code: c.code })}
           >
-            Revoke
+            {t('certs.issued.revoke')}
           </Button>
         ) : null}
       </TableCell>

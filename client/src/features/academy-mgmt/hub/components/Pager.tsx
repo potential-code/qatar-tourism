@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -7,8 +8,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { countNoun } from '@/lib/format/labels'
+import { useLocale } from '@/lib/format/useLocale'
 
-/** Pagination footer: 25 by default, 50 and 100 on request (brief §13). */
+/**
+ * Pagination footer: 25 by default, 50 and 100 on request (brief §13). `noun` is the English
+ * plural ("records", "accounts"); a `common:nouns` key is shown with its Arabic plural form.
+ */
 export function Pager({
   page,
   pageSize,
@@ -24,20 +30,26 @@ export function Pager({
   onPageSize: (size: number) => void
   noun?: string
 }) {
+  const { t } = useTranslation()
+  const locale = useLocale()
   const pages = Math.max(1, Math.ceil(total / pageSize))
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1
   const to = Math.min(total, page * pageSize)
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 px-6 py-3 text-sm">
       <p className="text-muted-foreground" aria-live="polite">
-        {from.toLocaleString('en-GB')} to {to.toLocaleString('en-GB')} of{' '}
-        {total.toLocaleString('en-GB')} {noun}
+        {t('pagination.range', {
+          from: from.toLocaleString(locale),
+          to: to.toLocaleString(locale),
+          total: total.toLocaleString(locale),
+          noun: countNoun(total, noun),
+        })}
       </p>
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-2 text-muted-foreground">
-          <span aria-hidden>Rows per page</span>
+          <span aria-hidden>{t('pagination.rowsPerPage')}</span>
           <Select value={String(pageSize)} onValueChange={(v) => onPageSize(Number(v))}>
-            <SelectTrigger className="h-8 w-20 rounded-lg" aria-label="Rows per page">
+            <SelectTrigger className="h-8 w-20 rounded-lg" aria-label={t('pagination.rowsPerPage')}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -54,21 +66,19 @@ export function Pager({
           size="icon-sm"
           onClick={() => onPage(page - 1)}
           disabled={page <= 1}
-          aria-label="Previous page"
+          aria-label={t('pagination.previousPage')}
         >
-          <ChevronLeft />
+          <ChevronLeft className="rtl:-scale-x-100" />
         </Button>
-        <span className="tabular-nums">
-          Page {page} of {pages}
-        </span>
+        <span className="tabular-nums">{t('pagination.pageOf', { page, pageCount: pages })}</span>
         <Button
           variant="outline"
           size="icon-sm"
           onClick={() => onPage(page + 1)}
           disabled={page >= pages}
-          aria-label="Next page"
+          aria-label={t('pagination.nextPage')}
         >
-          <ChevronRight />
+          <ChevronRight className="rtl:-scale-x-100" />
         </Button>
       </div>
     </div>

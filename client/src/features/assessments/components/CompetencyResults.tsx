@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, CheckCircle2, Target } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 import { easeOut } from '@/components/motion/variants'
+import { tr } from '@/i18n/localised'
 import { cn } from '@/lib/utils'
 import type { AssessmentResult } from '../types'
 import { competencyIcon } from '../utils/competency-icons'
@@ -51,7 +52,7 @@ function CompetencyRow({
   order: number
   programme: ProgrammeCode
 }) {
-  const { t } = useTranslation('assessments')
+  const { t, i18n } = useTranslation('assessments')
   const reduce = useReducedMotion()
   const Icon = competencyIcon(item.key)
   const total = Math.max(1, item.total)
@@ -117,7 +118,7 @@ function CompetencyRow({
             className="inline-flex items-center gap-1.5 self-start rounded-sm text-sm font-medium text-teal underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
           >
             <BookOpen aria-hidden className="size-4" />
-            {t('result.review', { course: item.review.courseTitle })}
+            {t('result.review', { course: tr(item.review.courseTitle, i18n.language) })}
             <ArrowRight aria-hidden className="size-3.5 rtl:-scale-x-100" />
           </Link>
         ) : (

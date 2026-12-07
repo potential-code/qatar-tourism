@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { DemoFillButton } from '@/components/DemoFillButton'
+import { errorText } from '@/features/learning/utils/errorText'
 import { useAppForm } from '@/hooks/useAppForm'
 import { useRefreshSession } from '@/hooks/useSession'
 import { ApiError } from '@/lib/api-error'
@@ -144,7 +145,7 @@ export function RegisterPage({
         />
         {error ? (
           <FormAlert>
-            <span>{error.message}</span>
+            <span>{errorText(error.message)}</span>
             {error.code === 'ACCOUNT_EXISTS' ? (
               <span className="flex flex-wrap gap-3">
                 <Link

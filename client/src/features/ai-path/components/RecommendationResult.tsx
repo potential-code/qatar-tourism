@@ -10,6 +10,7 @@ import { easeOut } from '@/components/motion/variants'
 import { Button } from '@/components/ui/button'
 import { ItemIcon } from '@/features/learning/components/ItemIcon'
 import { journeyQuery } from '@/features/learning/queries/learning.queries'
+import { errorText } from '@/features/learning/utils/errorText'
 import { minutesLabel } from '@/features/learning/utils/format'
 import { KIND_LABEL } from '@/features/learning/utils/itemLink'
 import { tr } from '@/i18n/localised'
@@ -46,7 +47,7 @@ export function RecommendationResult({ data }: { data: Recommendation }) {
         )
       },
       onError: (e) =>
-        toast.error(e instanceof ApiError ? e.message : t('aiPath.result.saveFailed')),
+        toast.error(e instanceof ApiError ? errorText(e.message) : t('aiPath.result.saveFailed')),
     })
 
   return (
@@ -87,7 +88,8 @@ export function RecommendationResult({ data }: { data: Recommendation }) {
                     <p className="truncate font-medium text-ink">{tr(item.title, lang)}</p>
                     <p className="text-xs text-muted-foreground">
                       {item.courseCode ? `${item.courseCode} · ` : ''}
-                      {KIND_LABEL[item.kind] ?? 'Step'} · {minutesLabel(item.estimatedMinutes)}
+                      {tr(KIND_LABEL[item.kind] ?? 'Step', lang)} ·{' '}
+                      {minutesLabel(item.estimatedMinutes)}
                     </p>
                   </div>
                   <span className="hidden rounded-full bg-sand-deep px-2.5 py-1 text-xs font-medium text-ink sm:inline">

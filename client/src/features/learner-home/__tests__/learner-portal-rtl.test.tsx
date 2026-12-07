@@ -65,7 +65,7 @@ describe('learner portal in Arabic', () => {
     expect(screen.getByRole('button', { name: 'العربية' }).getAttribute('aria-pressed')).toBe(
       'true',
     )
-    await waitFor(() => expect(screen.getByText(/مرحبًا بعودتك، Mariam/)).toBeDefined())
+    await waitFor(() => expect(screen.getByText(/مرحبًا بعودتك، مريم/)).toBeDefined())
     expect(screen.getByRole('heading', { name: 'رحلتك' })).toBeDefined()
 
     expect(document.documentElement.dir).toBe('rtl')
@@ -84,21 +84,32 @@ describe('learner portal in Arabic', () => {
   })
 })
 
-describe('trainer portal ignores the saved Arabic choice', () => {
-  test('stays English and LTR, has no language switcher, and restores Arabic on leaving', async () => {
+describe('trainer portal follows the saved Arabic choice', () => {
+  test('shows Arabic RTL with Arabic nav and a language switcher, and stays Arabic on leaving', async () => {
     await setAppLanguage('ar')
     expect(document.documentElement.dir).toBe('rtl')
 
     const view = mount('trainer', TRAINER)
-    expect(await screen.findByRole('link', { name: 'My sessions' })).toBeDefined()
-    await waitFor(() => expect(document.documentElement.dir).toBe('ltr'))
-    expect(document.documentElement.lang).toBe('en')
-    expect(screen.queryByRole('button', { name: 'العربية' })).toBeNull()
+    // Trainer nav labels come from common:trainerNav.
+    expect(await screen.findByRole('link', { name: 'جلساتي' })).toBeDefined()
+    expect(screen.queryByRole('link', { name: 'My sessions' })).toBeNull()
+    expect(document.documentElement.dir).toBe('rtl')
+    expect(document.documentElement.lang).toBe('ar')
+    expect(screen.getByRole('button', { name: 'العربية' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    )
+    expect(document.querySelector('[data-slot="sidebar"]')?.getAttribute('data-side')).toBe('right')
     expect(localStorage.getItem('qta-lang')).toBe('ar')
 
-    // Leaving the trainer portal restores the learner's saved choice.
     view.unmount()
-    await waitFor(() => expect(document.documentElement.dir).toBe('rtl'))
+    expect(document.documentElement.dir).toBe('rtl')
     expect(document.documentElement.lang).toBe('ar')
+  })
+
+  test('in English the trainer portal keeps its English nav and LTR', async () => {
+    mount('trainer', TRAINER)
+    expect(await screen.findByRole('link', { name: 'My sessions' })).toBeDefined()
+    expect(document.documentElement.dir).toBe('ltr')
+    expect(document.documentElement.lang).toBe('en')
   })
 })

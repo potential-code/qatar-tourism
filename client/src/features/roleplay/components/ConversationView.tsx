@@ -8,6 +8,7 @@ import { SimulatedTag } from '@/components/layout/SimulatedTag'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { tr } from '@/i18n/localised'
+import { roleplayCopy } from '@/services/roleplay/engine/copy-ar'
 import { useConversation } from '../hooks/useConversation'
 import { useSpeak } from '../hooks/useSpeak'
 import { demonstrationQuery, useSubmitAttempt } from '../queries/roleplay.queries'
@@ -42,9 +43,11 @@ export function ConversationView({ scenario, mode, enrolmentId, label }: Convers
   // browser cannot hear the microphone. It fills the editable transcript; it never sends.
   const demonstration = useQuery({ ...demonstrationQuery(scenario.key), enabled: mode === 'voice' })
   const learnerSoFar = chat.transcript.filter((line) => line.speaker === 'learner').length
-  const sampleReply =
+  const sampleLine =
     demonstration.data?.transcript.filter((line) => line.speaker === 'learner')[learnerSoFar]
       ?.text ?? null
+  // In Arabic the sample is the demonstration reply's Arabic, which scores the same.
+  const sampleReply = sampleLine ? roleplayCopy(sampleLine, i18n.language) : null
 
   // In voice mode the visitor's new line is read aloud once it arrives.
   const lines = chat.transcript.length

@@ -1,5 +1,6 @@
 import { AlertCircle, Save, Send } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { DemoFillButton } from '@/components/DemoFillButton'
 import { SimulatedTag } from '@/components/layout/SimulatedTag'
@@ -7,6 +8,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { tr } from '@/i18n/localised'
 import { qatarDateTime } from '@/lib/format/qatar-time'
 import { useMarkingFields } from '../hooks/useMarkingFields'
 import { useFinalise, useSaveDraft } from '../queries/marking.queries'
@@ -19,12 +21,13 @@ import { TotalReadout } from './TotalReadout'
 
 /** Rubric marking with a draft and a final step (brief §10). */
 export function MarkingForm({ detail }: { detail: MarkingDetail }) {
+  const { t, i18n } = useTranslation('review')
   const { assignment, draft, learner } = detail
   const fields = useMarkingFields(assignment.rubric, draft ?? {})
   const saveDraft = useSaveDraft(detail.id)
   const finalise = useFinalise(detail.id)
   const [confirming, setConfirming] = useState(false)
-  const firstName = learner.displayName.split(' ')[0] || learner.learnerCode
+  const firstName = tr(learner.displayName, i18n.language).split(' ')[0] || learner.learnerCode
 
   const feedbackOk = fields.feedback.trim().length >= 10
   const decisionOk =
@@ -41,7 +44,9 @@ export function MarkingForm({ detail }: { detail: MarkingDetail }) {
       },
       {
         onSuccess: () =>
-          toast.success('Draft saved', { description: 'Only markers can see drafts.' }),
+          toast.success(t('form.toast.draftSaved'), {
+            description: t('form.toast.draftSavedBody'),
+          }),
       },
     )
 
@@ -53,9 +58,9 @@ export function MarkingForm({ detail }: { detail: MarkingDetail }) {
         onSuccess: (result) => {
           setConfirming(false)
           toast.success(
-            result.status === 'approved' ? 'Submission approved' : 'Returned for revision',
+            result.status === 'approved' ? t('form.toast.approved') : t('form.toast.returned'),
             {
-              description: `${firstName} has an in-app notification. A demo email was generated in the notification log; no external email was sent.`,
+              description: t('form.toast.finalisedBody', { name: firstName }),
             },
           )
         },
@@ -81,16 +86,14 @@ export function MarkingForm({ detail }: { detail: MarkingDetail }) {
     >
       <div className="grid gap-1">
         <h2 className="font-display text-2xl font-light text-ink">
-          Mark version {detail.current?.version}
+          {t('form.heading', { version: detail.current?.version })}
         </h2>
         {draft ? (
           <p className="text-xs text-muted-foreground">
-            Draft saved {qatarDateTime(draft.savedAt)}
+            {t('form.draftSavedAt', { date: qatarDateTime(draft.savedAt) })}
           </p>
         ) : (
-          <p className="text-xs text-muted-foreground">
-            Save a draft at any time. Learners only see final marks.
-          </p>
+          <p className="text-xs text-muted-foreground">{t('form.draftHint')}</p>
         )}
       </div>
       <DemoFillButton onFill={fillSample} disabled={finalise.isPending} />
@@ -101,19 +104,19 @@ export function MarkingForm({ detail }: { detail: MarkingDetail }) {
         onChange={fields.setPart}
       />
       <div className="grid gap-2">
-        <Label htmlFor="marking-feedback">Feedback for the learner</Label>
+        <Label htmlFor="marking-feedback">{t('form.feedbackLabel')}</Label>
         <Textarea
           id="marking-feedback"
           value={fields.feedback}
           onChange={(event) => fields.setFeedback(event.target.value)}
           rows={5}
           maxLength={2000}
-          placeholder="What worked, and one specific thing to improve."
+          placeholder={t('form.feedbackPlaceholder')}
           aria-invalid={fields.feedback.length > 0 && !feedbackOk}
           aria-describedby="marking-feedback-hint"
         />
         <p id="marking-feedback-hint" className="text-xs text-muted-foreground">
-          At least a sentence. The learner sees this with the rubric.
+          {t('form.feedbackHint')}
         </p>
       </div>
       <DecisionPicker
@@ -125,32 +128,31 @@ export function MarkingForm({ detail }: { detail: MarkingDetail }) {
       {error ? (
         <Alert variant="destructive">
           <AlertCircle aria-hidden />
-          <AlertTitle>Not saved</AlertTitle>
+          <AlertTitle>{t('form.notSaved')}</AlertTitle>
           <AlertDescription>{error.message}</AlertDescription>
         </Alert>
       ) : null}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
         <Button type="button" variant="outline" onClick={onDraft} disabled={saveDraft.isPending}>
-          <Save aria-hidden /> {saveDraft.isPending ? 'Saving' : 'Save draft'}
+          <Save aria-hidden /> {saveDraft.isPending ? t('common.saving') : t('form.saveDraft')}
         </Button>
         <Button type="submit" disabled={!canFinalise}>
-          <Send aria-hidden className="rtl:-scale-x-100" /> Finalise
+          <Send aria-hidden className="rtl:-scale-x-100" /> {t('form.finalise')}
         </Button>
       </div>
-      <SimulatedTag
-        label="Learner email is a simulated demo email"
-        className="justify-self-start"
-      />
+      <SimulatedTag label={t('form.simulatedEmail')} className="justify-self-start" />
       <ActionDialog
         open={confirming}
         onOpenChange={setConfirming}
         title={
           fields.decision === 'approved'
-            ? `Approve with ${fields.total}/100?`
-            : `Return to ${firstName} for revision?`
+            ? t('form.confirmApproveTitle', { total: fields.total })
+            : t('form.confirmReturnTitle', { name: firstName })
         }
-        description={`${firstName} gets an in-app notification and a simulated demo email. After you finalise, any change needs a reason and is recorded in the audit log.`}
-        confirmLabel={fields.decision === 'approved' ? 'Approve' : 'Return for revision'}
+        description={t('form.confirmDescription', { name: firstName })}
+        confirmLabel={
+          fields.decision === 'approved' ? t('form.confirmApprove') : t('form.confirmReturn')
+        }
         onConfirm={onFinalise}
         pending={finalise.isPending}
       />

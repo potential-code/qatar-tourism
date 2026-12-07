@@ -1,6 +1,7 @@
 import { COMPETENCIES, QUESTION_DIFFICULTIES, QUESTION_TYPES } from '@shared/constants'
 import { Info, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -13,6 +14,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { Textarea } from '@/components/ui/textarea'
+import { tr } from '@/i18n/localised'
 import { ApiError } from '@/lib/api-error'
 import { Field } from '../../hub/components/Field'
 import { OptionSelect } from '../../hub/components/OptionSelect'
@@ -21,13 +23,7 @@ import {
   type QuestionListItem,
   useSaveQuestion,
 } from '../queries/assessments.queries'
-import {
-  COMPETENCY_LABELS,
-  DIFFICULTY_LABELS,
-  LANGUAGE_LABELS,
-  TYPE_LABELS,
-  toOptions,
-} from '../utils/labels'
+import { toOptions, useAssessLabels } from '../utils/labels'
 
 type Draft = Omit<QuestionInput, 'publish'> & { sharedId?: string }
 
@@ -71,6 +67,8 @@ export function QuestionEditor({
   target: QuestionListItem | 'new' | null
   onClose: () => void
 }) {
+  const { t, i18n } = useTranslation('integrations')
+  const L = useAssessLabels()
   const save = useSaveQuestion()
   const [draft, setDraft] = useState<Draft>(BLANK)
   const [errors, setErrors] = useState<string[]>([])
@@ -120,9 +118,10 @@ export function QuestionEditor({
       {
         onSuccess: (saved) => {
           toast.success(
-            publish
-              ? `${saved.questionId} version ${saved.version} published`
-              : `${saved.questionId} version ${saved.version} saved as a draft`,
+            t(publish ? 'assess.editor.toastPublished' : 'assess.editor.toastDraft', {
+              id: saved.questionId,
+              version: saved.version,
+            }),
           )
           onClose()
         },
@@ -131,8 +130,8 @@ export function QuestionEditor({
             issues?: { message: string }[]
           } | null
           setErrors(
-            issues?.issues?.map((i) => i.message) ?? [
-              e instanceof Error ? e.message : 'Could not save',
+            issues?.issues?.map((i) => tr(i.message, i18n.language)) ?? [
+              e instanceof Error ? tr(e.message, i18n.language) : t('assess.editor.saveFailed'),
             ],
           )
         },
@@ -147,19 +146,20 @@ export function QuestionEditor({
       <SheetContent className="w-full overflow-y-auto sm:max-w-2xl">
         <SheetHeader>
           <SheetTitle className="font-display text-2xl font-normal">
-            {editing ? `Edit ${editing.questionId}` : 'New question'}
+            {editing
+              ? t('assess.editor.titleEdit', { id: editing.questionId })
+              : t('assess.editor.titleNew')}
           </SheetTitle>
-          <SheetDescription>
-            Attempts keep the version they drew, so editing the bank never changes a completed
-            attempt.
-          </SheetDescription>
+          <SheetDescription>{t('assess.editor.description')}</SheetDescription>
         </SheetHeader>
         <div className="grid gap-4 px-4 pb-4">
           {willVersion ? (
             <p className="flex items-start gap-2 rounded-lg bg-teal-mist p-3 text-sm text-teal-deep">
               <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-              Saving creates version {(editing?.version ?? 0) + 1} as a draft. Version{' '}
-              {editing?.version} stays live until you publish the new one.
+              {t('assess.editor.willVersion', {
+                next: (editing?.version ?? 0) + 1,
+                current: editing?.version,
+              })}
             </p>
           ) : null}
           {errors.length > 0 ? (
@@ -173,59 +173,59 @@ export function QuestionEditor({
             </ul>
           ) : null}
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="q-competency" label="Competency">
+            <Field id="q-competency" label={t('assess.editor.fields.competency')}>
               <OptionSelect
                 id="q-competency"
                 value={draft.competency}
                 onChange={(v) => v && patch({ competency: v as Draft['competency'] })}
-                options={COMPETENCIES.map((c) => ({ value: c, label: COMPETENCY_LABELS[c] }))}
+                options={COMPETENCIES.map((c) => ({ value: c, label: L.competency[c] }))}
               />
             </Field>
-            <Field id="q-difficulty" label="Difficulty">
+            <Field id="q-difficulty" label={t('assess.editor.fields.difficulty')}>
               <OptionSelect
                 id="q-difficulty"
                 value={draft.difficulty}
                 onChange={(v) => v && patch({ difficulty: v as Draft['difficulty'] })}
                 options={QUESTION_DIFFICULTIES.map((d) => ({
                   value: d,
-                  label: DIFFICULTY_LABELS[d],
+                  label: L.difficulty[d],
                 }))}
               />
             </Field>
-            <Field id="q-type" label="Type">
+            <Field id="q-type" label={t('assess.editor.fields.type')}>
               <OptionSelect
                 id="q-type"
                 value={draft.type}
                 onChange={(v) => v && patch({ type: v as Draft['type'], correct: [] })}
-                options={QUESTION_TYPES.map((t) => ({ value: t, label: TYPE_LABELS[t] }))}
+                options={QUESTION_TYPES.map((qt) => ({ value: qt, label: L.type[qt] }))}
               />
             </Field>
             <Field
               id="q-language"
-              label="Language"
-              hint={editing ? 'Fixed once created' : undefined}
+              label={t('assess.editor.fields.language')}
+              hint={editing ? t('assess.editor.fields.languageFixed') : undefined}
             >
               <OptionSelect
                 id="q-language"
                 value={draft.language}
                 onChange={(v) => v && !editing && patch({ language: v as Draft['language'] })}
-                options={toOptions(LANGUAGE_LABELS)}
+                options={toOptions(L.language)}
                 className={editing ? 'pointer-events-none h-10 rounded-lg bg-muted' : undefined}
               />
             </Field>
-            <Field id="q-programme" label="Programme">
+            <Field id="q-programme" label={t('assess.editor.fields.programme')}>
               <OptionSelect
                 id="q-programme"
                 value={draft.programme}
                 onChange={(v) => v && patch({ programme: v as Draft['programme'] })}
                 options={[
-                  { value: 'all', label: 'Both programmes' },
-                  { value: 'A', label: 'Program A only' },
-                  { value: 'B', label: 'Program B only' },
+                  { value: 'all', label: t('assess.editor.programme.all') },
+                  { value: 'A', label: t('assess.editor.programme.A') },
+                  { value: 'B', label: t('assess.editor.programme.B') },
                 ]}
               />
             </Field>
-            <Field id="q-points" label="Points">
+            <Field id="q-points" label={t('assess.editor.fields.points')}>
               <Input
                 id="q-points"
                 type="number"
@@ -240,18 +240,19 @@ export function QuestionEditor({
           {!editing ? (
             <Field
               id="q-shared"
-              label="Question set (optional)"
-              hint="To add a translation, enter the set of the existing question, for example QS-DN-001."
+              label={t('assess.editor.fields.set')}
+              hint={t('assess.editor.fields.setHint')}
             >
               <Input
                 id="q-shared"
                 value={draft.sharedId ?? ''}
                 onChange={(e) => patch({ sharedId: e.target.value.trim() || undefined })}
                 className="w-48"
+                dir="ltr"
               />
             </Field>
           ) : null}
-          <Field id="q-prompt" label="Question">
+          <Field id="q-prompt" label={t('assess.editor.fields.question')}>
             <Textarea
               id="q-prompt"
               value={draft.prompt}
@@ -263,7 +264,9 @@ export function QuestionEditor({
           </Field>
           <fieldset className="grid gap-2">
             <legend className="mb-1 text-sm font-medium">
-              Options and {multiple ? 'correct answers' : 'the correct answer'}
+              {multiple
+                ? t('assess.editor.optionsLegendMany')
+                : t('assess.editor.optionsLegendOne')}
             </legend>
             {draft.options.map((option, index) => (
               <div key={option.key} className="flex items-center gap-2">
@@ -272,14 +275,14 @@ export function QuestionEditor({
                   name="correct"
                   checked={draft.correct.includes(option.key)}
                   onChange={() => setCorrect(option.key)}
-                  aria-label={`Option ${option.key} is correct`}
+                  aria-label={t('assess.editor.optionCorrect', { key: option.key })}
                   className="size-4 accent-[var(--color-teal)]"
                 />
                 <span className="w-5 text-sm font-medium text-muted-foreground">{option.key}</span>
                 <Input
                   value={option.text}
                   onChange={(e) => setOption(index, e.target.value)}
-                  aria-label={`Option ${option.key} text`}
+                  aria-label={t('assess.editor.optionText', { key: option.key })}
                   dir={dir}
                   lang={draft.language}
                 />
@@ -289,7 +292,7 @@ export function QuestionEditor({
                   variant="ghost"
                   disabled={draft.options.length <= 2}
                   onClick={() => removeOption(index)}
-                  aria-label={`Remove option ${option.key}`}
+                  aria-label={t('assess.editor.optionRemove', { key: option.key })}
                 >
                   <Trash2 />
                 </Button>
@@ -303,11 +306,11 @@ export function QuestionEditor({
                 className="w-fit"
                 onClick={addOption}
               >
-                <Plus /> Add option
+                <Plus /> {t('assess.editor.addOption')}
               </Button>
             ) : null}
           </fieldset>
-          <Field id="q-feedback" label="Feedback shown to the learner">
+          <Field id="q-feedback" label={t('assess.editor.fields.feedback')}>
             <Textarea
               id="q-feedback"
               value={draft.feedback}
@@ -320,13 +323,13 @@ export function QuestionEditor({
         </div>
         <SheetFooter className="flex-row justify-end gap-2">
           <Button variant="ghost" onClick={onClose} disabled={save.isPending}>
-            Cancel
+            {t('assess.editor.cancel')}
           </Button>
           <Button variant="outline" onClick={() => submit(false)} disabled={save.isPending}>
-            Save draft
+            {t('assess.editor.saveDraft')}
           </Button>
           <Button onClick={() => submit(true)} disabled={save.isPending}>
-            Save and publish
+            {t('assess.editor.savePublish')}
           </Button>
         </SheetFooter>
       </SheetContent>

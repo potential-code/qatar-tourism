@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -23,6 +24,7 @@ const PROGRAMME_REPORT = { A: 'program-a', B: 'program-b', C: 'program-c' } as c
 
 /** The admin Overview dashboard (brief §12). Every widget reads the same governed overview. */
 export function OverviewDashboard() {
+  const { t } = useTranslation('admin')
   const { filters } = useFilterSearch()
   const query = useQuery(overviewQuery(filters))
   const openReport = useOpenReport(filters)
@@ -41,9 +43,9 @@ export function OverviewDashboard() {
         <div className="rounded-xl border bg-card">
           <EmptyState
             variant="destructive"
-            title="The dashboard could not load"
-            description="The demo API did not respond. Check the connection and try again."
-            action={<Button onClick={() => query.refetch()}>Try again</Button>}
+            title={t('overview.errorTitle')}
+            description={t('overview.errorBody')}
+            action={<Button onClick={() => query.refetch()}>{t('overview.retry')}</Button>}
           />
         </div>
       ) : (
@@ -52,10 +54,7 @@ export function OverviewDashboard() {
           <AttentionCounts />
           {data && data.kpis.enrolments === 0 ? (
             <div className="rounded-xl border bg-card">
-              <EmptyState
-                title="No learners match these filters"
-                description="The cohort is empty, so the charts have nothing to show. Remove a filter or use Reset filters."
-              />
+              <EmptyState title={t('overview.emptyTitle')} description={t('overview.emptyBody')} />
             </div>
           ) : data ? (
             <>

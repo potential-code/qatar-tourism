@@ -45,6 +45,9 @@ function toRow(request: ApprovalRequestRow) {
         ? `Program ${programme?.code ?? '?'} enrolment${session ? ` for ${session.code}` : ''}`
         : (cert?.title ?? 'External certificate'),
     sessionCode: session?.code ?? null,
+    /** Parts of `target` so the screen can build it in the active language. */
+    programmeCode: programme?.code ?? null,
+    certificateTitle: cert?.title ?? null,
     submittedAt: request.submittedAt,
     reviewer: reviewer?.name ?? null,
     evidence: request.evidence,

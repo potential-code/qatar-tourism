@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import type { PublicSession } from '../queries/programmes.queries'
 import { programmeName } from '../utils/copy'
 import { dateChip, formatLabel, qatarTimeLabel, sessionTimeRange } from '../utils/format'
+import { useSeedText } from '../utils/seed'
 import { SeatsMeter } from './SeatsMeter'
 
 const ACCENT = {
@@ -80,6 +81,8 @@ export function SessionTicket({
   className?: string
 }) {
   const { t } = useTranslation('public')
+  const seed = useSeedText()
+  const sep = t('trainer.listSep')
   const chip = dateChip(session.startsAt)
   const FormatIcon = session.format === 'in_person' ? MapPin : MonitorPlay
   const optional = !session.isCompletionGate
@@ -113,13 +116,13 @@ export function SessionTicket({
                 : levelText(session.level, t)}
             </span>
           </div>
-          <h3 className="font-display text-xl text-ink leading-snug">{session.title}</h3>
+          <h3 className="font-display text-xl text-ink leading-snug">{seed(session.title)}</h3>
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-ink/80 text-sm">
             <span className="inline-flex items-center gap-1.5">
               <FormatIcon aria-hidden className="size-4 text-teal" />
               {formatLabel(session.format)}
               {session.format === 'in_person' && session.venue
-                ? `, ${session.venue}${session.room ? ` ${session.room}` : ''}`
+                ? `${sep}${seed(session.venue)}${session.room ? ` ${seed(session.room)}` : ''}`
                 : ''}
             </span>
             <span>
@@ -136,14 +139,17 @@ export function SessionTicket({
               className="inline-flex w-fit items-center gap-2.5 rounded-full text-sm hover:text-teal focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
               <PersonAvatar
-                name={session.trainerName}
+                name={seed(session.trainerName)}
                 src={session.trainerAvatar}
                 tone="teal"
                 className="size-8 text-xs"
               />
               <span>
-                <span className="font-medium">{session.trainerName}</span>
-                <span className="text-muted-foreground">, {session.trainerHeadline}</span>
+                <span className="font-medium">{seed(session.trainerName)}</span>
+                <span className="text-muted-foreground">
+                  {sep}
+                  {seed(session.trainerHeadline)}
+                </span>
               </span>
             </Link>
             <SeatsMeter

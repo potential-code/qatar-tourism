@@ -4,6 +4,7 @@ import { RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { I18nextProvider } from 'react-i18next'
+import { DirectionProvider } from '@/components/DirectionProvider'
 import { Toaster } from '@/components/ui/sonner'
 import i18n, { initDocumentLanguage } from '@/i18n'
 import { queryClient } from '@/lib/query-client'
@@ -25,8 +26,10 @@ createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18n}>
-        <RouterProvider router={router} />
-        <Toaster richColors closeButton />
+        <DirectionProvider>
+          <RouterProvider router={router} />
+          <Toaster richColors closeButton />
+        </DirectionProvider>
       </I18nextProvider>
     </QueryClientProvider>
   </StrictMode>,

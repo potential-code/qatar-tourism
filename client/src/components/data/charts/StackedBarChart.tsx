@@ -19,7 +19,14 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart'
 import { exactNumber } from '@/lib/analytics/format'
-import { BAR_RADIUS, CATEGORY_AXIS_PROPS, GRID_PROPS, MAX_BAR_SIZE, VALUE_AXIS_PROPS } from './axes'
+import {
+  BAR_RADIUS,
+  CATEGORY_AXIS_PROPS,
+  GRID_PROPS,
+  MAX_BAR_SIZE,
+  useChartDirection,
+  VALUE_AXIS_PROPS,
+} from './axes'
 import type { MultiSeries } from './MultiLineChart'
 import { MAX_SERIES, seriesColor } from './palette'
 
@@ -55,13 +62,14 @@ export function StackedBarChart({
   }, [JSON.stringify(plotted)])
 
   const last = plotted.length - 1
+  const dir = useChartDirection()
 
   return (
     <ChartContainer config={config} className="aspect-auto w-full" style={{ height }}>
       <BarChart
         data={data as Array<Record<string, string | number>>}
         layout={horizontal ? 'vertical' : 'horizontal'}
-        margin={{ top: 12, right: 12, left: horizontal ? 8 : 0, bottom: 0 }}
+        margin={dir.margin({ top: 12, right: 12, left: horizontal ? 8 : 0, bottom: 0 })}
       >
         <CartesianGrid {...GRID_PROPS} vertical={horizontal} horizontal={!horizontal} />
         {/* Recharts finds its axes by walking its *direct* children. Wrapping
@@ -69,14 +77,24 @@ export function StackedBarChart({
             and the chart would render with no axes at all — so each branch
             returns the two axis elements as siblings instead. */}
         {horizontal ? (
-          <XAxis type="number" {...VALUE_AXIS_PROPS} width={undefined} />
+          <XAxis type="number" {...VALUE_AXIS_PROPS} {...dir.barValueXAxis} width={undefined} />
         ) : (
-          <XAxis dataKey={xKey} {...CATEGORY_AXIS_PROPS} />
+          <XAxis dataKey={xKey} {...CATEGORY_AXIS_PROPS} {...dir.categoryXAxis} />
         )}
         {horizontal ? (
-          <YAxis type="category" dataKey={xKey} {...CATEGORY_AXIS_PROPS} width={110} />
+          <YAxis
+            type="category"
+            dataKey={xKey}
+            {...CATEGORY_AXIS_PROPS}
+            {...dir.barCategoryYAxis}
+            width={110}
+          />
         ) : (
-          <YAxis {...VALUE_AXIS_PROPS} tickFormatter={(value: number) => valueFormatter(value)} />
+          <YAxis
+            {...VALUE_AXIS_PROPS}
+            {...dir.valueYAxis}
+            tickFormatter={(value: number) => valueFormatter(value)}
+          />
         )}
         <ChartTooltip
           cursor={{ fill: 'hsl(var(--muted))', fillOpacity: 0.5 }}

@@ -1,9 +1,11 @@
 import type { AttendanceValue } from '@shared/constants'
 import { CheckCircle2, PenLine, XCircle } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { RSVP_LABEL } from '@/features/sessions/utils/session-labels'
+import { tr } from '@/i18n/localised'
 import type { RosterRow } from '../../types'
+import { useSessionLabels } from '../../utils/labels'
 import { AttendanceSelect } from './AttendanceSelect'
 
 /** Roster (brief §10): learner ID, permitted display name, RSVP status, attendance and score. */
@@ -18,6 +20,8 @@ export function RosterTable({
   onAttendance: (row: RosterRow, value: AttendanceValue) => void
   onScore: (row: RosterRow) => void
 }) {
+  const { t, i18n } = useTranslation('trainer')
+  const labels = useSessionLabels()
   return (
     <section
       aria-labelledby="roster-caption"
@@ -26,27 +30,27 @@ export function RosterTable({
     >
       <table className="w-full min-w-[760px] text-sm">
         <caption id="roster-caption" className="sr-only">
-          Confirmed session roster. Scrolls sideways on small screens.
+          {t('attendance.rosterCaption')}
         </caption>
         <thead className="bg-sand text-start text-xs text-muted-foreground">
           <tr>
             <th scope="col" className="px-4 py-3 text-start font-medium">
-              Learner ID
+              {t('attendance.learnerId')}
             </th>
             <th scope="col" className="px-4 py-3 text-start font-medium">
-              Display name
+              {t('attendance.displayName')}
             </th>
             <th scope="col" className="px-4 py-3 text-start font-medium">
-              RSVP
+              {t('attendance.rsvp')}
             </th>
             <th scope="col" className="px-4 py-3 text-start font-medium">
-              Attendance
+              {t('attendance.attendanceCol')}
             </th>
             <th scope="col" className="px-4 py-3 text-start font-medium">
-              Score
+              {t('attendance.score')}
             </th>
             <th scope="col" className="px-4 py-3 text-end font-medium">
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">{t('attendance.actions')}</span>
             </th>
           </tr>
         </thead>
@@ -57,9 +61,9 @@ export function RosterTable({
             return (
               <tr key={row.rsvpId} className={confirmed ? '' : 'text-muted-foreground'}>
                 <td className="px-4 py-3 font-medium tabular-nums">{row.learnerCode}</td>
-                <td className="px-4 py-3">{row.displayName}</td>
+                <td className="px-4 py-3">{tr(row.displayName, i18n.language)}</td>
                 <td className="px-4 py-3">
-                  {RSVP_LABEL[row.rsvpStatus]}
+                  {labels.rsvp(row.rsvpStatus)}
                   {row.waitlistPosition ? ` (${row.waitlistPosition})` : ''}
                 </td>
                 <td className="px-4 py-3">
@@ -68,10 +72,10 @@ export function RosterTable({
                       value={row.attendance}
                       onChange={(v) => onAttendance(row, v)}
                       disabled={!canRecord}
-                      label={`Attendance for ${row.learnerCode}`}
+                      label={t('attendance.attendanceFor', { code: row.learnerCode })}
                     />
                   ) : (
-                    <span>Not applicable</span>
+                    <span>{t('attendance.notApplicable')}</span>
                   )}
                 </td>
                 <td className="px-4 py-3">
@@ -79,9 +83,15 @@ export function RosterTable({
                     <span className="inline-flex items-center gap-2">
                       <span className="font-display text-lg tabular-nums">{row.score.total}</span>
                       {row.score.passed ? (
-                        <CheckCircle2 aria-label="Pass" className="size-4 text-success" />
+                        <CheckCircle2
+                          aria-label={t('attendance.pass')}
+                          className="size-4 text-success"
+                        />
                       ) : (
-                        <XCircle aria-label="Below pass mark" className="size-4 text-destructive" />
+                        <XCircle
+                          aria-label={t('attendance.belowPass')}
+                          className="size-4 text-destructive"
+                        />
                       )}
                       <Badge
                         variant="outline"
@@ -91,13 +101,15 @@ export function RosterTable({
                             : 'border-warning/30 text-warning'
                         }
                       >
-                        {row.score.status === 'final' ? 'Final' : 'Draft'}
+                        {row.score.status === 'final'
+                          ? t('attendance.final')
+                          : t('attendance.draft')}
                       </Badge>
                     </span>
                   ) : confirmed && !present && row.attendance !== 'pending' ? (
-                    <span className="text-xs">No score: absence never passes</span>
+                    <span className="text-xs">{t('attendance.absenceNoScore')}</span>
                   ) : (
-                    <span className="text-muted-foreground">Not scored</span>
+                    <span className="text-muted-foreground">{t('attendance.notScored')}</span>
                   )}
                 </td>
                 <td className="px-4 py-3 text-end">
@@ -108,7 +120,8 @@ export function RosterTable({
                       disabled={!canRecord || !present}
                       onClick={() => onScore(row)}
                     >
-                      <PenLine aria-hidden /> {row.score ? 'Edit score' : 'Score'}
+                      <PenLine aria-hidden />{' '}
+                      {row.score ? t('attendance.editScore') : t('attendance.scoreAction')}
                     </Button>
                   ) : null}
                 </td>

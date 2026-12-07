@@ -1,8 +1,10 @@
 import type { AnswerTable as Table } from '@shared/schemas/admin-ai'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 
 /** The answer's data table: also the accessible text alternative to its chart. */
 export function AnswerTable({ table, caption }: { table: Table; caption: string }) {
+  const { t } = useTranslation('analytics')
   return (
     <section aria-label={caption} className="w-0 min-w-full overflow-x-auto rounded-lg border">
       <table className="w-full text-sm">
@@ -32,7 +34,7 @@ export function AnswerTable({ table, caption }: { table: Table; caption: string 
                   key={c.key}
                   className={cn('px-4 py-2.5', c.numeric ? 'text-end tabular-nums' : 'text-ink')}
                 >
-                  {row[c.key] ?? <span className="text-muted-foreground">None</span>}
+                  {row[c.key] ?? <span className="text-muted-foreground">{t('table.none')}</span>}
                 </td>
               ))}
             </tr>

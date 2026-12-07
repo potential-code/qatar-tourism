@@ -6,8 +6,10 @@ import {
   SENIORITY_LABELS,
 } from '@shared/schemas/admin-labels'
 import { useQuery } from '@tanstack/react-query'
+import type { TFunction } from 'i18next'
 import { MailCheck } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { DemoFillButton } from '@/components/DemoFillButton'
 import { SimulatedTag } from '@/components/layout/SimulatedTag'
@@ -22,11 +24,13 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
+import { tr } from '@/i18n/localised'
 import { ApiError } from '@/lib/api-error'
 import { Field } from '../../hub/components/Field'
 import { OptionSelect, optionsOf } from '../../hub/components/OptionSelect'
 import { useCreateLearner, userOptionsQuery, useUpdateLearner } from '../queries/users.queries'
 import { sampleLearner } from '../utils/sample-answers'
+import { userLabel } from '../utils/status'
 
 export type LearnerFormValues = {
   name: string
@@ -48,16 +52,22 @@ const EMPTY: LearnerFormValues = {
   experience: null,
 }
 
-function validate(values: LearnerFormValues, creating: boolean) {
+function validate(values: LearnerFormValues, creating: boolean, t: TFunction<'mgmt'>) {
   const errors: Partial<Record<keyof LearnerFormValues, string>> = {}
-  if (values.name.trim().length < 2) errors.name = 'Enter the full name'
+  if (values.name.trim().length < 2) errors.name = t('users.form.nameRequired')
   if (creating) {
-    if (!/^[^\s@]+@[^\s@]+$/.test(values.email.trim())) errors.email = 'Enter a valid email address'
+    if (!/^[^\s@]+@[^\s@]+$/.test(values.email.trim())) errors.email = t('users.form.emailInvalid')
     else if (!values.email.trim().toLowerCase().endsWith('@example.com'))
-      errors.email = 'Use a fictional address ending in example.com'
+      errors.email = t('users.form.emailExample')
   }
   return errors
 }
+
+/** Enum options with labels in the active language (English values are the shared labels). */
+const labelled = (
+  group: 'jobFunction' | 'seniority' | 'experience' | 'programme',
+  labels: Record<string, string>,
+) => optionsOf(labels).map((o) => ({ ...o, label: userLabel(group, o.value, o.label) }))
 
 /** Add or edit a fictional learner (brief §14 User management). */
 export function LearnerFormDialog({
@@ -74,6 +84,8 @@ export function LearnerFormDialog({
   initial?: Partial<LearnerFormValues>
   onCreated?: (userId: string) => void
 }) {
+  const { t, i18n } = useTranslation('mgmt')
+  const lang = i18n.language
   const creating = !userId
   const options = useQuery({ ...userOptionsQuery(), enabled: open })
   const create = useCreateLearner()
@@ -94,7 +106,7 @@ export function LearnerFormDialog({
     }
   }, [open, initial])
 
-  const errors = validate(values, creating)
+  const errors = validate(values, creating, t)
   const set = <K extends keyof LearnerFormValues>(key: K, value: LearnerFormValues[K]) =>
     setValues((prev) => ({ ...prev, [key]: value }))
   const pending = create.isPending || update.isPending
@@ -119,23 +131,21 @@ export function LearnerFormDialog({
           invite,
           programme,
         })
-        toast.success(`${profile.name} added as ${result.learnerCode}`, {
-          description: invite
-            ? 'Demo email generated in the notification log; no external email was sent.'
-            : 'No invitation was sent.',
+        toast.success(t('users.form.added', { name: profile.name, code: result.learnerCode }), {
+          description: invite ? t('users.detail.demoEmailBody') : t('users.form.noInvite'),
         })
         onOpenChange(false)
         onCreated?.(result.userId)
       } else {
         await update.mutateAsync(profile)
-        toast.success('Learner profile updated', {
-          description: 'The change is recorded in the audit trail.',
+        toast.success(t('users.form.updated'), {
+          description: t('users.form.updatedBody'),
         })
         onOpenChange(false)
       }
     } catch (error) {
       setServerError(
-        error instanceof ApiError ? error.message : 'The learner could not be saved. Try again.',
+        error instanceof ApiError ? tr(error.message, lang) : t('users.form.saveFailed'),
       )
     }
   }
@@ -143,7 +153,7 @@ export function LearnerFormDialog({
   const err = (key: keyof LearnerFormValues) => (submitted ? (errors[key] ?? null) : null)
   const orgOptions = (options.data?.organisations ?? []).map((o) => ({
     value: o.id,
-    label: o.name,
+    label: tr(o.name, lang),
   }))
 
   return (
@@ -151,12 +161,9 @@ export function LearnerFormDialog({
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl font-normal">
-            {creating ? 'Add a fictional learner' : 'Edit learner profile'}
+            {creating ? t('users.form.addTitle') : t('users.form.editTitle')}
           </DialogTitle>
-          <DialogDescription>
-            Demo data only. Use fictional names and an address ending in example.com. No phone
-            numbers or identity documents are stored.
-          </DialogDescription>
+          <DialogDescription>{t('users.form.description')}</DialogDescription>
         </DialogHeader>
         <form
           className="grid gap-5"
@@ -178,7 +185,7 @@ export function LearnerFormDialog({
             />
           ) : null}
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field id="lf-name" label="Full name" error={err('name')}>
+            <Field id="lf-name" label={t('users.form.fullName')} error={err('name')}>
               <Input
                 id="lf-name"
                 value={values.name}
@@ -188,8 +195,8 @@ export function LearnerFormDialog({
             </Field>
             <Field
               id="lf-email"
-              label="Email"
-              hint="Controlled field: visible to administrators only"
+              label={t('users.form.email')}
+              hint={t('users.form.emailHint')}
               error={err('email')}
             >
               <Input
@@ -201,67 +208,69 @@ export function LearnerFormDialog({
                 aria-invalid={Boolean(err('email'))}
               />
             </Field>
-            <Field id="lf-org" label="Organisation">
+            <Field id="lf-org" label={t('users.form.organisation')}>
               <OptionSelect
                 id="lf-org"
                 value={values.organisationId}
                 onChange={(v) => set('organisationId', v)}
                 options={orgOptions}
-                placeholder={options.isPending ? 'Loading organisations' : 'Select an organisation'}
+                placeholder={
+                  options.isPending ? t('users.form.loadingOrgs') : t('users.form.selectOrg')
+                }
                 allowNone
-                noneLabel="Not specified"
+                noneLabel={t('users.form.notSpecified')}
               />
             </Field>
-            <Field id="lf-title" label="Job title">
+            <Field id="lf-title" label={t('users.form.jobTitle')}>
               <Input
                 id="lf-title"
                 value={values.jobTitle}
                 onChange={(e) => set('jobTitle', e.target.value)}
               />
             </Field>
-            <Field id="lf-function" label="Job function">
+            <Field id="lf-function" label={t('users.form.jobFunction')}>
               <OptionSelect
                 id="lf-function"
                 value={values.jobFunction}
                 onChange={(v) => set('jobFunction', v as JobFunction | null)}
-                options={optionsOf(JOB_FUNCTION_LABELS)}
+                options={labelled('jobFunction', JOB_FUNCTION_LABELS)}
                 allowNone
-                noneLabel="Not specified"
+                noneLabel={t('users.form.notSpecified')}
               />
             </Field>
-            <Field id="lf-seniority" label="Seniority">
+            <Field id="lf-seniority" label={t('users.form.seniority')}>
               <OptionSelect
                 id="lf-seniority"
                 value={values.seniority}
                 onChange={(v) => set('seniority', v as Seniority | null)}
-                options={optionsOf(SENIORITY_LABELS)}
+                options={labelled('seniority', SENIORITY_LABELS)}
                 allowNone
-                noneLabel="Not specified"
+                noneLabel={t('users.form.notSpecified')}
               />
             </Field>
-            <Field id="lf-experience" label="Experience">
+            <Field id="lf-experience" label={t('users.form.experience')}>
               <OptionSelect
                 id="lf-experience"
                 value={values.experience}
                 onChange={(v) => set('experience', v as ExperienceBand | null)}
-                options={optionsOf(EXPERIENCE_LABELS)}
+                options={labelled('experience', EXPERIENCE_LABELS)}
                 allowNone
-                noneLabel="Not specified"
+                noneLabel={t('users.form.notSpecified')}
               />
             </Field>
             {creating ? (
               <Field
                 id="lf-programme"
-                label="First enrolment"
-                hint="The path is assigned by the programme rules"
+                label={t('users.form.firstEnrolment')}
+                hint={t('users.form.firstEnrolmentHint')}
               >
                 <OptionSelect
                   id="lf-programme"
                   value={programme}
                   onChange={(v) => setProgramme(v as ProgrammeCode | null)}
-                  options={optionsOf(PROGRAMME_LABELS)}
+                  options={labelled('programme', PROGRAMME_LABELS)}
                   allowNone
-                  noneLabel="Do not enrol yet"
+                  noneLabel={t('users.form.doNotEnrol')}
                 />
               </Field>
             ) : null}
@@ -272,18 +281,15 @@ export function LearnerFormDialog({
                 <MailCheck aria-hidden className="mt-0.5 size-5 text-teal" />
                 <div className="grid gap-1">
                   <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-ink">
-                    Invite through the demo log <SimulatedTag label="Demo email, not sent" />
+                    {t('users.form.invite')} <SimulatedTag label={t('users.form.inviteTag')} />
                   </p>
-                  <p className="text-xs text-muted-foreground">
-                    Creates an in-app notification and a simulated email in the notification log.
-                    The learner sets a password from the invitation.
-                  </p>
+                  <p className="text-xs text-muted-foreground">{t('users.form.inviteBody')}</p>
                 </div>
               </div>
               <Switch
                 checked={invite}
                 onCheckedChange={setInvite}
-                aria-label="Invite through the demo log"
+                aria-label={t('users.form.invite')}
               />
             </div>
           ) : null}
@@ -302,10 +308,14 @@ export function LearnerFormDialog({
               onClick={() => onOpenChange(false)}
               disabled={pending}
             >
-              Cancel
+              {t('actions.cancel', { ns: 'common' })}
             </Button>
             <Button type="submit" disabled={pending}>
-              {pending ? 'Saving' : creating ? 'Add learner' : 'Save changes'}
+              {pending
+                ? t('users.form.saving')
+                : creating
+                  ? t('users.form.add')
+                  : t('users.form.save')}
             </Button>
           </DialogFooter>
         </form>

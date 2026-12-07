@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/layout/PageHeader'
 
 /**
@@ -22,15 +23,16 @@ export function ManagePage({
   /** Extra crumbs after "Academy Management" (the last one is the current page). */
   crumbs?: { label: string; to?: string }[]
 }) {
+  const { t } = useTranslation('mgmt')
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
         title={title}
         description={description}
         breadcrumbs={[
-          { label: 'Admin', to: '/admin' },
-          ...(hub ? [] : [{ label: 'Academy Management', to: '/admin/manage' }]),
-          ...(crumbs ?? [{ label: typeof title === 'string' ? title : 'Page' }]),
+          { label: t('hub.crumbs.admin'), to: '/admin' },
+          ...(hub ? [] : [{ label: t('hub.crumbs.academyManagement'), to: '/admin/manage' }]),
+          ...(crumbs ?? [{ label: typeof title === 'string' ? title : t('hub.crumbs.page') }]),
         ]}
         actions={actions}
       />

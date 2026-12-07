@@ -1,6 +1,7 @@
 import type { ProgrammeCode } from '@shared/constants'
 import { useNavigate } from '@tanstack/react-router'
 import { type FormEvent, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
@@ -21,6 +22,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { tr } from '@/i18n/localised'
 import { useCreatePath } from '../queries/paths.queries'
 import type { PathSummary } from '../types'
 
@@ -38,6 +40,7 @@ export function CreatePathDialog({
   programme: ProgrammeCode
   paths: PathSummary[]
 }) {
+  const { t, i18n } = useTranslation('integrations')
   const navigate = useNavigate()
   const create = useCreatePath()
   const source = paths.find((p) => p.isDefault) ?? paths[0]
@@ -65,11 +68,11 @@ export function CreatePathDialog({
       },
       {
         onSuccess: (created) => {
-          toast.success(`${created.code} created as draft v1`)
+          toast.success(t('paths.create.created', { code: created.code }))
           onOpenChange(false)
           navigate({ to: '/admin/manage/paths/$pathId', params: { pathId: created.id } })
         },
-        onError: (error) => toast.error(error.message),
+        onError: (error) => toast.error(tr(error.message, i18n.language)),
       },
     )
   }
@@ -80,26 +83,23 @@ export function CreatePathDialog({
         <form onSubmit={submit} className="grid gap-5">
           <DialogHeader>
             <DialogTitle className="font-display text-2xl font-normal">
-              New Program {programme} path variant
+              {t('paths.create.title', { programme })}
             </DialogTitle>
-            <DialogDescription>
-              Starts as draft v1. Learners are unaffected until you publish it and a rule assigns
-              it.
-            </DialogDescription>
+            <DialogDescription>{t('paths.create.description')}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-1.5">
-            <Label htmlFor="path-name">Path name</Label>
+            <Label htmlFor="path-name">{t('paths.create.name')}</Label>
             <Input
               id="path-name"
               required
               minLength={3}
               value={name}
-              placeholder="e.g. B Front office evening shift"
+              placeholder={t('paths.create.namePlaceholder')}
               onChange={(e) => setName(e.target.value)}
             />
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="path-description">Description</Label>
+            <Label htmlFor="path-description">{t('paths.create.descriptionLabel')}</Label>
             <Textarea
               id="path-description"
               required
@@ -110,7 +110,7 @@ export function CreatePathDialog({
             />
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="path-copy">Start from</Label>
+            <Label htmlFor="path-copy">{t('paths.create.startFrom')}</Label>
             <Select value={copyFrom} onValueChange={setCopyFrom}>
               <SelectTrigger id="path-copy" className="w-full">
                 <SelectValue />
@@ -118,19 +118,19 @@ export function CreatePathDialog({
               <SelectContent>
                 {paths.map((p) => (
                   <SelectItem key={p.id} value={p.id}>
-                    Copy of {p.name}
+                    {t('paths.create.copyOf', { name: tr(p.name, i18n.language) })}
                   </SelectItem>
                 ))}
-                <SelectItem value={BLANK}>An empty path</SelectItem>
+                <SelectItem value={BLANK}>{t('paths.create.empty')}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
+              {t('paths.common.cancel')}
             </Button>
             <Button type="submit" disabled={create.isPending}>
-              {create.isPending ? 'Creating' : 'Create draft'}
+              {create.isPending ? t('paths.create.creating') : t('paths.create.submit')}
             </Button>
           </DialogFooter>
         </form>

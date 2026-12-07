@@ -2,6 +2,7 @@ import type { ContentLanguage } from '@shared/constants'
 import { useQuery } from '@tanstack/react-query'
 import { ExternalLink, RotateCcw } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { SimulatedTag } from '@/components/layout/SimulatedTag'
 import { Button } from '@/components/ui/button'
 import {
@@ -19,6 +20,7 @@ import {
 } from '@/features/scorm-player/components/LanguageSwitchPrompt'
 import { StatementsTable } from '@/features/xapi-player/components/StatementsTable'
 import { adminStatementsQuery } from '@/features/xapi-player/queries/xapi.queries'
+import { tr } from '@/i18n/localised'
 import { mapBookmark, planSwitch } from '@/services/content-library/bookmarks'
 import { specForCourseKey } from '@/services/content-library/registry'
 import type { LibraryItem } from '@/services/content-library.service'
@@ -52,6 +54,7 @@ export function PackagePreviewDialog({
   initialTab: PreviewTab
   onClose: () => void
 }) {
+  const { t, i18n } = useTranslation('integrations')
   const spec = specForCourseKey(item.courseKey)
   const isScorm = item.type === 'scorm_2004'
   const scorm = usePreviewScorm()
@@ -163,17 +166,16 @@ export function PackagePreviewDialog({
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent className="max-h-[94dvh] overflow-y-auto sm:max-w-6xl">
         <DialogHeader>
-          <DialogTitle>Preview: {item.title}</DialogTitle>
-          <DialogDescription>
-            The real package, running in a preview frame. Preview data stays in this browser and
-            changes no learner record.
-          </DialogDescription>
+          <DialogTitle>
+            {t('content.dialog.title', { title: tr(item.title, i18n.language) })}
+          </DialogTitle>
+          <DialogDescription>{t('content.dialog.description')}</DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-1.5">
             <p id="preview-language-label" className="text-sm font-medium text-ink">
-              Preview language
+              {t('content.dialog.language')}
             </p>
             <SegmentedControl
               aria-labelledby="preview-language-label"
@@ -196,12 +198,12 @@ export function PackagePreviewDialog({
               onClick={() => void resetTest()}
               disabled={!running}
             >
-              <RotateCcw aria-hidden /> Reset test data
+              <RotateCcw aria-hidden /> {t('content.dialog.reset')}
             </Button>
             {running?.launchUrl ? (
               <Button variant="ghost" size="sm" asChild>
                 <a href={running.launchUrl} target="_blank" rel="noreferrer">
-                  <ExternalLink aria-hidden /> Open without LMS
+                  <ExternalLink aria-hidden /> {t('content.dialog.openWithoutLms')}
                 </a>
               </Button>
             ) : null}
@@ -214,7 +216,7 @@ export function PackagePreviewDialog({
               <iframe
                 key={running.packageId}
                 ref={frameRef}
-                title={`Preview: ${running.title}`}
+                title={t('content.dialog.frameTitle', { title: running.title })}
                 src={running.launchUrl}
                 lang={running.language}
                 sandbox="allow-scripts allow-same-origin"
@@ -222,15 +224,15 @@ export function PackagePreviewDialog({
               />
             ) : (
               <div className="grid h-[30rem] place-items-center text-sm text-muted-foreground">
-                Starting preview...
+                {t('content.dialog.starting')}
               </div>
             )}
           </div>
 
           <Tabs value={tab} onValueChange={(v) => setTab(v as PreviewTab)} className="min-w-0">
             <TabsList>
-              <TabsTrigger value="tracking">Tracking test</TabsTrigger>
-              <TabsTrigger value="details">Package</TabsTrigger>
+              <TabsTrigger value="tracking">{t('content.dialog.tracking')}</TabsTrigger>
+              <TabsTrigger value="details">{t('content.dialog.package')}</TabsTrigger>
             </TabsList>
             <TabsContent value="tracking" className="mt-3 flex flex-col gap-3">
               {isScorm ? (
@@ -238,8 +240,8 @@ export function PackagePreviewDialog({
               ) : (
                 <div className="flex flex-col gap-3">
                   <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                    <SimulatedTag label="Simulated learning record store" />
-                    Statements below are stored in the demo, not sent anywhere.
+                    <SimulatedTag label={t('content.simulatedLrs')} />
+                    {t('content.dialog.statementsNote')}
                   </p>
                   <StatementsTable items={statements.data?.items ?? []} showActor />
                 </div>

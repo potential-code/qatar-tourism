@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ClipboardCheck, Hourglass, LockKeyhole } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Skeleton } from '@/components/ui/skeleton'
 import { getAttentionCounts } from '@/services/approvals.service'
 import { count } from '../../utils/format'
@@ -43,54 +44,55 @@ function Tile({
  * length of that list.
  */
 export function AttentionCounts() {
+  const { t } = useTranslation('admin')
   const query = useQuery({ queryKey: ['admin', 'attention-counts'], queryFn: getAttentionCounts })
   const data = query.data
   const stretched = 'absolute inset-0 rounded-xl focus-visible:outline-none'
 
   return (
     <PanelCard
-      title="Needs attention"
-      description="Open each count to see the filtered list behind it."
+      title={t('attention.title')}
+      description={t('attention.description')}
       className="col-span-12"
     >
       <div className="grid gap-4 sm:grid-cols-3">
         <Tile
           icon={<ClipboardCheck aria-hidden className="size-5" />}
-          label="Pending approvals"
+          label={t('attention.pendingApprovals')}
           value={data?.pendingApprovals}
-          hint="Enrolment and external-certificate requests"
+          hint={t('attention.pendingApprovalsHint')}
         >
           <Link
             to="/admin/manage/approvals"
             search={{ status: 'pending' }}
             className={stretched}
-            aria-label="Open pending approvals"
+            aria-label={t('attention.pendingApprovalsAria')}
           />
         </Tile>
         <Tile
           icon={<Hourglass aria-hidden className="size-5" />}
-          label="Waitlisted learners"
+          label={t('attention.waitlisted')}
           value={data?.waitlistedLearners}
-          hint="Waiting for a seat, or holding an offer"
+          hint={t('attention.waitlistedHint')}
         >
           <Link
             to="/admin/manage/sessions"
             search={{ view: 'waitlist' }}
             className={stretched}
-            aria-label="Open waitlisted learners"
+            aria-label={t('attention.waitlistedAria')}
           />
         </Tile>
         <Tile
           icon={<LockKeyhole aria-hidden className="size-5" />}
-          label="Locked accounts"
+          label={t('attention.locked')}
           value={data?.lockedAccounts}
-          hint="Cannot sign in until unlocked"
+          hint={t('attention.lockedHint')}
         >
           <Link
             to="/admin/manage/users"
             search={{ status: 'locked' }}
             className={stretched}
-            aria-label="Open locked accounts"
+            aria-label={t('attention.lockedAria')}
           />
         </Tile>
       </div>

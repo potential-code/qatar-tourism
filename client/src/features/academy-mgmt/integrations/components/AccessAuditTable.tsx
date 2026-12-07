@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { ScrollText } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { EmptyState } from '@/components/ui/empty-state'
 import {
   Table,
@@ -9,6 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { tr } from '@/i18n/localised'
 import { Panel } from '../../hub/components/Panel'
 import { ErrorPanel, TableSkeleton } from '../../hub/components/QueryStates'
 import { StatusPill } from '../../hub/components/StatusPill'
@@ -18,11 +20,13 @@ import { accessAuditQuery } from '../queries/integrations.queries'
 
 /** Readable audit trail: timestamp, demo user, action, result and reason (SPEC §2). */
 export function AccessAuditTable() {
+  const { t, i18n } = useTranslation('integrations')
+  const lang = i18n.language
   const query = useQuery(accessAuditQuery())
   return (
     <Panel
-      title="Audit trail"
-      description="Sign-in tests, content launches, denied access and configuration saves from this page."
+      title={t('integ.audit.title')}
+      description={t('integ.audit.description')}
       bodyClassName="p-0"
     >
       {query.isPending ? (
@@ -33,34 +37,36 @@ export function AccessAuditTable() {
         <EmptyState
           size="sm"
           icon={ScrollText}
-          title="No access events yet"
-          description="Run a test sign in or a preview. Each attempt is recorded here with its result and reason."
+          title={t('integ.audit.emptyTitle')}
+          description={t('integ.audit.emptyDescription')}
         />
       ) : (
-        <TableFrame label="Access audit trail">
+        <TableFrame label={t('integ.audit.tableLabel')}>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Timestamp</TableHead>
-                <TableHead>Demo user</TableHead>
-                <TableHead>Action</TableHead>
-                <TableHead>Result</TableHead>
-                <TableHead>Reason</TableHead>
+                <TableHead>{t('integ.audit.timestamp')}</TableHead>
+                <TableHead>{t('integ.audit.demoUser')}</TableHead>
+                <TableHead>{t('integ.audit.action')}</TableHead>
+                <TableHead>{t('integ.audit.result')}</TableHead>
+                <TableHead>{t('integ.audit.reason')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {query.data.map((row) => (
                 <TableRow key={row.id}>
                   <TableCell className="whitespace-nowrap">{qDateTime(row.at)}</TableCell>
-                  <TableCell>{row.demoUser}</TableCell>
-                  <TableCell>{row.action}</TableCell>
+                  <TableCell>
+                    {row.demoUser === 'System' ? t('integ.common.system') : tr(row.demoUser, lang)}
+                  </TableCell>
+                  <TableCell>{tr(row.action, lang)}</TableCell>
                   <TableCell>
                     <StatusPill tone={row.result === 'Allowed' ? 'good' : 'bad'}>
-                      {row.result}
+                      {t(`integ.audit.results.${row.result}`)}
                     </StatusPill>
                   </TableCell>
                   <TableCell className="max-w-md whitespace-normal text-muted-foreground">
-                    {row.reason}
+                    {tr(row.reason, lang)}
                   </TableCell>
                 </TableRow>
               ))}

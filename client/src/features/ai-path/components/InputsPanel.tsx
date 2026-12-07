@@ -17,7 +17,10 @@ export function InputsPanel({ data }: { data: Recommendation }) {
         title: tr(data.programmeTitle, i18n.language),
       }),
     ],
-    [t('aiPath.inputs.jobTitle'), inputs.jobTitle ?? t('aiPath.inputs.notGiven')],
+    [
+      t('aiPath.inputs.jobTitle'),
+      tr(inputs.jobTitle, i18n.language) ?? t('aiPath.inputs.notGiven'),
+    ],
     [t('aiPath.inputs.jobFunction'), valueLabel(inputs.jobFunction)],
     [t('aiPath.inputs.orgType'), orgTypeLabel(inputs.organisationType)],
     [t('aiPath.inputs.seniority'), valueLabel(inputs.seniority)],

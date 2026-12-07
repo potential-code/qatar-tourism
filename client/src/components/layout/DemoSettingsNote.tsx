@@ -1,4 +1,5 @@
 import { SlidersHorizontal } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 
 /**
@@ -7,6 +8,7 @@ import { cn } from '@/lib/utils'
  * Show it next to every such value.
  */
 export function DemoSettingsNote({ className }: { className?: string }) {
+  const { t } = useTranslation()
   return (
     <p
       className={cn(
@@ -15,7 +17,7 @@ export function DemoSettingsNote({ className }: { className?: string }) {
       )}
     >
       <SlidersHorizontal aria-hidden className="size-3.5" />
-      Demo settings — subject to Qatar Tourism confirmation
+      {t('notices.demoSettings')}
     </p>
   )
 }

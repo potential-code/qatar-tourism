@@ -15,7 +15,13 @@ import {
 } from '@/components/ui/chart'
 import { exactNumber } from '@/lib/analytics/format'
 import type { SeriesPointDto } from '@/lib/analytics/types'
-import { CATEGORY_AXIS_PROPS, DOT_RING, GRID_PROPS, VALUE_AXIS_PROPS } from './axes'
+import {
+  CATEGORY_AXIS_PROPS,
+  DOT_RING,
+  GRID_PROPS,
+  useChartDirection,
+  VALUE_AXIS_PROPS,
+} from './axes'
 import { lastPointLabel } from './labels'
 import { seriesColor } from './palette'
 
@@ -52,9 +58,10 @@ export function TrendChart({
     [label, color.light, color.dark],
   )
   const rows = React.useMemo(() => data.map((point) => ({ ...point })), [data])
+  const dir = useChartDirection()
   const EndLabel = React.useMemo(
-    () => lastPointLabel(rows.length, valueFormatter),
-    [rows.length, valueFormatter],
+    () => lastPointLabel(rows.length, valueFormatter, dir.rtl),
+    [rows.length, valueFormatter, dir.rtl],
   )
 
   // Recharts finds its axes by walking its *direct* children, so these cannot
@@ -67,11 +74,12 @@ export function TrendChart({
   return (
     <ChartContainer config={config} className="aspect-auto w-full" style={{ height }}>
       {variant === 'area' ? (
-        <AreaChart data={rows} margin={{ top: 16, right: 12, left: 0, bottom: 0 }}>
+        <AreaChart data={rows} margin={dir.margin({ top: 16, right: 12, left: 0, bottom: 0 })}>
           <CartesianGrid {...GRID_PROPS} />
-          <XAxis dataKey="label" {...CATEGORY_AXIS_PROPS} />
+          <XAxis dataKey="label" {...CATEGORY_AXIS_PROPS} {...dir.categoryXAxis} />
           <YAxis
             {...VALUE_AXIS_PROPS}
+            {...dir.valueYAxis}
             domain={domain}
             tickFormatter={(value: number) => valueFormatter(value)}
           />
@@ -92,11 +100,12 @@ export function TrendChart({
           </Area>
         </AreaChart>
       ) : (
-        <LineChart data={rows} margin={{ top: 16, right: 12, left: 0, bottom: 0 }}>
+        <LineChart data={rows} margin={dir.margin({ top: 16, right: 12, left: 0, bottom: 0 })}>
           <CartesianGrid {...GRID_PROPS} />
-          <XAxis dataKey="label" {...CATEGORY_AXIS_PROPS} />
+          <XAxis dataKey="label" {...CATEGORY_AXIS_PROPS} {...dir.categoryXAxis} />
           <YAxis
             {...VALUE_AXIS_PROPS}
+            {...dir.valueYAxis}
             domain={domain}
             tickFormatter={(value: number) => valueFormatter(value)}
           />

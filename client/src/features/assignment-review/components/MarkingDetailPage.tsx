@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ShieldAlert } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { DemoBadge } from '@/components/layout/DemoBadge'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/button'
@@ -10,6 +11,7 @@ import { StatusPill } from '@/features/assignments/components/StatusPill'
 import { VersionHistory } from '@/features/assignments/components/VersionHistory'
 import { SUBMISSION_STATUS, type SubmissionStatus } from '@/features/assignments/utils/status'
 import { LoadError } from '@/features/roleplay/components/LoadError'
+import { tr } from '@/i18n/localised'
 import { ApiError } from '@/lib/api-error'
 import { markingDetailQuery } from '../queries/marking.queries'
 import { FinalMarkCard } from './FinalMarkCard'
@@ -19,6 +21,7 @@ import { SubmissionContent } from './SubmissionContent'
 
 /** Mark one submission: the work, its history and the rubric form or final mark. */
 export function MarkingDetailPage({ submissionId }: { submissionId: string }) {
+  const { t, i18n } = useTranslation('review')
   const navigate = useNavigate()
   const { data, isPending, isError, error, refetch } = useQuery(markingDetailQuery(submissionId))
 
@@ -40,25 +43,17 @@ export function MarkingDetailPage({ submissionId }: { submissionId: string }) {
           className="rounded-xl border bg-card"
           icon={ShieldAlert}
           variant="warning"
-          title={
-            error.status === 403
-              ? 'This submission is outside your marking scope'
-              : 'Submission not found'
-          }
-          description={
-            error.status === 403
-              ? 'Trainers can open only the submissions assigned to them. Ask the Academy administrator if this should be yours.'
-              : 'It may have been removed by a demo reset.'
-          }
+          title={error.status === 403 ? t('detail.notInScopeTitle') : t('detail.notFoundTitle')}
+          description={error.status === 403 ? t('detail.notInScopeBody') : t('detail.notFoundBody')}
           action={
             <Button asChild>
-              <Link to="/trainer/assignments">Back to marking queue</Link>
+              <Link to="/trainer/assignments">{t('detail.backToQueue')}</Link>
             </Button>
           }
         />
       )
     }
-    return <LoadError what="This submission" onRetry={() => refetch()} />
+    return <LoadError what={t('detail.loadErrorWhat')} onRetry={() => refetch()} />
   }
 
   const current = data.current
@@ -68,12 +63,28 @@ export function MarkingDetailPage({ submissionId }: { submissionId: string }) {
     <div className="flex flex-col gap-6">
       <PageHeader
         breadcrumbs={[
-          { label: 'Assignments', to: '/trainer/assignments' },
-          { label: `${data.learner.learnerCode}, version ${current?.version ?? ''}` },
+          { label: t('detail.breadcrumbAssignments'), to: '/trainer/assignments' },
+          {
+            label: t('detail.breadcrumbVersion', {
+              code: data.learner.learnerCode,
+              version: current?.version ?? '',
+            }),
+          },
         ]}
-        title={data.learner.displayName}
-        description={`${data.learner.learnerCode}, Program ${data.programme.code}: ${data.assignment.title}`}
-        actions={status ? <StatusPill label={status.label} tone={status.tone} /> : null}
+        title={tr(data.learner.displayName, i18n.language)}
+        description={t('detail.description', {
+          code: data.learner.learnerCode,
+          programme: data.programme.code,
+          title: tr(data.assignment.title, i18n.language),
+        })}
+        actions={
+          status && current ? (
+            <StatusPill
+              label={t(`status.${current.status as SubmissionStatus}`)}
+              tone={status.tone}
+            />
+          ) : null
+        }
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="flex min-w-0 flex-col gap-6">
@@ -83,7 +94,7 @@ export function MarkingDetailPage({ submissionId }: { submissionId: string }) {
             className="grid gap-4 rounded-xl border bg-card p-5 shadow-xs"
           >
             <h2 id="versions-heading" className="font-display text-xl font-light text-ink">
-              Version history
+              {t('detail.versionHistory')}
             </h2>
             <VersionHistory
               versions={data.versions}

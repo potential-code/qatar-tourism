@@ -1,0 +1,1049 @@
+{
+  "approvals": {
+    "actions": {
+      "approve": "Approve",
+      "reject": "Reject",
+      "requestInfo": "Request information"
+    },
+    "approveDialog": {
+      "amountError": "Enter an amount above zero",
+      "approve": "Approve",
+      "cancel": "Cancel",
+      "certificateDescription": "Confirm the evidence and the CPD recognised. The learner is told, and the decision is audited with your name and the time.",
+      "enrolmentDescription": "The learner is enrolled in the programme. If the request names a session, approval does not bypass capacity: a full session puts the learner on its waitlist.",
+      "noteLabel": "Note (optional, recorded in the audit trail)",
+      "recognisedLabel": "Recognised CPD ({{unit}}), claimed {{claimed}}",
+      "saving": "Saving",
+      "title": "Approve {{code}}",
+      "units": {
+        "credits": "credits",
+        "hours": "hours"
+      }
+    },
+    "count_one": "{{count}} request",
+    "count_other": "{{count}} requests",
+    "decided": "Decided",
+    "description": "Programme enrolment and external-certificate requests waiting for a decision. Approval never bypasses session capacity.",
+    "empty": {
+      "description": "Nothing is waiting with these filters. Reset them to see every request.",
+      "title": "No requests match"
+    },
+    "filters": {
+      "allStatuses": "All statuses",
+      "allTypes": "All request types",
+      "status": "Status",
+      "type": "Request type"
+    },
+    "learnerFallback": "Learner",
+    "reason": "Reason: {{reason}}",
+    "reject": {
+      "confirm": "Reject request",
+      "description": "The learner sees this reason and the next step. A reason is required.",
+      "title": "Reject {{code}}"
+    },
+    "requestFallback": "request",
+    "requestInfo": {
+      "confirm": "Send request",
+      "description": "Say what the learner needs to add. The request stays open and they can reply.",
+      "title": "Request information for {{code}}"
+    },
+    "status": {
+      "approved": "Approved",
+      "info_requested": "Information requested",
+      "pending": "Pending review",
+      "rejected": "Rejected"
+    },
+    "table": {
+      "actions": "Actions",
+      "evidence": "Evidence",
+      "label": "Approval requests",
+      "learner": "Learner",
+      "requestId": "Request ID",
+      "statusReviewer": "Status and reviewer",
+      "submitted": "Submitted",
+      "target": "Programme or credential"
+    },
+    "target": {
+      "enrolment": "Program {{code}} enrolment",
+      "enrolmentForSession": "Program {{code}} enrolment for {{session}}",
+      "externalCertificate": "External certificate"
+    },
+    "title": "Enrolments and Approvals",
+    "toast": {
+      "approved": "{{code}} approved.",
+      "bookingConfirmed": "The learner has a confirmed seat.",
+      "bookingNotBooked": "No seat was booked: {{note}}",
+      "bookingWaitlisted": "The session is full, so the learner joined its waitlist.",
+      "description": "Audit event recorded; demo email and in-app notification added to the log.",
+      "failed": "The decision could not be saved.",
+      "infoRequested": "Information requested for {{code}}.",
+      "notOpenYet": "the session is not open to this learner yet",
+      "rejected": "{{code}} rejected. The learner sees your reason."
+    },
+    "type": {
+      "enrolment": "Programme enrolment",
+      "external_certificate": "External certificate"
+    },
+    "unassigned": "Unassigned"
+  },
+  "audit": {
+    "csv": {
+      "action": "Action",
+      "actor": "Actor",
+      "after": "After",
+      "before": "Before",
+      "object": "Object",
+      "objectType": "Object type",
+      "outcome": "Outcome",
+      "reason": "Reason",
+      "role": "Role",
+      "timestamp": "Timestamp (UTC)"
+    },
+    "description": "Every permission, marking, session, export, certificate and notification event, with actor, role, time, object, change and reason.",
+    "detail": {
+      "beforeAfter": "Before and after",
+      "byline": "{{actor}} ({{role}}) on {{time}} Qatar time",
+      "footnote": "Audit events are append-only. Summaries never hold personal contact data.",
+      "noReason": "No reason recorded for this action.",
+      "noSummary": "No field summary recorded.",
+      "none": "None",
+      "notSet": "Not set",
+      "reason": "Reason",
+      "recorded": "Recorded values"
+    },
+    "empty": {
+      "body": "Widen the date range or clear a filter to see more events.",
+      "title": "No audit events match"
+    },
+    "export": {
+      "button": "Export audit log (CSV)",
+      "exporting": "Exporting",
+      "failed": "The export failed. Try again.",
+      "success": "Audit log exported",
+      "successBody": "{{name}} (CSV, UTF-8). Active filters applied; contact details are excluded. The export itself is audited."
+    },
+    "filters": {
+      "action": "Action",
+      "actorRole": "Actor role",
+      "allActions": "All actions",
+      "allObjects": "All objects",
+      "allOutcomes": "All outcomes",
+      "allRoles": "All roles",
+      "from": "From (event date, Qatar time)",
+      "objectType": "Object type",
+      "outcome": "Outcome",
+      "reset": "Reset filters",
+      "searchLabel": "Search the audit log",
+      "searchPlaceholder": "Search action, actor, object or reason",
+      "to": "To"
+    },
+    "notRecorded": "Not recorded",
+    "objectTypes": {
+      "Activity": "Activity",
+      "Agent": "Agent",
+      "account": "Account",
+      "approval_request": "Approval request",
+      "assessment": "Assessment",
+      "assessment_attempt": "Assessment attempt",
+      "assessment_grant": "Assessment grant",
+      "assessment_rule": "Assessment rule",
+      "assignment": "Assignment",
+      "assignment_rule": "Assignment rule",
+      "attendance": "Attendance",
+      "certificate": "Certificate",
+      "content_package": "Content package",
+      "course": "Course",
+      "credential": "Credential",
+      "crm_event": "CRM event",
+      "crm_mapping": "CRM mapping",
+      "crm_scenario": "CRM scenario",
+      "demo": "Demo",
+      "demo_settings": "Demo settings",
+      "enrolment": "Enrolment",
+      "export": "Export",
+      "external_certificate": "External certificate",
+      "integration": "Integration",
+      "learning_path": "Learning path",
+      "licence_status": "Licence status",
+      "notification": "Notification",
+      "programme": "Programme",
+      "question": "Question",
+      "rsvp": "Booking",
+      "seat_offer": "Seat offer",
+      "session": "Session",
+      "session_score": "Session score",
+      "submission": "Submission",
+      "trainer": "Trainer",
+      "unit": "Unit",
+      "user": "User"
+    },
+    "outcome": {
+      "allowed": "Allowed",
+      "denied": "Denied"
+    },
+    "reset": {
+      "body": "Restores every learner, trainer, session, booking, result, notification and audit record to the fictional snapshot, so the walkthrough can be repeated. You stay signed in.",
+      "confirmBody": "This resets all fictional demo data to the original snapshot. Changes made during the walkthrough, including new learners, bookings, marks, notifications and audit events, are replaced. No real data is affected and you stay signed in.",
+      "confirmTitle": "Reset demo data?",
+      "counts": {
+        "certificates": "A certificates",
+        "enrolments": "Enrolments",
+        "learners": "Learners",
+        "notifications": "Notifications",
+        "organisations": "Organisations",
+        "rsvps": "Bookings",
+        "sessions": "Sessions",
+        "trainers": "Trainers"
+      },
+      "failed": "The demo data could not be reset. Nothing was changed.",
+      "metaFailed": "The snapshot details could not be loaded.",
+      "referenceDate": "Reference date",
+      "resetting": "Resetting",
+      "snapshot": "Demo snapshot",
+      "success": "Demo data reset",
+      "title": "Reset demo data"
+    },
+    "roles": {
+      "admin": "Admin",
+      "learner": "Learner",
+      "system": "System",
+      "trainer": "Trainer"
+    },
+    "table": {
+      "action": "Action",
+      "actor": "Actor",
+      "label": "Audit events",
+      "object": "Object",
+      "outcome": "Outcome",
+      "reason": "Reason",
+      "time": "Time (Qatar time)"
+    },
+    "title": "Audit and demo reset"
+  },
+  "courses": {
+    "attachedResource": "Attached resource, opened from the learner course page",
+    "current": "Current",
+    "description": "Courses C01 to C09 are the units learners progress through. Manage content packages, versions, completion mapping and learner-facing copy.",
+    "editor": {
+      "completionError": "Write at least 5 characters",
+      "completionHint": "Shown to the learner beside the progress indicator",
+      "completionPlaceholder": "Completion text will appear here.",
+      "completionText": "Completion text",
+      "discard": "Discard",
+      "editLanguageNote": "Stored text is edited in English. The preview shows the active language.",
+      "learnerPreview": "Learner preview",
+      "matchesNote": "The preview matches what learners see now.",
+      "save": "Save and publish copy",
+      "saveFailed": "The course could not be saved",
+      "saving": "Saving",
+      "summary": "Learner-facing summary",
+      "summaryError": "Write at least 10 characters",
+      "summaryPlaceholder": "Summary will appear here.",
+      "transcript": "Transcript",
+      "transcriptHint": "Captions and the transcript keep video learning accessible",
+      "unsavedNote": "Unsaved changes are shown in the preview only.",
+      "updated": "{{code}} updated",
+      "updatedBody": "Recorded in the audit trail as course.update."
+    },
+    "format": {
+      "interactive": "Interactive",
+      "preview": "Preview",
+      "resource": "Resource",
+      "session": "Trainer-led session",
+      "video": "Video"
+    },
+    "htmlPreviewNote": " The branching preview is labelled as not a verified SCORM package.",
+    "lastUpdated": "Last updated {{date}}",
+    "learnerSees": "Learner sees: {{text}}",
+    "metrics": {
+      "completed": "Completed",
+      "completion": "Completion",
+      "duration": "Duration",
+      "started": "Learners started"
+    },
+    "minutes": "{{minutes}} min",
+    "nav": "Courses",
+    "notPlaced": "Not placed in a published path version.",
+    "optional": "Optional",
+    "package": {
+      "html_preview": "HTML preview",
+      "resource": "Resource",
+      "scorm_12": "SCORM 1.2",
+      "scorm_2004": "SCORM 2004",
+      "video": "Video"
+    },
+    "packages": "Packages and resources",
+    "previewContent": "Preview content",
+    "previous": "Previous",
+    "programme": "(Program {{code}})",
+    "required": "Required",
+    "requiredIn": "Required in published paths",
+    "rule": {
+      "custom": "Custom rule",
+      "formative_questions": "{{questions}} formative questions answered",
+      "module_quiz": "Module quiz passed at {{minPercent}}% or more",
+      "package_reports_completion": "The interactive package reports completion",
+      "preview_viewed": "Preview viewed",
+      "resource_and_exercise": "Resource opened and an exercise of {{wordsMin}} to {{wordsMax}} words submitted",
+      "session_attended_and_scored": "Session attended and scored {{minScore}} or more by the trainer",
+      "video_watched": "Video watched to at least {{percent}}%, with captions available"
+    },
+    "scormNote": " This is our own SCORM 2004 sample package, built for the demo.",
+    "tabs": {
+      "completion": "Completion mapping",
+      "content": "Content and versions",
+      "edit": "Edit and preview"
+    },
+    "title": "Course and content management",
+    "transcript": "Transcript",
+    "version": "Version {{version}}",
+    "versionNote": "Existing learners keep the package version they started. A new version applies to new starts."
+  },
+  "exports": {
+    "columns": {
+      "attendance": "Attendance",
+      "city": "City",
+      "currentStage": "Current stage",
+      "displayName": "Display name",
+      "jobTitle": "Job title",
+      "learnerId": "Learner ID",
+      "organisation": "Organisation",
+      "organisationType": "Organisation type",
+      "progressPercent": "Progress percent",
+      "score": "Score",
+      "scoreStatus": "Score status",
+      "seniority": "Seniority",
+      "status": "Status"
+    }
+  },
+  "hub": {
+    "areas": {
+      "approvals": {
+        "description": "Review requests, manage waitlists and seat offers, lock or unlock accounts.",
+        "title": "Enrolments and Approvals",
+        "unit": "pending approvals"
+      },
+      "assessments": {
+        "description": "Versions, pass marks, the question bank and the scoring rubrics.",
+        "title": "Assessment and rubric management",
+        "unit": "assessments"
+      },
+      "audit": {
+        "description": "Every permission, marking, session, export and certificate event. Reset the demo.",
+        "title": "Audit and demo reset",
+        "unit": "audit events"
+      },
+      "certificates": {
+        "description": "Credential rules, renewals, issued credentials and external CPD reviews.",
+        "title": "Certificates and CPD",
+        "unit": "credentials"
+      },
+      "content": {
+        "description": "English and Arabic SCORM and xAPI packages with previews and tracking tests.",
+        "title": "Content Library",
+        "unit": "packages"
+      },
+      "courses": {
+        "description": "Video and transcript, resources, package type and version, completion mapping.",
+        "title": "Course and content management",
+        "unit": "courses"
+      },
+      "integrations": {
+        "description": "SSO, API access, content hosting, data residency and CRM, all illustrative.",
+        "title": "Integrations and Security",
+        "unit": "adapters"
+      },
+      "paths": {
+        "description": "Multiple paths per programme, assignment rules by profile, preview and versions.",
+        "title": "Learning path management",
+        "unit": "paths"
+      },
+      "programmes": {
+        "description": "Draft, publish and archive, with certification enforced off for Program B.",
+        "title": "Programme management",
+        "unit": "programmes"
+      },
+      "roles": {
+        "description": "The permission matrix for learners, trainers and administrators.",
+        "title": "Roles and permissions",
+        "unit": "roles"
+      },
+      "sessions": {
+        "description": "Every session with capacity, bookings, attendance and reschedule history.",
+        "title": "Session management",
+        "unit": "sessions"
+      },
+      "trainers": {
+        "description": "Profiles, expertise, languages and the programmes each trainer is approved for.",
+        "title": "Trainer management",
+        "unit": "trainers"
+      },
+      "users": {
+        "description": "Add fictional learners, invite through the demo log, enrol, suspend and review timelines.",
+        "title": "User management",
+        "unit": "learners"
+      }
+    },
+    "crumbs": {
+      "academyManagement": "Academy Management",
+      "admin": "Admin",
+      "page": "Page"
+    },
+    "description": "Run the Academy: people, programmes, paths, content, sessions and governance, all in one place.",
+    "reason": {
+      "cancel": "Cancel",
+      "label": "Reason (recorded in the audit trail)",
+      "saving": "Saving",
+      "tooShort": "Give a reason of at least 5 characters"
+    },
+    "select": {
+      "any": "Any",
+      "placeholder": "Select"
+    },
+    "states": {
+      "loadFailedBody": "Something went wrong while loading.",
+      "loadFailedTitle": "This view could not be loaded",
+      "loading": "Loading",
+      "retry": "Try again"
+    },
+    "title": "Academy Management"
+  },
+  "programmes": {
+    "card": {
+      "aria": "{{title}}: edit {{programme}}",
+      "certificates": "Certificates",
+      "certificationOn": "Certification on",
+      "completed": "Completed",
+      "editPreview": "Edit and preview",
+      "enrolments": "Enrolments",
+      "illustrative": ", illustrative sample",
+      "levels_one": "{{format}}, {{count}} level",
+      "levels_other": "{{format}}, {{count}} levels",
+      "noCertificate": "No certificate",
+      "paths": "Paths"
+    },
+    "crumbAcademy": "Academy Management",
+    "description": "Draft, publish or archive programmes, edit their public card with a live preview, and review structure, assessments and completion rules. Only Program A certifies.",
+    "editor": {
+      "archiveNote": "Archiving hides the programme from the public catalogue. Historical enrolments, results and reports are kept.",
+      "audienceField": "Audience",
+      "certification": "Certification",
+      "certificationHint": "Issue a watermarked demo certificate when every condition passes.",
+      "changes_one": "{{count}} unsaved change",
+      "changes_other": "{{count}} unsaved changes",
+      "description": "Edit the public details and settings. The preview shows the card before you save.",
+      "editLanguageNote": "Stored text is edited in English. The preview shows the active language.",
+      "enrolmentMode": "Enrolment mode",
+      "hiddenWhile": "Not visible on the public site while {{status}}.",
+      "lockedB": "Program B never issues a certificate. This is enforced by the server, not only this switch.",
+      "lockedC": "Program C is an illustrative sample and does not certify. Enforced by the server.",
+      "matches": "Matches live card",
+      "noChanges": "No changes",
+      "previewTitle": "Public card preview",
+      "save": "Save programme",
+      "saved": "{{programme}} saved. The change is in the audit log.",
+      "saving": "Saving",
+      "statusField": "Status",
+      "summaryField": "Public description",
+      "titleField": "Title",
+      "unsaved": "Unsaved"
+    },
+    "emptyBody": "Reset the demo data to restore A, B and C.",
+    "emptyTitle": "No programmes",
+    "label": "Program {{code}}",
+    "loadFailed": "Programmes could not be loaded",
+    "preview": {
+      "certificate": "Certificate on completion",
+      "untitled": "Untitled programme",
+      "view": "View programme"
+    },
+    "rules": {
+      "assignment": "Assignment",
+      "finalAssessment": "Final assessment",
+      "foundationQuiz": "Foundation quiz",
+      "postScoreBlocks": "Post score blocks",
+      "requireAllCoreUnits": "Require all core units",
+      "reviewSuggestedBelow": "Review suggested below",
+      "rolePlayRequired": "Role play required",
+      "sampleOnly": "Sample only",
+      "session": "Session",
+      "shortResponseApproval": "Short response approval"
+    },
+    "status": {
+      "archived": "Archived",
+      "draft": "Draft",
+      "published": "Published"
+    },
+    "structure": {
+      "assessments": "Assessments",
+      "baseline": "Baseline",
+      "catalogue": "Course catalogue",
+      "editPath": "Edit path",
+      "fromDefault": "From the default path.",
+      "fromDefaultNamed": "From the default path, {{name}}.",
+      "heading": "Stage and level structure",
+      "level": "Level {{level}}: {{stage}}",
+      "loadFailed": "The programme structure could not be loaded.",
+      "optional": " (optional)",
+      "pass": "Pass {{percent}}%",
+      "paths_one": "{{count}} path in this programme.",
+      "paths_other": "{{count}} paths in this programme.",
+      "rulesHeading": "Completion rules",
+      "rulesNote": "Illustrative demo thresholds, not official Qatar Tourism policy."
+    },
+    "title": "Programme management",
+    "totals": "{{enrolments}} enrolments across {{programmes}} programmes, {{certificates}} Program A certificates issued."
+  },
+  "roles": {
+    "access": {
+      "assigned": "Assigned",
+      "authorised": "Authorised",
+      "none": "No",
+      "own": "Own"
+    },
+    "blockedExport": {
+      "note": "Shown, and enforced by the API, when a role without export rights requests learner data. Every denied attempt is audited.",
+      "title": "Blocked export"
+    },
+    "description": "What each role may do, as the API enforces it. Hiding a button is never the check: every rule below is applied in the data layer.",
+    "fieldVisibility": {
+      "contactNote": "Admin contact fields (email) are controlled: visible in user management detail, never in report exports. No real identity data or QID exists in this demo.",
+      "description": "Fields a role may see about a learner. Anything not listed is stripped by the API, including in exports.",
+      "scope": {
+        "admin": "Authorised reports",
+        "learner": "Own record",
+        "trainer": "Assigned learners"
+      },
+      "title": "Learner field visibility"
+    },
+    "fields": {
+      "accessibilityRequest": "Accessibility request",
+      "captionsPreference": "Captions preference",
+      "city": "City",
+      "country": "Country",
+      "displayName": "Display name",
+      "email": "Email",
+      "experience": "Experience",
+      "goals": "Goals",
+      "jobFunction": "Job function",
+      "jobTitle": "Job title",
+      "learnerCode": "Learner ID",
+      "mobile": "Mobile",
+      "organisationName": "Organisation",
+      "organisationType": "Organisation type",
+      "preferredLanguage": "Preferred language",
+      "seniority": "Seniority",
+      "weeklyMinutes": "Weekly time"
+    },
+    "fixedNote": "The matrix is fixed for this trial. Role changes and trainer programme approvals are made in User and Trainer management, by an authorised administrator, and recorded in the audit trail.",
+    "matrix": {
+      "action": "Action",
+      "description": "The nine brief rows first, then the operational rights the journeys need.",
+      "fromBrief": "Brief permission matrix",
+      "operational": "Operational right",
+      "title": "Permission matrix"
+    },
+    "roleTitle": {
+      "admin": "Admin",
+      "learner": "Learner",
+      "trainer": "Trainer"
+    },
+    "title": "Roles and permissions"
+  },
+  "sessions": {
+    "attendance": {
+      "absent": "Absent",
+      "attended": "Attended",
+      "excused": "Excused",
+      "late": "Late",
+      "pending": "Pending"
+    },
+    "capacity": {
+      "full": "Full",
+      "onWaitlist_one": "{{count}} on the waitlist",
+      "onWaitlist_other": "{{count}} on the waitlist",
+      "seatsBooked": "{{used}} of {{capacity}} seats booked",
+      "usedOf": "{{used}} of {{capacity}}"
+    },
+    "columns": {
+      "attendance": "Attendance",
+      "capacity": "Capacity",
+      "format": "Format",
+      "learner": "Learner",
+      "place": "Place",
+      "qatarTime": "Qatar time",
+      "session": "Session",
+      "status": "Status",
+      "trainer": "Trainer"
+    },
+    "decision": {
+      "approveBody": "{{name}}'s place on {{title}} is released and offered to the waitlist. They can then book another eligible session.",
+      "approveButton": "Approve request",
+      "approveTitle": "Approve this request?",
+      "cancel": "Cancel",
+      "declineBody": "{{name}} keeps their place on {{title}}.",
+      "declineButton": "Decline request",
+      "declineTitle": "Decline this request?",
+      "noteLabel": "Note to the learner (optional)",
+      "notify": "They get an in-app notification and a simulated demo email."
+    },
+    "format": {
+      "in_person": "In person",
+      "online": "Live online"
+    },
+    "page": {
+      "allFormats": "All formats",
+      "allProgrammes": "All programmes",
+      "allStatuses": "All statuses",
+      "attendanceOf": "{{present}} of {{marked}}",
+      "description": "An administrator's view over every scheduled session: capacity, bookings, waitlists, attendance and reschedule history.",
+      "emptyBody": "Change the filters or search to see more sessions.",
+      "emptyTitle": "No sessions match these filters",
+      "format": "Format",
+      "notYetDue": "Not yet due",
+      "programme": "Programme",
+      "programmeCode": "Program {{code}}",
+      "rescheduled": "Rescheduled",
+      "resetFilters": "Reset filters",
+      "searchLabel": "Search sessions",
+      "searchPlaceholder": "Search by session, title or trainer",
+      "status": "Status",
+      "tableLabel": "Sessions",
+      "title": "Session management"
+    },
+    "requests": {
+      "approve": "Approve",
+      "approveAria": "Approve request from {{code}}",
+      "approvedAt": "Approved {{date}}",
+      "approvedToast": "Request approved. The seat is released and the learner has been notified.",
+      "awaiting_one": "{{count}} awaiting a decision",
+      "awaiting_other": "{{count}} awaiting a decision",
+      "decline": "Decline",
+      "declineAria": "Decline request from {{code}}",
+      "declinedAt": "Declined {{date}}",
+      "declinedToast": "Request declined. The booking stays and the learner has been notified.",
+      "description": "Requests to cancel or move a booking inside 24 hours of the session. Decisions are audited and the learner is notified.",
+      "emptyBody": "Learners change their own bookings until 24 hours before a session. Requests made after that appear here.",
+      "emptyTitle": "No late change requests",
+      "failed": "The decision could not be saved.",
+      "kind": {
+        "cancel": "Cancel booking",
+        "reschedule": "Move to another session"
+      },
+      "line": "{{code}} {{name}}: {{kind}}",
+      "reason": "Reason: {{reason}}",
+      "requested": "Requested {{date}}",
+      "title": "Late change requests"
+    },
+    "roster": {
+      "confirmedHeading": "Confirmed roster ({{count}})",
+      "inactive_one": "{{count}} cancelled or moved booking(s) are kept in the audit history.",
+      "inactive_other": "{{count}} cancelled or moved booking(s) are kept in the audit history.",
+      "moveDown": "Move {{name}} down the waitlist",
+      "moveFailed": "The order could not be changed.",
+      "moveLearner": "Move learner",
+      "moveUp": "Move {{name}} up the waitlist",
+      "moved": "Waitlist order changed",
+      "movedBody": "Recorded in the audit trail.",
+      "noConfirmed": "No confirmed bookings yet.",
+      "nobodyWaiting": "Nobody is waiting.",
+      "offerUntil": "Offer until {{date}}",
+      "offeredHeading": "Offered, seat reserved ({{count}})",
+      "overrideDown": "Move {{name}} ({{id}}) one place down the waitlist. Seat offers follow this order.",
+      "overrideTitle": "Override waitlist priority",
+      "overrideUp": "Move {{name}} ({{id}}) one place up the waitlist. Seat offers follow this order.",
+      "theDeadline": "the deadline",
+      "waitlistHeading": "Waitlist ({{count}})",
+      "waitlistNote": "Waitlisted learners are not booked and are never marked attending. Moving someone is an administrator override: a reason is required and it is audited."
+    },
+    "sheet": {
+      "aTrainer": "a trainer",
+      "cancelled": "Cancelled: {{reason}}",
+      "completionGate": "Completion gate",
+      "demoAdapter": "Demo classroom adapter",
+      "demoRoom": "demo meeting room",
+      "editingLink": "Sessions and attendance",
+      "editingNote": "Editing uses the trainer scheduling flow: create, reschedule and cancel run there with conflict checks, notifications and the audit trail. Learner bookings are reflected here and in",
+      "event": "Event {{id}}",
+      "history": "Reschedule history",
+      "inPerson": "In person, {{place}}",
+      "liveOnline": "Live online, {{room}}",
+      "moved": "{{from}} moved to {{to}} Qatar time",
+      "neverRescheduled": "Never rescheduled.",
+      "notified_one": "{{reason}}. {{count}} learners notified by {{by}}.",
+      "notified_other": "{{reason}}. {{count}} learners notified by {{by}}.",
+      "optional": "Optional, never a gate",
+      "timeRange": "{{start}} to {{end}} Qatar time",
+      "when": "When",
+      "where": "Where",
+      "with": "With {{name}} ({{code}})"
+    },
+    "status": {
+      "cancelled": "Cancelled",
+      "completed": "Completed",
+      "draft": "Draft",
+      "full": "Full",
+      "published": "Published"
+    },
+    "summary": {
+      "confirmed": "Confirmed bookings",
+      "sessions": "Sessions",
+      "upcoming": "Upcoming",
+      "waitlists": "On waitlists"
+    },
+    "waitlist": {
+      "emptyBody": "Learners appear here when they join the waitlist for a full session.",
+      "emptyTitle": "Nobody is on a waitlist",
+      "learners_one": "{{count}} learner",
+      "learners_other": "{{count}} learners",
+      "loading": "Loading",
+      "offer": "Offer",
+      "places_one": "{{count}} place",
+      "places_other": "{{count}} places",
+      "seatOffered": "Seat offered",
+      "seatOfferedUntil": "Seat offered until {{date}}",
+      "showAll": "Show all sessions",
+      "summary": "{{learners}} across {{places}}. Open a session to change the order.",
+      "title": "Waitlisted learners",
+      "waitlisted": "Waitlisted"
+    }
+  },
+  "trainers": {
+    "access": {
+      "assigned": "Assigned only",
+      "authorised": "Authorised",
+      "none": "No access",
+      "own": "Own only"
+    },
+    "addCard": {
+      "body": "Create an administrator-approved trainer account with approved programmes.",
+      "title": "Provision a trainer"
+    },
+    "description": "Ten fictional trainers. Open a profile to edit it, approve programmes and review role-based rights.",
+    "form": {
+      "approvedProgrammes": "Approved programmes",
+      "bio": "Bio",
+      "cancel": "Cancel",
+      "commaHint": "Separate with commas",
+      "createDescription": "Trainer accounts are created by an administrator only. Public self-registration can never create a trainer.",
+      "createTitle": "Provision a trainer",
+      "created": "Trainer {{code}} provisioned",
+      "createdDescription": "The account was created by an administrator and audited.",
+      "editDescription": "All trainers and providers are fictional.",
+      "editTitle": "Edit trainer profile",
+      "email": "Email",
+      "errors": {
+        "bio": "Write a short bio of at least 10 characters",
+        "email": "Use a fictional address ending in example.com",
+        "fullName": "Enter the full name",
+        "headline": "Enter a headline",
+        "languages": "Add at least one language",
+        "organisation": "Enter the organisation"
+      },
+      "expertise": "Expertise",
+      "fullName": "Full name",
+      "headline": "Headline",
+      "languages": "Languages",
+      "organisation": "Organisation",
+      "saveFailed": "The trainer could not be saved",
+      "saving": "Saving",
+      "submitCreate": "Provision trainer",
+      "submitEdit": "Save changes",
+      "updated": "Trainer profile updated"
+    },
+    "noProgrammes": "No programmes approved",
+    "programme": "Program {{code}}",
+    "provision": "Provision trainer",
+    "provisionNote": "Trainer accounts are provisioned by administrators. Public self-registration can never create a trainer.",
+    "sessions": "Sessions",
+    "sheet": {
+      "account": "Account",
+      "approvedFor": "Approved for {{programme}}",
+      "approvedHelp": "A trainer can create and run sessions only for approved programmes. Changes are audited as permission changes with a reason.",
+      "approvedProgrammes": "Approved programmes",
+      "attendanceRecords": "Attendance records",
+      "changeDescription": "From {{from}} to {{to}}. This is a permission change and is recorded in the audit trail.",
+      "changeTitle": "Change approved programmes",
+      "discard": "Discard",
+      "editProfile": "Edit profile",
+      "expertise": "Expertise",
+      "fictional": "Fictional trainer for demonstration. The portrait is AI-generated and shows no real person.",
+      "languages": "Languages",
+      "none": "none",
+      "organisation": "Organisation",
+      "profile": "Profile",
+      "reviewsCompleted": "Reviews completed",
+      "rightsHelp": "Rights come from the trainer role in the permission matrix. Exports are limited to learner ID and score; learner contact details are hidden.",
+      "rightsTitle": "Session rights and reporting permissions",
+      "saveApprovals": "Save approvals",
+      "saveFailed": "The change could not be saved",
+      "sessionMeta": "{{code}} | Program {{programme}} | {{date}} Qatar time",
+      "sessions": "Sessions",
+      "updated": "Approved programmes updated",
+      "updatedDescription": "Recorded as a permission change."
+    },
+    "title": "Trainer management",
+    "toMark": "To mark",
+    "upcoming": "Upcoming"
+  },
+  "users": {
+    "accountStatus": {
+      "active": "Active",
+      "disabled": "Disabled",
+      "invited": "Invited",
+      "locked": "Locked",
+      "suspended": "Suspended"
+    },
+    "attendance": {
+      "absent": "Absent",
+      "attended": "Attended",
+      "excused": "Excused",
+      "late": "Late",
+      "pending": "Pending"
+    },
+    "detail": {
+      "auditRecorded": "Recorded in the audit trail.",
+      "changeFailed": "The change could not be saved",
+      "demoEmailBody": "Demo email generated in the notification log; no external email was sent.",
+      "demoEmailsSimulated": "Demo emails simulated",
+      "enrol": "Enrol",
+      "enrolmentsDescription": "Each programme keeps its own progress.",
+      "enrolmentsTitle": "Enrolments",
+      "fictionalNote": "Fictional record. No phone number or identity document is stored in this demo.",
+      "fieldEmail": "Email (controlled field)",
+      "fieldExperience": "Experience",
+      "fieldJobFunction": "Job function",
+      "fieldOrganisation": "Organisation",
+      "fieldOrganisationType": "Organisation type",
+      "fieldProfile": "Profile",
+      "fieldRegistered": "Registered",
+      "fieldSeniority": "Seniority",
+      "invite": "Invite",
+      "inviteAdded": "Invitation added to the demo log",
+      "inviteExists": "Invitation already in the demo log",
+      "inviteExistsBody": "No duplicate message was created.",
+      "inviteFailed": "The invitation could not be created",
+      "lockBody": "The learner is signed out and cannot sign in until an administrator unlocks the account. History, results and credentials are kept. This is a simulated control: no external identity system is changed.",
+      "lockFailed": "The account status could not be changed",
+      "lockTitle": "Lock account",
+      "lockedToast": "Account locked (simulated)",
+      "lockedToastBody": "Sign-in is blocked. Records and progress are kept. Recorded in the audit trail.",
+      "noEnrolments": "Not enrolled in any programme yet.",
+      "noPath": "No path assigned",
+      "noProfile": "No learner profile",
+      "override": "Override: {{reason}}",
+      "profileComplete": "Complete",
+      "profileDraft": "Draft",
+      "profileValue": "{{state}}, {{percent}}%",
+      "reactivate": "Reactivate",
+      "reactivateBody": "The learner can sign in again. Their learning records were kept while suspended.",
+      "reactivateTitle": "Reactivate access",
+      "reactivatedToast": "Access reactivated",
+      "role": "Role",
+      "roleBody": "Role changes are restricted to authorised administrators, sign the user out and are recorded as a permission change. Trainer access needs a trainer profile from Trainer management.",
+      "roleChanged": "Role changed to {{role}}",
+      "roleFailed": "The role could not be changed",
+      "roleTitle": "Change role",
+      "sessionsSignedOut": "{{count}} active session(s) signed out.",
+      "suspend": "Suspend",
+      "suspendBody": "The learner is signed out at once and cannot sign in. Learning records, bookings and results are kept.",
+      "suspendConfirm": "Suspend access",
+      "suspendTitle": "Suspend access",
+      "suspendedToast": "Access suspended",
+      "tabAssessments": "Assessments",
+      "tabBookings": "Bookings",
+      "tabSubmissions": "Assignments",
+      "tabTimeline": "Timeline",
+      "unlockBody": "The learner can sign in again. Progress, results and credentials were kept while the account was locked and are not reset.",
+      "unlockTitle": "Unlock account",
+      "unlockedToast": "Account unlocked",
+      "unlockedToastBody": "Access restored with progress unchanged. Recorded in the audit trail."
+    },
+    "enrol": {
+      "allEnrolled": "This learner is already enrolled in every programme.",
+      "description": "A learner can hold more than one enrolment. The learning path is assigned by the programme's published rules and shown with its reason.",
+      "enrolled": "Enrolled in {{programme}}",
+      "enrolling": "Enrolling",
+      "failed": "The enrolment could not be created",
+      "illustrative": " (illustrative sample)",
+      "submit": "Enrol learner",
+      "title": "Enrol in a programme"
+    },
+    "enrolmentStatus": {
+      "awaiting_review": "Awaiting review",
+      "completed": "Completed",
+      "in_progress": "In progress",
+      "not_started": "Not started"
+    },
+    "experience": {
+      "1_3": "1 to 3 years",
+      "4_7": "4 to 7 years",
+      "8_plus": "8 years or more",
+      "lt_1": "Less than 1 year"
+    },
+    "form": {
+      "add": "Add learner",
+      "addTitle": "Add a fictional learner",
+      "added": "{{name}} added as {{code}}",
+      "description": "Demo data only. Use fictional names and an address ending in example.com. No phone numbers or identity documents are stored.",
+      "doNotEnrol": "Do not enrol yet",
+      "editTitle": "Edit learner profile",
+      "email": "Email",
+      "emailExample": "Use a fictional address ending in example.com",
+      "emailHint": "Controlled field: visible to administrators only",
+      "emailInvalid": "Enter a valid email address",
+      "experience": "Experience",
+      "firstEnrolment": "First enrolment",
+      "firstEnrolmentHint": "The path is assigned by the programme rules",
+      "fullName": "Full name",
+      "invite": "Invite through the demo log",
+      "inviteBody": "Creates an in-app notification and a simulated email in the notification log. The learner sets a password from the invitation.",
+      "inviteTag": "Demo email, not sent",
+      "jobFunction": "Job function",
+      "jobTitle": "Job title",
+      "loadingOrgs": "Loading organisations",
+      "nameRequired": "Enter the full name",
+      "noInvite": "No invitation was sent.",
+      "notSpecified": "Not specified",
+      "organisation": "Organisation",
+      "save": "Save changes",
+      "saveFailed": "The learner could not be saved. Try again.",
+      "saving": "Saving",
+      "selectOrg": "Select an organisation",
+      "seniority": "Seniority",
+      "updated": "Learner profile updated",
+      "updatedBody": "The change is recorded in the audit trail."
+    },
+    "history": {
+      "assessmentsEmptyBody": "The baseline appears once the learner submits it.",
+      "assessmentsEmptyTitle": "No assessment attempts",
+      "assessmentsLabel": "Assessment history",
+      "baseline": "Baseline",
+      "below": "Below {{mark}}",
+      "bookingsEmptyBody": "Bookings and attendance appear here once the learner books a session.",
+      "bookingsEmptyTitle": "No session bookings",
+      "bookingsLabel": "Booking history",
+      "colAssessment": "Assessment",
+      "colAttempt": "Attempt",
+      "colAttendance": "Attendance",
+      "colBooking": "Booking",
+      "colDateTime": "Date and time (Qatar time)",
+      "colFormat": "Format",
+      "colProgramme": "Programme",
+      "colResult": "Result",
+      "colScore": "Score",
+      "colSession": "Session",
+      "colSubmitted": "Submitted",
+      "colTrainer": "Trainer",
+      "colVersion": "Version",
+      "inPerson": "In person",
+      "liveOnline": "Live online",
+      "notYetDue": "Not yet due",
+      "passed": "Passed",
+      "pending": "Pending",
+      "submissionsEmptyBody": "Assignment versions and trainer feedback appear here.",
+      "submissionsEmptyTitle": "No submissions",
+      "submittedOn": "Submitted {{date}}",
+      "version": "version {{version}}"
+    },
+    "jobFunction": {
+      "front_office": "Front office",
+      "guest_services": "Guest services",
+      "guiding": "Guiding",
+      "management": "Management",
+      "operations": "Operations",
+      "other": "Other",
+      "sales": "Sales",
+      "training": "Training",
+      "transport": "Driver or transport"
+    },
+    "list": {
+      "add": "Add learner",
+      "allProgrammes": "All programmes",
+      "allRoles": "All roles",
+      "allStatuses": "All statuses",
+      "colLastActivity": "Last activity",
+      "colOrganisation": "Organisation",
+      "colPerson": "Person",
+      "colProgrammes": "Programmes",
+      "colRole": "Role",
+      "colStatus": "Status",
+      "description": "Every account in the Academy. Add a fictional learner, invite them through the demo log and follow their journey.",
+      "emptyBody": "Try a different name or learner ID, or reset the filters.",
+      "emptyTitle": "No accounts match these filters",
+      "noActivity": "No activity yet",
+      "notSpecified": "Not specified",
+      "programmeFilter": "Programme",
+      "roleFilter": "Role",
+      "searchLabel": "Search users",
+      "searchPlaceholder": "Search by name, email or learner ID",
+      "staffAccount": "Staff account",
+      "statusFilter": "Account status",
+      "tableLabel": "Accounts",
+      "title": "User management"
+    },
+    "organisationType": {
+      "attraction_venue": "Attraction or venue",
+      "education": "Education",
+      "hotel_accommodation": "Hotel and accommodation",
+      "independent": "Independent",
+      "other": "Other",
+      "public_sector": "Public sector",
+      "tour_operator": "Tour operator",
+      "transport": "Transport",
+      "travel_trade": "Travel trade"
+    },
+    "programme": {
+      "A": "Program A",
+      "B": "Program B",
+      "C": "Program C",
+      "code": "Program {{code}}",
+      "progress": "Program {{code}} progress"
+    },
+    "role": {
+      "admin": "Administrator",
+      "learner": "Learner",
+      "trainer": "Trainer"
+    },
+    "rsvp": {
+      "cancelled": "Cancelled",
+      "confirmed": "Confirmed",
+      "moved": "Moved",
+      "offered": "Offered",
+      "waitlisted": "Waitlisted"
+    },
+    "seniority": {
+      "entry_level": "Entry level",
+      "experienced_professional": "Experienced professional",
+      "independent_professional": "Independent professional",
+      "manager": "Manager",
+      "senior_leader": "Senior leader",
+      "student_trainee": "Student or trainee",
+      "supervisor": "Supervisor"
+    },
+    "status": {
+      "activeNote": "The learner can sign in.",
+      "description": "Separate from programme approval, certificate validity and licence status.",
+      "disabledNote": "The account is disabled. Reactivate it from the page header.",
+      "lock": "Lock account",
+      "lockedAt": "Locked {{date}}",
+      "lockedAtBy": "Locked {{date}} by {{name}}",
+      "lockedNote": "Sign-in is blocked. History, results and credentials are kept.",
+      "reason": "Reason:",
+      "simulated": "Lock is simulated",
+      "title": "Account status",
+      "unlock": "Unlock account"
+    },
+    "submission": {
+      "approved": "Approved",
+      "returned": "Returned",
+      "submitted": "Submitted",
+      "under_review": "Under review"
+    },
+    "timeline": {
+      "emptyBody": "Events appear here as the learner progresses.",
+      "emptyTitle": "No activity yet",
+      "qatarTime": "{{date}} Qatar time"
+    }
+  }
+}

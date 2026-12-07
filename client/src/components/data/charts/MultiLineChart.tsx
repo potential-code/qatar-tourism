@@ -18,7 +18,13 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart'
 import { exactNumber } from '@/lib/analytics/format'
-import { CATEGORY_AXIS_PROPS, DOT_RING, GRID_PROPS, VALUE_AXIS_PROPS } from './axes'
+import {
+  CATEGORY_AXIS_PROPS,
+  DOT_RING,
+  GRID_PROPS,
+  useChartDirection,
+  VALUE_AXIS_PROPS,
+} from './axes'
 import { lastPointLabel } from './labels'
 import { MAX_SERIES, seriesColor } from './palette'
 
@@ -65,20 +71,25 @@ export function MultiLineChart({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [JSON.stringify(plotted)])
 
+  const dir = useChartDirection()
   const EndLabel = React.useMemo(
-    () => lastPointLabel(data.length, valueFormatter),
-    [data.length, valueFormatter],
+    () => lastPointLabel(data.length, valueFormatter, dir.rtl),
+    [data.length, valueFormatter, dir.rtl],
   )
 
   return (
     <ChartContainer config={config} className="aspect-auto w-full" style={{ height }}>
       <LineChart
         data={data as Array<Record<string, string | number>>}
-        margin={{ top: 16, right: 16, left: 0, bottom: 0 }}
+        margin={dir.margin({ top: 16, right: 16, left: 0, bottom: 0 })}
       >
         <CartesianGrid {...GRID_PROPS} />
-        <XAxis dataKey={xKey} {...CATEGORY_AXIS_PROPS} />
-        <YAxis {...VALUE_AXIS_PROPS} tickFormatter={(value: number) => valueFormatter(value)} />
+        <XAxis dataKey={xKey} {...CATEGORY_AXIS_PROPS} {...dir.categoryXAxis} />
+        <YAxis
+          {...VALUE_AXIS_PROPS}
+          {...dir.valueYAxis}
+          tickFormatter={(value: number) => valueFormatter(value)}
+        />
         <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="line" />} />
         <ChartLegend content={<ChartLegendContent />} />
         {plotted.map((item) => (

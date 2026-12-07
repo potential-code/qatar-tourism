@@ -32,8 +32,10 @@ function toNumber(value: number | string | undefined): number {
  *
  * `total` is the point count, closed over rather than read from the render
  * props, because recharts does not hand the renderer the series length.
+ * `rtl`: the X axis is reversed, so the last point is on the left and the
+ * label sits to its right.
  */
-export function lastPointLabel(total: number, format: (value: number) => string) {
+export function lastPointLabel(total: number, format: (value: number) => string, rtl = false) {
   return function LastPointLabel(rawProps: LabelProps): React.ReactElement {
     const props = rawProps as LabelRenderProps
     if (props.index !== total - 1) return <g />
@@ -44,8 +46,8 @@ export function lastPointLabel(total: number, format: (value: number) => string)
         x={toNumber(props.x)}
         y={toNumber(props.y)}
         dy={-10}
-        dx={-4}
-        textAnchor="end"
+        dx={rtl ? 4 : -4}
+        textAnchor={rtl ? 'start' : 'end'}
         className="fill-foreground text-[11px] font-medium"
       >
         {format(value)}
@@ -79,18 +81,20 @@ export function columnCapLabel(format: (value: number) => string) {
  *
  * Outside the bar rather than inside it: a label placed inside has to be
  * measured against the bar's width first, and a short bar would clip it.
+ * The tip is `x + width` in both directions (a reversed axis gives a negative
+ * width); `rtl` places the label to the tip's left.
  */
-export function barTipLabel(format: (value: number) => string) {
+export function barTipLabel(format: (value: number) => string, rtl = false) {
   return function BarTipLabel(rawProps: LabelProps): React.ReactElement {
     const props = rawProps as LabelRenderProps
     const value = toNumber(props.value)
     if (!Number.isFinite(value)) return <g />
     return (
       <text
-        x={toNumber(props.x) + toNumber(props.width) + 8}
+        x={toNumber(props.x) + toNumber(props.width) + (rtl ? -8 : 8)}
         y={toNumber(props.y) + toNumber(props.height) / 2}
         dy={4}
-        textAnchor="start"
+        textAnchor={rtl ? 'end' : 'start'}
         className="fill-foreground text-[11px] font-medium tabular-nums"
       >
         {format(value)}

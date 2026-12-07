@@ -8,6 +8,9 @@ import {
 import type { Role } from '@shared/roles'
 import { buildCsv, type CsvColumn, csvFilename } from '@shared/utils/csv'
 import { z } from 'zod'
+import i18n from '@/i18n'
+import { tr } from '@/i18n/localised'
+import { humaniseCode, statusKey } from '@/lib/format/labels'
 import {
   ApiError,
   assertSessionInScope,
@@ -30,6 +33,74 @@ import { recordAudit } from './audit.service'
  */
 
 export type CsvExport = { filename: string; csv: string; rows: number }
+
+/** The language exports are written in: the one passed, else the active UI language. */
+const exportLang = (lang?: string) => lang ?? i18n.resolvedLanguage ?? i18n.language ?? 'en'
+
+type ColumnKey =
+  | 'learnerId'
+  | 'score'
+  | 'displayName'
+  | 'organisation'
+  | 'organisationType'
+  | 'jobTitle'
+  | 'seniority'
+  | 'city'
+  | 'attendance'
+  | 'scoreStatus'
+  | 'status'
+  | 'progressPercent'
+  | 'currentStage'
+
+/** A column with its English header (kept for the audit log) and a key for the translated one. */
+type ExportColumn<T> = CsvColumn<T> & { key: ColumnKey }
+
+/**
+ * CSV columns in the export language. English headers and cells are unchanged; in Arabic the
+ * headers come from `mgmt:exports.columns`, seed text goes through `tr` and codes through
+ * `common:status`. The file keeps its UTF-8 byte-order mark (buildCsv default) so Excel reads it.
+ */
+function inLanguage<T>(
+  columns: ExportColumn<T>[],
+  lang: string,
+  text: ReadonlySet<ColumnKey> = new Set(),
+  codes: ReadonlySet<ColumnKey> = new Set(),
+): CsvColumn<T>[] {
+  if (lang !== 'ar') return columns
+  const t = i18n.getFixedT('ar', 'mgmt')
+  const common = i18n.getFixedT('ar', 'common')
+  const code = (value: string) => {
+    const key = `status.${statusKey(value)}`
+    return i18n.exists(key, { ns: 'common', lng: 'ar' })
+      ? String(common(key as never))
+      : tr(humaniseCode(value), 'ar')
+  }
+  return columns.map((column) => ({
+    header: t(`exports.columns.${column.key}`),
+    value: (row: T) => {
+      const value = column.value(row)
+      if (typeof value !== 'string' || value === '') return value
+      if (text.has(column.key)) return tr(value, 'ar')
+      if (codes.has(column.key)) return code(value)
+      return value
+    },
+  }))
+}
+
+const TEXT_CELLS: ReadonlySet<ColumnKey> = new Set([
+  'displayName',
+  'organisation',
+  'jobTitle',
+  'city',
+])
+const CODE_CELLS: ReadonlySet<ColumnKey> = new Set([
+  'organisationType',
+  'seniority',
+  'attendance',
+  'scoreStatus',
+  'status',
+  'currentStage',
+])
 
 /** The §11 blocked-export answer, verbatim. */
 const exportBlocked = () => new ApiError(403, 'EXPORT_BLOCKED', EXPORT_BLOCKED_MESSAGE)
@@ -133,7 +204,7 @@ const sessionIdInput = z.uuid()
  * Marks export. A trainer gets exactly the learner ID and the final score (brief §11:
  * "Optional learner ID and score only"); draft scores are left blank.
  */
-export async function exportSessionMarks(sessionId: string): Promise<CsvExport> {
+export async function exportSessionMarks(sessionId: string, lang?: string): Promise<CsvExport> {
   await delay()
   const actor = requireUser()
   parseInput(sessionIdInput, sessionId, 'param')
@@ -144,20 +215,24 @@ export async function exportSessionMarks(sessionId: string): Promise<CsvExport> 
   assertExportScope(actor, action, sessionId)
   const code = sessionCode(sessionId)
   const rows = sessionRows(sessionId)
-  const columns: CsvColumn<SessionExportRow>[] = [
-    { header: 'Learner ID', value: (r) => r.learnerCode },
-    { header: 'Score', value: (r) => (r.scoreStatus === 'final' ? r.score : null) },
+  const columns: ExportColumn<SessionExportRow>[] = [
+    { key: 'learnerId', header: 'Learner ID', value: (r) => r.learnerCode },
+    {
+      key: 'score',
+      header: 'Score',
+      value: (r) => (r.scoreStatus === 'final' ? r.score : null),
+    },
   ]
   allow(actor, action, sessionId, rows.length, [...TRAINER_MARKS_EXPORT_FIELDS])
   return {
     filename: csvFilename(`${code}-marks`, now()),
-    csv: buildCsv(columns, rows),
+    csv: buildCsv(inLanguage(columns, exportLang(lang)), rows),
     rows: rows.length,
   }
 }
 
 /** Personal-data export of a session roster. Blocked for trainers and learners. */
-export async function exportSessionPersonal(sessionId: string): Promise<CsvExport> {
+export async function exportSessionPersonal(sessionId: string, lang?: string): Promise<CsvExport> {
   await delay()
   const actor = requireUser()
   parseInput(sessionIdInput, sessionId, 'param')
@@ -168,16 +243,16 @@ export async function exportSessionPersonal(sessionId: string): Promise<CsvExpor
   assertExportScope(actor, action, sessionId)
   const code = sessionCode(sessionId)
   const rows = sessionRows(sessionId)
-  const columns: CsvColumn<SessionExportRow>[] = [
-    { header: 'Learner ID', value: (r) => r.learnerCode },
-    { header: 'Display name', value: (r) => r.displayName },
-    { header: 'Organisation', value: (r) => r.organisationName },
-    { header: 'Job title', value: (r) => r.jobTitle },
-    { header: 'Seniority', value: (r) => r.seniority },
-    { header: 'City', value: (r) => r.city },
-    { header: 'Attendance', value: (r) => r.attendance ?? 'pending' },
-    { header: 'Score', value: (r) => r.score },
-    { header: 'Score status', value: (r) => r.scoreStatus },
+  const columns: ExportColumn<SessionExportRow>[] = [
+    { key: 'learnerId', header: 'Learner ID', value: (r) => r.learnerCode },
+    { key: 'displayName', header: 'Display name', value: (r) => r.displayName },
+    { key: 'organisation', header: 'Organisation', value: (r) => r.organisationName },
+    { key: 'jobTitle', header: 'Job title', value: (r) => r.jobTitle },
+    { key: 'seniority', header: 'Seniority', value: (r) => r.seniority },
+    { key: 'city', header: 'City', value: (r) => r.city },
+    { key: 'attendance', header: 'Attendance', value: (r) => r.attendance ?? 'pending' },
+    { key: 'score', header: 'Score', value: (r) => r.score },
+    { key: 'scoreStatus', header: 'Score status', value: (r) => r.scoreStatus },
   ]
   allow(
     actor,
@@ -188,7 +263,7 @@ export async function exportSessionPersonal(sessionId: string): Promise<CsvExpor
   )
   return {
     filename: csvFilename(`${code}-roster`, now()),
-    csv: buildCsv(columns, rows),
+    csv: buildCsv(inLanguage(columns, exportLang(lang), TEXT_CELLS, CODE_CELLS), rows),
     rows: rows.length,
   }
 }
@@ -197,7 +272,10 @@ export async function exportSessionPersonal(sessionId: string): Promise<CsvExpor
  * Admin-scoped learner export for reports: permitted report fields only, never email or phone.
  * Trainers and learners are denied and audited.
  */
-export async function exportProgrammeLearners(programme: ProgrammeCode): Promise<CsvExport> {
+export async function exportProgrammeLearners(
+  programme: ProgrammeCode,
+  lang?: string,
+): Promise<CsvExport> {
   await delay()
   const actor = requireUser()
   const code = parseInput(z.enum(PROGRAMME_CODES), programme, 'query')
@@ -231,16 +309,16 @@ export async function exportProgrammeLearners(programme: ProgrammeCode): Promise
       ]
     })
     .sort((a, b) => a.learnerCode.localeCompare(b.learnerCode))
-  const columns: CsvColumn<(typeof rows)[number]>[] = [
-    { header: 'Learner ID', value: (r) => r.learnerCode },
-    { header: 'Display name', value: (r) => r.displayName },
-    { header: 'Organisation', value: (r) => r.organisationName },
-    { header: 'Organisation type', value: (r) => r.organisationType },
-    { header: 'Job title', value: (r) => r.jobTitle },
-    { header: 'Seniority', value: (r) => r.seniority },
-    { header: 'Status', value: (r) => r.status },
-    { header: 'Progress percent', value: (r) => r.progress },
-    { header: 'Current stage', value: (r) => r.stage },
+  const columns: ExportColumn<(typeof rows)[number]>[] = [
+    { key: 'learnerId', header: 'Learner ID', value: (r) => r.learnerCode },
+    { key: 'displayName', header: 'Display name', value: (r) => r.displayName },
+    { key: 'organisation', header: 'Organisation', value: (r) => r.organisationName },
+    { key: 'organisationType', header: 'Organisation type', value: (r) => r.organisationType },
+    { key: 'jobTitle', header: 'Job title', value: (r) => r.jobTitle },
+    { key: 'seniority', header: 'Seniority', value: (r) => r.seniority },
+    { key: 'status', header: 'Status', value: (r) => r.status },
+    { key: 'progressPercent', header: 'Progress percent', value: (r) => r.progress },
+    { key: 'currentStage', header: 'Current stage', value: (r) => r.stage },
   ]
   allow(
     actor,
@@ -251,7 +329,7 @@ export async function exportProgrammeLearners(programme: ProgrammeCode): Promise
   )
   return {
     filename: csvFilename(`program-${code}-learners`, now()),
-    csv: buildCsv(columns, rows),
+    csv: buildCsv(inLanguage(columns, exportLang(lang), TEXT_CELLS, CODE_CELLS), rows),
     rows: rows.length,
   }
 }

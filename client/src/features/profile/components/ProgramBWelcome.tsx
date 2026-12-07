@@ -51,7 +51,7 @@ export function ProgramBWelcome() {
     )
   }
   const b = data.enrolments.find((e) => e.programme === 'B')
-  const firstName = data.fullName.split(' ')[0]
+  const firstName = tr(data.fullName, i18n.language).split(' ')[0]
   if (!b) {
     return (
       <OnboardingLayout>
@@ -86,7 +86,7 @@ export function ProgramBWelcome() {
             durationLabel={tr(PROGRAMMES_CONTENT.B.durationLabel, i18n.language)}
             completeness={data.completeness}
             pathLine={t('profile.welcome.startingPath', {
-              path: tr(b.pathName ?? '', i18n.language).replace(/^(B|ب:) /, ''),
+              path: tr(b.pathName ?? '', i18n.language).replace(/^(B|ب:|البرنامج B:) /, ''),
             })}
             reason={tr(b.assignmentReason, i18n.language) ?? ''}
           />

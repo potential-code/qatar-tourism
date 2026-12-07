@@ -1,11 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { Search } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Input } from '@/components/ui/input'
 import { ReportTable } from '@/features/reports/components/ReportTable'
 import { RowDetailSheet } from '@/features/reports/components/RowDetailSheet'
 import { useDebouncedValue } from '@/features/reports/hooks/useDebouncedValue'
 import { type ReportRow, reportPageQuery } from '@/features/reports/queries/reports.queries'
+import { tr } from '@/i18n/localised'
 import type { FilterSearch } from '../utils/filters'
 import { FilterSelect } from './filters/FilterSelect'
 import { PanelCard } from './PanelCard'
@@ -15,6 +17,8 @@ import { PanelCard } from './PanelCard'
  * and a drill-down panel. Its list state stays local so the dashboard URL holds filters only.
  */
 export function AttentionTable({ filters }: { filters: FilterSearch }) {
+  const { t, i18n } = useTranslation('admin')
+  const lang = i18n.language
   const [term, setTerm] = useState('')
   const search = useDebouncedValue(term)
   const [state, setState] = useState<{
@@ -41,21 +45,29 @@ export function AttentionTable({ filters }: { filters: FilterSearch }) {
 
   return (
     <PanelCard
-      title="Learners requiring attention"
+      title={t('attentionTable.title')}
       description={
         data
-          ? `${data.summary.map((s) => `${s.value} ${s.label.toLowerCase()}`).join(' · ')}. Select a row for details.`
-          : 'Inactivity, failed prerequisites, absences, revisions and overdue marking.'
+          ? t('attentionTable.summary', {
+              summary: data.summary
+                .map((s) =>
+                  lang === 'ar'
+                    ? `${tr(s.label, lang)}: ${s.value}`
+                    : `${s.value} ${s.label.toLowerCase()}`,
+                )
+                .join(' · '),
+            })
+          : t('attentionTable.fallback')
       }
       action={
         <div className="flex items-end gap-2">
           <div className="w-60">
             <FilterSelect
               id="attention-reason"
-              label="Reason"
-              allLabel="All reasons"
+              label={t('attentionTable.reason')}
+              allLabel={t('attentionTable.allReasons')}
               value={state.rowStatus}
-              options={data?.statusOptions ?? []}
+              options={(data?.statusOptions ?? []).map((o) => ({ ...o, label: tr(o.label, lang) }))}
               onChange={(rowStatus) => setState((s) => ({ ...s, rowStatus, page: 1 }))}
             />
           </div>
@@ -65,10 +77,10 @@ export function AttentionTable({ filters }: { filters: FilterSearch }) {
               aria-hidden
             />
             <Input
-              aria-label="Search learners requiring attention"
+              aria-label={t('attentionTable.searchAria')}
               value={term}
               onChange={(e) => setTerm(e.target.value)}
-              placeholder="Search learners"
+              placeholder={t('attentionTable.search')}
               className="h-9 ps-9"
             />
           </div>
@@ -76,7 +88,7 @@ export function AttentionTable({ filters }: { filters: FilterSearch }) {
       }
     >
       <ReportTable
-        label="Learners requiring attention"
+        label={t('attentionTable.title')}
         data={data}
         isLoading={query.isLoading}
         isError={query.isError}

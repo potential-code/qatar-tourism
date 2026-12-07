@@ -1,11 +1,20 @@
 import type { AnalyticsAnswer } from '@shared/schemas/admin-ai'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { translateAnswer } from '@/services/ai-analytics.service'
 import { useAsk } from '../queries/ai.queries'
 
 export type Turn =
   | { id: string; role: 'user'; text: string }
-  | { id: string; role: 'assistant'; answer: AnalyticsAnswer; fresh: boolean }
+  | {
+      id: string
+      role: 'assistant'
+      answer: AnalyticsAnswer
+      fresh: boolean
+      /** The language the answer is written in (absent on threads saved before Arabic). */
+      lang?: string
+    }
 
 const STORAGE_KEY = 'qta.ai-analytics.thread'
 
@@ -27,13 +36,44 @@ function load(): Turn[] {
  */
 export function useConversation() {
   const [turns, setTurns] = useState<Turn[]>(load)
+  const turnsRef = useRef(turns)
+  turnsRef.current = turns
   const [selectedId, setSelectedId] = useState<string | null>(() => {
     const last = [...turns]
       .reverse()
       .find((t) => t.role === 'assistant' && t.answer.kind === 'answer')
     return last?.id ?? null
   })
-  const ask = useAsk()
+  const { t, i18n } = useTranslation('analytics')
+  const lang = i18n.language
+  const ask = useAsk(lang)
+
+  // After a language switch (or a reload in the other language), rewrite the answers already in
+  // the thread in the active language: same question, id and time, figures from the same records.
+  useEffect(() => {
+    const current = turnsRef.current
+    const stale = (turn: Turn) => turn.role === 'assistant' && (turn.lang ?? 'en') !== lang
+    if (!current.some(stale)) return
+    let cancelled = false
+    Promise.all(
+      current.map((turn) =>
+        turn.role === 'assistant' && stale(turn)
+          ? translateAnswer(turn.answer, lang).then(
+              (answer): Turn => ({ ...turn, answer, fresh: false, lang }),
+            )
+          : turn,
+      ),
+    )
+      .then((next) => {
+        if (!cancelled) setTurns(next)
+      })
+      .catch(() => {
+        // Keep the thread as it is; new questions are answered in the new language.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [lang])
 
   useEffect(() => {
     try {
@@ -50,17 +90,19 @@ export function useConversation() {
       setTurns((t) => [...t, { id: crypto.randomUUID(), role: 'user', text: question }])
       ask.mutate(question, {
         onSuccess: (answer) => {
-          setTurns((t) => [...t, { id: answer.id, role: 'assistant', answer, fresh: true }])
+          setTurns((t) => [...t, { id: answer.id, role: 'assistant', answer, fresh: true, lang }])
           // Clarifications and refusals stay in the thread; the canvas keeps the last answer.
           if (answer.kind === 'answer') setSelectedId(answer.id)
         },
         onError: (error) =>
-          toast.error('The assistant could not answer', {
-            description: `${error instanceof Error ? error.message : 'Network error'}. Your question is still in the thread; try again.`,
+          toast.error(t('conversation.errorTitle'), {
+            description: t('conversation.errorBody', {
+              error: error instanceof Error ? error.message : t('conversation.networkError'),
+            }),
           }),
       })
     },
-    [ask],
+    [ask, t, lang],
   )
 
   const reset = useCallback(() => {

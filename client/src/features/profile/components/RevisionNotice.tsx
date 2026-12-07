@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { tr } from '@/i18n/localised'
+import { tr as seedText, tr } from '@/i18n/localised'
 import { type PathRevision, useAcceptRevision } from '../queries/profile.queries'
 
 /**
@@ -41,7 +41,9 @@ export function RevisionNotice({ revisions }: { revisions: PathRevision[] }) {
                 : ''}
               {t('profile.revision.completedStay')}
             </p>
-            <p className="text-muted-foreground text-xs">{revision.reason}</p>
+            <p className="text-muted-foreground text-xs">
+              {seedText(revision.reason, i18n.language)}
+            </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button

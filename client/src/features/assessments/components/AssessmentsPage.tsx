@@ -12,7 +12,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { LoadError } from '@/features/learning/components/LoadError'
 import { ProgrammeSwitcher } from '@/features/learning/components/ProgrammeSwitcher'
 import { type ProgrammeContext, WithProgramme } from '@/features/learning/components/WithProgramme'
-import { PAGE_IMAGE } from '@/features/learning/utils/imagery'
+import { altText, PAGE_IMAGE } from '@/features/learning/utils/imagery'
+import { tr as seedText } from '@/i18n/localised'
 import { cn } from '@/lib/utils'
 import { assessmentsOverviewQuery } from '../queries/assessments.queries'
 import type { AssessmentsOverview } from '../types'
@@ -51,7 +52,7 @@ function Assessments({ ctx }: { ctx: ProgrammeContext }) {
     <div className="flex flex-col gap-8">
       <PhotoPanel
         src={PAGE_IMAGE.assessments.src}
-        alt={PAGE_IMAGE.assessments.alt}
+        alt={altText(PAGE_IMAGE.assessments.alt)}
         fade="start"
         className="rounded-xl"
       >
@@ -122,7 +123,7 @@ function AssessmentCard({
   item: AssessmentsOverview['items'][number]
   programme: ProgrammeCode
 }) {
-  const { t } = useTranslation('assessments')
+  const { t, i18n } = useTranslation('assessments')
   const reduce = useReducedMotion()
   const status = item.inProgress
     ? { icon: PlayCircle, text: t('card.inProgress'), tone: 'text-maroon' }
@@ -146,7 +147,7 @@ function AssessmentCard({
     item.reasonCode === null
       ? null
       : item.reasonCode === 'locked'
-        ? item.reason
+        ? seedText(item.reason, i18n.language)
         : t(`reason.${item.reasonCode}`)
   const allowed = (item.attemptLimit ?? 0) + item.extraGranted
   const facts = [

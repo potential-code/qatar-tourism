@@ -1,6 +1,7 @@
 import { SESSION_RUBRIC, THRESHOLDS } from '@shared/constants'
 import { CheckCircle2, XCircle } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { ProgressRing } from '@/components/data/ProgressRing'
 import { Button } from '@/components/ui/button'
@@ -15,9 +16,11 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { tr } from '@/i18n/localised'
 import { ApiError } from '@/lib/api-error'
 import { useRecordScore } from '../../queries/trainer.queries'
 import type { RosterRow } from '../../types'
+import { useSessionLabels } from '../../utils/labels'
 
 type Key = (typeof SESSION_RUBRIC)[number]['key']
 
@@ -42,6 +45,9 @@ export function ScoreDialog({
 }
 
 function ScoreForm({ row, close }: { row: RosterRow; close: () => void }) {
+  const { t, i18n } = useTranslation('trainer')
+  const lang = i18n.language
+  const labels = useSessionLabels()
   const record = useRecordScore()
   const final = row.score?.status === 'final'
   const [values, setValues] = useState<Record<Key, string>>(() => ({
@@ -61,13 +67,10 @@ function ScoreForm({ row, close }: { row: RosterRow; close: () => void }) {
     for (const r of SESSION_RUBRIC) {
       const n = Number(values[r.key])
       if (values[r.key] === '' || !Number.isInteger(n) || n < 0 || n > r.max) {
-        return setError(`${r.label} must be a whole number from 0 to ${r.max}.`)
+        return setError(t('score.wholeNumber', { label: t(`score.rubric.${r.key}`), max: r.max }))
       }
     }
-    if (final && reason.trim().length < 5)
-      return setError(
-        'This score is final. Give a reason for the correction (at least 5 characters).',
-      )
+    if (final && reason.trim().length < 5) return setError(t('score.reasonRequired'))
     try {
       await record.mutateAsync({
         rsvpId: row.rsvpId,
@@ -79,14 +82,10 @@ function ScoreForm({ row, close }: { row: RosterRow; close: () => void }) {
         status,
         correctionReason: final ? reason.trim() : undefined,
       })
-      toast.success(
-        status === 'final'
-          ? `Final score ${total}/100 saved. Learner progress updated.`
-          : `Draft score ${total}/100 saved.`,
-      )
+      toast.success(t(status === 'final' ? 'score.finalSaved' : 'score.draftSaved', { total }))
       close()
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'The score could not be saved. Try again.')
+      setError(err instanceof ApiError ? tr(err.message, lang) : t('score.saveFailed'))
     }
   }
 
@@ -94,11 +93,13 @@ function ScoreForm({ row, close }: { row: RosterRow; close: () => void }) {
     <>
       <DialogHeader className="text-start">
         <DialogTitle className="font-display text-2xl font-normal">
-          Score {row.learnerCode} {row.displayName}
+          {t('score.title', { code: row.learnerCode, name: tr(row.displayName, lang) })}
         </DialogTitle>
         <DialogDescription>
-          Session rubric out of 100. Demo pass mark {THRESHOLDS.sessionPass}. Attendance:{' '}
-          {row.attendance}.
+          {t('score.description', {
+            passMark: THRESHOLDS.sessionPass,
+            attendance: lang === 'ar' ? labels.attendance(row.attendance) : row.attendance,
+          })}
         </DialogDescription>
       </DialogHeader>
       <div className="grid gap-5 sm:grid-cols-[1fr_auto] sm:items-center">
@@ -106,7 +107,8 @@ function ScoreForm({ row, close }: { row: RosterRow; close: () => void }) {
           {SESSION_RUBRIC.map((r) => (
             <div key={r.key} className="grid grid-cols-[1fr_6rem] items-center gap-3">
               <Label htmlFor={`rubric-${r.key}`}>
-                {r.label} <span className="text-muted-foreground">(of {r.max})</span>
+                {t(`score.rubric.${r.key}`)}{' '}
+                <span className="text-muted-foreground">{t('score.of', { max: r.max })}</span>
               </Label>
               <Input
                 id={`rubric-${r.key}`}
@@ -125,7 +127,7 @@ function ScoreForm({ row, close }: { row: RosterRow; close: () => void }) {
             value={total}
             size={112}
             strokeWidth={9}
-            ariaLabel={`Total ${total} out of 100`}
+            ariaLabel={t('score.totalAria', { total })}
           >
             <span className="font-display text-3xl tabular-nums">{total}</span>
           </ProgressRing>
@@ -141,12 +143,12 @@ function ScoreForm({ row, close }: { row: RosterRow; close: () => void }) {
             ) : (
               <XCircle aria-hidden className="size-4" />
             )}
-            {passed ? 'Pass' : 'Below pass mark'}
+            {passed ? t('score.pass') : t('score.belowPass')}
           </span>
         </div>
       </div>
       <div className="grid gap-2">
-        <Label htmlFor="score-feedback">Short feedback</Label>
+        <Label htmlFor="score-feedback">{t('score.feedback')}</Label>
         <Textarea
           id="score-feedback"
           value={feedback}
@@ -157,7 +159,7 @@ function ScoreForm({ row, close }: { row: RosterRow; close: () => void }) {
       </div>
       {final ? (
         <div className="grid gap-2">
-          <Label htmlFor="score-reason">Correction reason (required, audited)</Label>
+          <Label htmlFor="score-reason">{t('score.correctionReason')}</Label>
           <Textarea
             id="score-reason"
             value={reason}
@@ -175,11 +177,11 @@ function ScoreForm({ row, close }: { row: RosterRow; close: () => void }) {
       <DialogFooter className="gap-2">
         {!final ? (
           <Button variant="outline" onClick={() => save('draft')} disabled={record.isPending}>
-            Save draft
+            {t('score.saveDraft')}
           </Button>
         ) : null}
         <Button onClick={() => save('final')} disabled={record.isPending}>
-          {final ? 'Save correction' : 'Submit final score'}
+          {final ? t('score.saveCorrection') : t('score.submitFinal')}
         </Button>
       </DialogFooter>
     </>

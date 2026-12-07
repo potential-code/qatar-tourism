@@ -7,9 +7,11 @@
  * because inside a stat tile the tile itself is the hit target.
  */
 import * as React from 'react'
-import { Area, AreaChart, Line, LineChart, ResponsiveContainer, Tooltip } from 'recharts'
+import { useTranslation } from 'react-i18next'
+import { Area, AreaChart, Line, LineChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts'
 import { exactNumber } from '@/lib/analytics/format'
 import type { SeriesPointDto } from '@/lib/analytics/types'
+import { useChartDirection } from './axes'
 import { seriesColor } from './palette'
 
 export interface SparklineProps {
@@ -34,6 +36,9 @@ export function Sparkline({
 }: SparklineProps) {
   const color = seriesColor(colorIndex)
   const rows = React.useMemo(() => data.map((point) => ({ ...point })), [data])
+  const { t } = useTranslation()
+  // In Arabic time runs right to left: a hidden, reversed X axis mirrors the line.
+  const dir = useChartDirection()
 
   // The tokens are per-mode, and a sparkline is too small to justify the
   // scoped <style> a full ChartContainer emits. Two CSS variables on the
@@ -48,11 +53,12 @@ export function Sparkline({
       className="w-full [--spark:var(--spark-light)] dark:[--spark:var(--spark-dark)]"
       style={{ ...style, height }}
       role="img"
-      aria-label={ariaLabel ?? 'Trend'}
+      aria-label={ariaLabel ?? t('chart.trend')}
     >
       <ResponsiveContainer width="100%" height="100%">
         {filled ? (
           <AreaChart data={rows} margin={{ top: 2, right: 2, left: 2, bottom: 2 }}>
+            {dir.rtl ? <XAxis dataKey="label" hide reversed /> : null}
             {showTooltip ? <Tooltip content={<SparkTooltip />} cursor={false} /> : <></>}
             <Area
               dataKey="value"
@@ -69,6 +75,7 @@ export function Sparkline({
           </AreaChart>
         ) : (
           <LineChart data={rows} margin={{ top: 2, right: 2, left: 2, bottom: 2 }}>
+            {dir.rtl ? <XAxis dataKey="label" hide reversed /> : null}
             {showTooltip ? <Tooltip content={<SparkTooltip />} cursor={false} /> : <></>}
             <Line
               dataKey="value"

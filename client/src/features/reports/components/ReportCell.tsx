@@ -1,8 +1,11 @@
 import { PROGRAMME_LABELS } from '@shared/schemas/admin-labels'
+import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
-import { qatarDate, qatarDateTime } from '@/lib/format/qatar-time'
+import i18n from '@/i18n'
+import { activeLocale, qatarDate, qatarDateTime } from '@/lib/format/qatar-time'
 import { cn } from '@/lib/utils'
 import type { ReportColumn } from '../queries/reports.queries'
+import { reportText } from '../utils/text'
 
 type Value = string | number | boolean | null | undefined
 
@@ -52,8 +55,14 @@ const STATUS_TONE: Record<string, string> = {
   Denied: 'border-destructive/30 bg-destructive/5 text-destructive',
 }
 
+/** A status word in the language: the dictionaries, then `common:status.*`, then English. */
+export const statusText = reportText
+
+/** A cell as text in the active language (English unchanged). */
 export function formatCell(column: Pick<ReportColumn, 'type'>, value: Value): string {
-  if (value === null || value === undefined || value === '') return 'None'
+  const lang = i18n.language
+  if (value === null || value === undefined || value === '')
+    return lang === 'ar' ? i18n.t('cell.none', { ns: 'reports' }) : 'None'
   switch (column.type) {
     case 'date':
       return qatarDate(String(value))
@@ -62,25 +71,30 @@ export function formatCell(column: Pick<ReportColumn, 'type'>, value: Value): st
     case 'percent':
       return `${value}%`
     case 'programme':
-      return PROGRAMME_LABELS[value as 'A' | 'B' | 'C'] ?? String(value)
+      return reportText(PROGRAMME_LABELS[value as 'A' | 'B' | 'C'] ?? String(value), lang)
     case 'number':
     case 'score':
-      return typeof value === 'number' ? value.toLocaleString('en-GB') : String(value)
-    default:
+      return typeof value === 'number' ? value.toLocaleString(activeLocale()) : String(value)
+    case 'status':
+      return statusText(String(value), lang)
+    case 'code':
       return String(value)
+    default:
+      return reportText(String(value), lang)
   }
 }
 
 export function ReportCell({ column, value }: { column: ReportColumn; value: Value }) {
+  const { t, i18n: active } = useTranslation('reports')
   const empty = value === null || value === undefined || value === ''
-  if (empty) return <span className="text-muted-foreground">None</span>
+  if (empty) return <span className="text-muted-foreground">{t('cell.none')}</span>
   if (column.type === 'status')
     return (
       <Badge
         variant="outline"
         className={cn('rounded-full font-medium', STATUS_TONE[String(value)])}
       >
-        {String(value)}
+        {statusText(String(value), active.language)}
       </Badge>
     )
   if (column.type === 'programme')

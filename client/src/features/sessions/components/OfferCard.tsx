@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { errorText } from '@/features/learning/utils/errorText'
 import { ApiError } from '@/lib/api-error'
 import { useSessionFormat } from '../hooks/useSessionFormat'
 import { useRespondToOffer } from '../queries/sessions.queries'
@@ -55,7 +56,7 @@ export function OfferCard({
       await respond.mutateAsync({ rsvpId, decision })
       toast.success(t(decision === 'accept' ? 'offer.accepted' : 'offer.declined'))
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : t('offer.failed'))
+      toast.error(error instanceof ApiError ? errorText(error.message) : t('offer.failed'))
     }
   }
 

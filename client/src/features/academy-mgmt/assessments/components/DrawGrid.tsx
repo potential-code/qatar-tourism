@@ -1,4 +1,5 @@
 import type { DrawRule } from '@shared/types/db'
+import { useTranslation } from 'react-i18next'
 import { Input } from '@/components/ui/input'
 import {
   Table,
@@ -9,7 +10,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { TableFrame } from '../../hub/components/TableFrame'
-import { COMPETENCY_LABELS, DIFFICULTY_LABELS } from '../utils/labels'
+import { type COMPETENCY_LABELS, useAssessLabels } from '../utils/labels'
 
 const COLUMNS = ['easy', 'medium', 'hard', 'any'] as const
 type Column = (typeof COLUMNS)[number]
@@ -43,17 +44,19 @@ export function DrawGrid({
     )
     onChange(count > 0 ? [...others, { competency, difficulty, count }] : others)
   }
+  const { t } = useTranslation('integrations')
+  const L = useAssessLabels()
   const total = draws.reduce((sum, d) => sum + d.count, 0)
   return (
     <div className="grid gap-2">
-      <TableFrame label="Draw count by competency and difficulty">
+      <TableFrame label={t('assess.draw.tableLabel')}>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Competency</TableHead>
+              <TableHead>{t('assess.draw.competency')}</TableHead>
               {COLUMNS.map((c) => (
                 <TableHead key={c} className="text-center">
-                  {c === 'any' ? 'Any difficulty' : DIFFICULTY_LABELS[c]}
+                  {c === 'any' ? t('assess.labels.anyDifficulty') : L.difficulty[c]}
                 </TableHead>
               ))}
             </TableRow>
@@ -62,7 +65,7 @@ export function DrawGrid({
             {available.map((row) => (
               <TableRow key={row.competency}>
                 <TableCell className="font-medium whitespace-nowrap">
-                  {COMPETENCY_LABELS[row.competency]}
+                  {L.competency[row.competency]}
                 </TableCell>
                 {COLUMNS.map((col) => {
                   const pool =
@@ -84,14 +87,20 @@ export function DrawGrid({
                             Math.max(0, Math.min(10, Number(e.target.value) || 0)),
                           )
                         }
-                        aria-label={`${COMPETENCY_LABELS[row.competency]}, ${col === 'any' ? 'any difficulty' : DIFFICULTY_LABELS[col]}, questions to draw`}
+                        aria-label={t('assess.draw.cellAria', {
+                          competency: L.competency[row.competency],
+                          difficulty:
+                            col === 'any'
+                              ? t('assess.labels.anyDifficultyLower')
+                              : L.difficulty[col],
+                        })}
                         aria-invalid={value > pool}
                         className="mx-auto h-9 w-16 text-center tabular-nums"
                       />
                       <span
                         className={`mt-1 block text-xs ${value > pool ? 'font-medium text-destructive' : 'text-muted-foreground'}`}
                       >
-                        {pool} available
+                        {t('assess.draw.available', { n: pool })}
                       </span>
                     </TableCell>
                   )
@@ -101,7 +110,7 @@ export function DrawGrid({
           </TableBody>
         </Table>
       </TableFrame>
-      <p className="text-sm text-muted-foreground">Total drawn per attempt: {total} questions.</p>
+      <p className="text-sm text-muted-foreground">{t('assess.draw.total', { count: total })}</p>
     </div>
   )
 }

@@ -1,17 +1,23 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { DemoBadge } from '@/components/layout/DemoBadge'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Stagger, StaggerItem } from '@/components/motion'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
+import { tr } from '@/i18n/localised'
+import { useLocale } from '@/lib/format/useLocale'
 import { programmesListQuery } from '../queries/programmes.queries'
 import { ProgrammeCard } from './ProgrammeCard'
 import { ProgrammeEditorSheet } from './ProgrammeEditorSheet'
 
 /** Programme management (brief §14): A, B and C with status, structure and certification. */
 export function ProgrammesOverview() {
+  const { t, i18n } = useTranslation('mgmt', { keyPrefix: 'programmes' })
+  const { t: tc } = useTranslation('common')
+  const locale = useLocale()
   const query = useQuery(programmesListQuery())
   const [openId, setOpenId] = useState<string | null>(null)
   const open = query.data?.find((p) => p.id === openId) ?? null
@@ -26,19 +32,19 @@ export function ProgrammesOverview() {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
-        title="Programme management"
-        description="Draft, publish or archive programmes, edit their public card with a live preview, and review structure, assessments and completion rules. Only Program A certifies."
-        breadcrumbs={[
-          { label: 'Academy Management', to: '/admin/manage' },
-          { label: 'Programme management' },
-        ]}
+        title={t('title')}
+        description={t('description')}
+        breadcrumbs={[{ label: t('crumbAcademy'), to: '/admin/manage' }, { label: t('title') }]}
         actions={<DemoBadge compact />}
       />
 
       {totals ? (
         <p className="-mt-4 text-sm text-muted-foreground">
-          {totals.enrolments.toLocaleString('en-GB')} enrolments across {query.data?.length}{' '}
-          programmes, {totals.certificates.toLocaleString('en-GB')} Program A certificates issued.
+          {t('totals', {
+            enrolments: totals.enrolments.toLocaleString(locale),
+            programmes: query.data?.length ?? 0,
+            certificates: totals.certificates.toLocaleString(locale),
+          })}
         </p>
       ) : null}
 
@@ -51,9 +57,9 @@ export function ProgrammesOverview() {
       ) : query.isError ? (
         <EmptyState
           variant="destructive"
-          title="Programmes could not be loaded"
-          description={query.error.message}
-          action={<Button onClick={() => query.refetch()}>Try again</Button>}
+          title={t('loadFailed')}
+          description={tr(query.error.message, i18n.language)}
+          action={<Button onClick={() => query.refetch()}>{tc('actions.retry')}</Button>}
         />
       ) : query.data?.length ? (
         <Stagger className="grid gap-6 lg:grid-cols-3">
@@ -64,10 +70,7 @@ export function ProgrammesOverview() {
           ))}
         </Stagger>
       ) : (
-        <EmptyState
-          title="No programmes"
-          description="Reset the demo data to restore A, B and C."
-        />
+        <EmptyState title={t('emptyTitle')} description={t('emptyBody')} />
       )}
 
       <ProgrammeEditorSheet programme={open} onOpenChange={(v) => !v && setOpenId(null)} />

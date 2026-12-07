@@ -2,6 +2,7 @@ import type { ContentLanguage } from '@shared/constants'
 import { useQuery } from '@tanstack/react-query'
 import { Eye, FlaskConical } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { IllustrativeNote } from '@/components/layout'
 import { SimulatedTag } from '@/components/layout/SimulatedTag'
 import { Badge } from '@/components/ui/badge'
@@ -14,6 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { tr } from '@/i18n/localised'
 import type { LibraryItem } from '@/services/content-library.service'
 import { ManagePage } from '../../hub/components/ManagePage'
 import { Panel } from '../../hub/components/Panel'
@@ -37,18 +39,31 @@ function VariantRow({
   variant: Variant
   onOpen: (open: Open) => void
 }) {
+  const { t, i18n } = useTranslation('integrations')
+  const arabicUi = i18n.language === 'ar'
+  const languageName = arabicUi
+    ? t(`content.languageName.${variant.language}`)
+    : variant.languageName
+  const nativeName = variant.language === 'ar' ? 'العربية' : 'English'
+  const title = tr(item.title, i18n.language)
   return (
     <TableRow>
       <TableCell className="font-medium text-ink">
-        {variant.languageName}
-        <span lang={variant.language} className="ms-2 text-muted-foreground">
-          {variant.language === 'ar' ? 'العربية' : 'English'}
-        </span>
+        {languageName}
+        {arabicUi && languageName === nativeName ? null : (
+          <span lang={variant.language} className="ms-2 text-muted-foreground">
+            {nativeName}
+          </span>
+        )}
       </TableCell>
-      <TableCell className="font-mono text-xs">{variant.packageId}</TableCell>
+      <TableCell className="font-mono text-xs" dir="ltr">
+        {variant.packageId}
+      </TableCell>
       <TableCell>{FORMAT[item.type] ?? item.type}</TableCell>
       <TableCell>{variant.version}</TableCell>
-      <TableCell>{variant.accessGroup ?? 'Not set'}</TableCell>
+      <TableCell>
+        {variant.accessGroup ? <span dir="ltr">{variant.accessGroup}</span> : t('content.notSet')}
+      </TableCell>
       <TableCell className="whitespace-nowrap">{qDate(variant.publishedAt)}</TableCell>
       <TableCell>
         <div className="flex flex-wrap justify-end gap-2">
@@ -56,17 +71,17 @@ function VariantRow({
             size="sm"
             variant="outline"
             onClick={() => onOpen({ item, language: variant.language, tab: 'details' })}
-            aria-label={`Preview ${item.title}, ${variant.languageName}`}
+            aria-label={t('content.previewAria', { title, language: languageName })}
           >
-            <Eye aria-hidden /> Preview
+            <Eye aria-hidden /> {t('content.preview')}
           </Button>
           <Button
             size="sm"
             variant="outline"
             onClick={() => onOpen({ item, language: variant.language, tab: 'tracking' })}
-            aria-label={`Tracking test for ${item.title}, ${variant.languageName}`}
+            aria-label={t('content.trackingAria', { title, language: languageName })}
           >
-            <FlaskConical aria-hidden /> Tracking test
+            <FlaskConical aria-hidden /> {t('content.trackingTest')}
           </Button>
         </div>
       </TableCell>
@@ -75,29 +90,30 @@ function VariantRow({
 }
 
 function ItemPanel({ item, onOpen }: { item: LibraryItem; onOpen: (open: Open) => void }) {
+  const { t, i18n } = useTranslation('integrations')
   return (
     <Panel
       title={
         <span className="inline-flex flex-wrap items-center gap-2">
-          {item.title}
+          {tr(item.title, i18n.language)}
           <Badge variant="secondary">{FORMAT[item.type] ?? item.type}</Badge>
-          {item.type === 'xapi' ? <SimulatedTag label="Simulated learning record store" /> : null}
+          {item.type === 'xapi' ? <SimulatedTag label={t('content.simulatedLrs')} /> : null}
         </span>
       }
-      description={`Unit ${item.courseCode} in the Program A and B learning paths. Shared course identity: ${item.courseKey}. Each language is its own package with its own package ID and version.`}
+      description={t('content.itemDescription', { code: item.courseCode, key: item.courseKey })}
       bodyClassName="p-0"
     >
       <div className="overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Language</TableHead>
-              <TableHead>Package ID</TableHead>
-              <TableHead>Format</TableHead>
-              <TableHead>Version</TableHead>
-              <TableHead>Access group</TableHead>
-              <TableHead>Published</TableHead>
-              <TableHead className="text-end">Actions</TableHead>
+              <TableHead>{t('content.columns.language')}</TableHead>
+              <TableHead>{t('content.columns.packageId')}</TableHead>
+              <TableHead>{t('content.columns.format')}</TableHead>
+              <TableHead>{t('content.columns.version')}</TableHead>
+              <TableHead>{t('content.columns.accessGroup')}</TableHead>
+              <TableHead>{t('content.columns.published')}</TableHead>
+              <TableHead className="text-end">{t('content.columns.actions')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -113,17 +129,14 @@ function ItemPanel({ item, onOpen }: { item: LibraryItem; onOpen: (open: Open) =
 
 /** The library itself: items with their language variants, plus the Articulate row. */
 export function ContentLibraryBody() {
+  const { t } = useTranslation('integrations')
   const query = useQuery(contentLibraryQuery())
   const [open, setOpen] = useState<Open | null>(null)
 
   return (
     <>
       <IllustrativeNote>
-        <p>
-          The packages are original demonstration content authored for this trial. The learning
-          record store for xAPI is simulated inside the demo. Package access groups are
-          illustrative.
-        </p>
+        <p>{t('content.illustrative')}</p>
       </IllustrativeNote>
 
       {query.isPending ? (
@@ -153,11 +166,9 @@ export function ContentLibraryBody() {
 
 /** Content Library (SPEC §3): bilingual SCORM and xAPI packages with previews and tracking tests. */
 export function ContentLibraryPage() {
+  const { t } = useTranslation('integrations')
   return (
-    <ManagePage
-      title="Content Library"
-      description="Bilingual SCORM and xAPI packages with previews and tracking tests. Every item has English and Arabic variants that share one course identity."
-    >
+    <ManagePage title={t('content.page.title')} description={t('content.page.description')}>
       <ContentLibraryBody />
     </ManagePage>
   )

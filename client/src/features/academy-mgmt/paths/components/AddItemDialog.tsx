@@ -1,6 +1,7 @@
 import { PATH_ITEM_KINDS, type PathItemKind } from '@shared/constants'
 import { ROLEPLAY_SCENARIOS } from '@shared/content/scenarios'
 import { type FormEvent, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -20,11 +21,12 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
+import { tr } from '@/i18n/localised'
 import { cn } from '@/lib/utils'
 import type { CatalogueCourse, DraftItem } from '../types'
 import { newItem } from '../utils/draft'
 import { KIND_ICON } from '../utils/kinds'
-import { ITEM_KIND_LABELS } from '../utils/rules'
+import { kindLabel } from '../utils/rules'
 
 const DEFAULT_TITLES: Partial<Record<PathItemKind, string>> = {
   assessment_pre: 'Pre-assessment (baseline)',
@@ -52,6 +54,8 @@ export function AddItemDialog({
   lastStage: string
   lastLevel: number
 }) {
+  const { t, i18n } = useTranslation('integrations')
+  const lang = i18n.language
   const [kind, setKind] = useState<PathItemKind>('course')
   const [courseId, setCourseId] = useState('')
   const [scenario, setScenario] = useState(CHOICE)
@@ -102,14 +106,14 @@ export function AddItemDialog({
       <DialogContent className="sm:max-w-xl">
         <form onSubmit={submit} className="grid gap-5">
           <DialogHeader>
-            <DialogTitle className="font-display text-2xl font-normal">Add to the path</DialogTitle>
-            <DialogDescription>
-              Added at the end of the draft. Drag it into place afterwards.
-            </DialogDescription>
+            <DialogTitle className="font-display text-2xl font-normal">
+              {t('paths.add.title')}
+            </DialogTitle>
+            <DialogDescription>{t('paths.add.description')}</DialogDescription>
           </DialogHeader>
 
           <fieldset className="grid gap-2">
-            <legend className="mb-1 text-sm font-medium">Item type</legend>
+            <legend className="mb-1 text-sm font-medium">{t('paths.add.itemType')}</legend>
             <div className="grid grid-cols-2 gap-2">
               {PATH_ITEM_KINDS.map((k) => {
                 const Icon = KIND_ICON[k]
@@ -127,7 +131,7 @@ export function AddItemDialog({
                     )}
                   >
                     <Icon aria-hidden className="size-4 shrink-0" />
-                    {ITEM_KIND_LABELS[k]}
+                    {kindLabel(k)}
                   </button>
                 )
               })}
@@ -136,15 +140,15 @@ export function AddItemDialog({
 
           {needsCourse ? (
             <div className="grid gap-1.5">
-              <Label htmlFor="add-course">Course</Label>
+              <Label htmlFor="add-course">{t('paths.common.course')}</Label>
               <Select value={courseId} onValueChange={setCourseId}>
                 <SelectTrigger id="add-course" className="w-full">
-                  <SelectValue placeholder="Choose an existing course" />
+                  <SelectValue placeholder={t('paths.add.chooseExisting')} />
                 </SelectTrigger>
                 <SelectContent>
                   {courses.map((c) => (
                     <SelectItem key={c.id} value={c.id}>
-                      {c.code} {c.title}
+                      {c.code} {tr(c.title, lang)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -153,16 +157,16 @@ export function AddItemDialog({
           ) : null}
           {kind === 'ai_practice' ? (
             <div className="grid gap-1.5">
-              <Label htmlFor="add-scenario">Practice scenario</Label>
+              <Label htmlFor="add-scenario">{t('paths.common.practiceScenario')}</Label>
               <Select value={scenario} onValueChange={setScenario}>
                 <SelectTrigger id="add-scenario" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={CHOICE}>Learner chooses</SelectItem>
+                  <SelectItem value={CHOICE}>{t('paths.common.learnerChooses')}</SelectItem>
                   {ROLEPLAY_SCENARIOS.map((s) => (
                     <SelectItem key={s.key} value={s.key}>
-                      {s.title}
+                      {tr(s.title, lang)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -172,30 +176,30 @@ export function AddItemDialog({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="grid gap-1.5">
-              <Label htmlFor="add-title">Title</Label>
+              <Label htmlFor="add-title">{t('paths.common.title')}</Label>
               <Input
                 id="add-title"
                 value={title}
-                placeholder={suggested}
+                placeholder={tr(suggested, lang)}
                 onChange={(e) => setTitle(e.target.value)}
               />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="add-stage">Stage</Label>
+              <Label htmlFor="add-stage">{t('paths.common.stage')}</Label>
               <Input id="add-stage" value={stage} onChange={(e) => setStage(e.target.value)} />
             </div>
           </div>
           <div className="flex items-center justify-between rounded-lg border px-3 py-2.5">
-            <Label htmlFor="add-required">Required for completion</Label>
+            <Label htmlFor="add-required">{t('paths.add.requiredForCompletion')}</Label>
             <Switch id="add-required" checked={required} onCheckedChange={setRequired} />
           </div>
 
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
+              {t('paths.common.cancel')}
             </Button>
             <Button type="submit" disabled={needsCourse && !courseId}>
-              Add item
+              {t('paths.common.addItem')}
             </Button>
           </DialogFooter>
         </form>

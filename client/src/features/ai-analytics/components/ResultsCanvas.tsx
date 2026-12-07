@@ -2,6 +2,7 @@ import type { AnalyticsAnswer } from '@shared/schemas/admin-ai'
 import { useNavigate } from '@tanstack/react-router'
 import { ArrowUpRight, BookOpen, CalendarClock, Clock, Filter, Users } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { count } from '@/features/admin-dashboard/utils/format'
 import { qatarDateTime } from '@/lib/format/qatar-time'
@@ -21,12 +22,14 @@ export function ResultsCanvas({
   onAsk: (prompt: string) => void
   pending: boolean
 }) {
+  const { t, i18n } = useTranslation('analytics')
   const reduce = useReducedMotion()
   const navigate = useNavigate()
+  const arabic = i18n.language === 'ar'
 
   return (
     <section
-      aria-label="Results canvas"
+      aria-label={t('canvas.region')}
       className="flex min-h-0 flex-col rounded-xl border bg-card shadow-[var(--qt-shadow-sm)]"
     >
       <AnimatePresence mode="wait">
@@ -41,7 +44,9 @@ export function ResultsCanvas({
           >
             <header className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs text-muted-foreground">"{answer.question}"</p>
+                <p className="text-xs text-muted-foreground">
+                  {arabic ? `«${answer.question}»` : `"${answer.question}"`}
+                </p>
                 <h2 className="mt-1 font-display text-2xl font-normal text-ink">{answer.title}</h2>
               </div>
               {answer.records ? (
@@ -56,7 +61,8 @@ export function ResultsCanvas({
                     } as never)
                   }
                 >
-                  View underlying records <ArrowUpRight aria-hidden />
+                  {t('canvas.viewRecords')}{' '}
+                  <ArrowUpRight className="rtl:-scale-x-100" aria-hidden />
                 </Button>
               ) : null}
             </header>
@@ -75,29 +81,38 @@ export function ResultsCanvas({
             ) : null}
 
             {answer.table ? (
-              <AnswerTable table={answer.table} caption={`${answer.title} data`} />
+              <AnswerTable
+                table={answer.table}
+                caption={t('canvas.tableCaption', { title: answer.title })}
+              />
             ) : null}
 
             <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border text-sm">
-              <Meta icon={Filter} term="Applied filters">
+              <Meta icon={Filter} term={t('canvas.filters')}>
                 {answer.filters.length
                   ? answer.filters.map((f) => `${f.label}: ${f.value}`).join(' · ')
-                  : 'None. The whole Academy.'}
+                  : t('canvas.noFilters')}
               </Meta>
-              <Meta icon={Users} term="Sample size">
+              <Meta icon={Users} term={t('canvas.sampleSize')}>
                 {answer.sampleSize
-                  ? `${count(answer.sampleSize.value)} ${answer.sampleSize.label.toLowerCase()}`
-                  : 'Not applicable'}
+                  ? t('canvas.sampleValue', {
+                      value: count(answer.sampleSize.value),
+                      label: arabic
+                        ? answer.sampleSize.label
+                        : answer.sampleSize.label.toLowerCase(),
+                    })
+                  : t('canvas.notApplicable')}
               </Meta>
-              <Meta icon={BookOpen} term="Metric definition">
-                {answer.definition ?? 'Not applicable'}
+              <Meta icon={BookOpen} term={t('canvas.definition')}>
+                {answer.definition ?? t('canvas.notApplicable')}
               </Meta>
-              <Meta icon={CalendarClock} term="Period">
-                {answer.period ?? 'Not applicable'}
+              <Meta icon={CalendarClock} term={t('canvas.period')}>
+                {answer.period ?? t('canvas.notApplicable')}
               </Meta>
-              <Meta icon={Clock} term="Generated" wide>
-                {qatarDateTime(answer.generatedAt, { year: false })}. Computed read-only from the
-                demo records; the same governed metrics as the Dashboard and Reports.
+              <Meta icon={Clock} term={t('canvas.generated')} wide>
+                {t('canvas.generatedNote', {
+                  time: qatarDateTime(answer.generatedAt, { year: false }),
+                })}
               </Meta>
             </dl>
           </motion.div>
@@ -109,11 +124,11 @@ export function ResultsCanvas({
             className="flex flex-col gap-6 p-7"
           >
             <div>
-              <h2 className="font-display text-2xl font-normal text-ink">Results canvas</h2>
+              <h2 className="font-display text-2xl font-normal text-ink">
+                {t('canvas.emptyTitle')}
+              </h2>
               <p className="mt-1 max-w-[60ch] text-sm text-muted-foreground">
-                Answers appear here with a chart, the data table, the filters applied, the metric
-                definition, the period, the sample size and a link to the underlying records. Start
-                with one of the supported questions.
+                {t('canvas.emptyBody')}
               </p>
             </div>
             <PromptGrid prompts={prompts} onAsk={onAsk} disabled={pending} />

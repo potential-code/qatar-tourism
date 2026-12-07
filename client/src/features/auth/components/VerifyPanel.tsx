@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { errorText } from '@/features/learning/utils/errorText'
 import { ApiError } from '@/lib/api-error'
 import {
   type SimulatedEmail,
@@ -51,7 +52,7 @@ export function VerifyPanel({
     try {
       await verify.mutateAsync({ email, code })
     } catch (failure) {
-      setError(failure instanceof ApiError ? failure.message : t('verify.failed'))
+      setError(failure instanceof ApiError ? errorText(failure.message) : t('verify.failed'))
       return
     }
     setSigningIn(true)

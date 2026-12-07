@@ -422,8 +422,13 @@
     "join": "{{a}} and {{b}}",
     "lang": {
       "English": "English",
-      "Arabic": "Arabic"
-    }
+      "Arabic": "Arabic",
+      "Portuguese": "Portuguese",
+      "Hindi": "Hindi",
+      "French": "French",
+      "Urdu": "Urdu"
+    },
+    "listSep": ", "
   },
   "enrol": {
     "cSampleTitle": "Program C is a sample",

@@ -1,9 +1,9 @@
 import { PROGRAMME_STATUSES, type ProgrammeStatus } from '@shared/constants'
-import { PROGRAMME_LABELS } from '@shared/schemas/admin-labels'
 import { type UseQueryResult, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Archive, ArrowRight, Info, Lock } from 'lucide-react'
 import { type FormEvent, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -20,10 +20,11 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
+import { localised, tr } from '@/i18n/localised'
 import { cn } from '@/lib/utils'
 import { programmeDetailQuery, useUpdateProgramme } from '../queries/programmes.queries'
 import type { ProgrammeDetail, ProgrammeSummary } from '../types'
-import { ruleLabel, ruleValue, STATUS_LABEL } from '../utils/labels'
+import { ruleLabel, ruleValue, statusLabel } from '../utils/labels'
 import { PublicCardPreview } from './PublicCardPreview'
 
 type Form = {
@@ -47,6 +48,9 @@ export function ProgrammeEditorSheet({
     enabled: Boolean(programme),
   })
   const update = useUpdateProgramme(programme?.id ?? '')
+  const { t, i18n } = useTranslation('mgmt', { keyPrefix: 'programmes' })
+  const { t: tc } = useTranslation('common')
+  const lang = i18n.language
   const [form, setForm] = useState<Form | null>(null)
 
   useEffect(() => {
@@ -62,16 +66,18 @@ export function ProgrammeEditorSheet({
 
   if (!programme || !form) return null
   const changed = (Object.keys(form) as (keyof Form)[]).filter((k) => form[k] !== programme[k])
+  const label = t('label', { code: programme.code })
+  const view = localised(programme, lang)
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
     const patch = Object.fromEntries(changed.map((k) => [k, form[k]]))
     update.mutate(patch, {
       onSuccess: () => {
-        toast.success(`${PROGRAMME_LABELS[programme.code]} saved. The change is in the audit log.`)
+        toast.success(t('editor.saved', { programme: label }))
         onOpenChange(false)
       },
-      onError: (error) => toast.error(error.message),
+      onError: (error) => toast.error(tr(error.message, lang)),
     })
   }
 
@@ -81,10 +87,11 @@ export function ProgrammeEditorSheet({
         <form onSubmit={submit} className="grid min-h-full grid-rows-[auto_1fr_auto]">
           <SheetHeader className="border-b px-6 py-5">
             <SheetTitle className="font-display text-2xl font-normal">
-              {PROGRAMME_LABELS[programme.code]}: {programme.title}
+              {label}: {view.title}
             </SheetTitle>
             <SheetDescription>
-              Edit the public details and settings. The preview shows the card before you save.
+              {t('editor.description')}
+              {lang === 'ar' ? ` ${t('editor.editLanguageNote')}` : null}
             </SheetDescription>
           </SheetHeader>
 
@@ -92,7 +99,7 @@ export function ProgrammeEditorSheet({
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
               <div className="grid content-start gap-5">
                 <div className="grid gap-1.5">
-                  <Label htmlFor="prog-title">Title</Label>
+                  <Label htmlFor="prog-title">{t('editor.titleField')}</Label>
                   <Input
                     id="prog-title"
                     required
@@ -103,7 +110,7 @@ export function ProgrammeEditorSheet({
                   />
                 </div>
                 <div className="grid gap-1.5">
-                  <Label htmlFor="prog-summary">Public description</Label>
+                  <Label htmlFor="prog-summary">{t('editor.summaryField')}</Label>
                   <Textarea
                     id="prog-summary"
                     required
@@ -115,7 +122,7 @@ export function ProgrammeEditorSheet({
                   />
                 </div>
                 <div className="grid gap-1.5">
-                  <Label htmlFor="prog-audience">Audience</Label>
+                  <Label htmlFor="prog-audience">{t('editor.audienceField')}</Label>
                   <Input
                     id="prog-audience"
                     required
@@ -126,7 +133,7 @@ export function ProgrammeEditorSheet({
                 </div>
 
                 <fieldset className="grid gap-2">
-                  <legend className="mb-1 text-sm font-medium">Status</legend>
+                  <legend className="mb-1 text-sm font-medium">{t('editor.statusField')}</legend>
                   <div className="inline-flex w-fit rounded-full border bg-card p-1">
                     {PROGRAMME_STATUSES.map((status) => (
                       <button
@@ -141,15 +148,14 @@ export function ProgrammeEditorSheet({
                             : 'text-ink/70 hover:text-teal',
                         )}
                       >
-                        {STATUS_LABEL[status]}
+                        {statusLabel(status)}
                       </button>
                     ))}
                   </div>
                   {form.status === 'archived' ? (
                     <p className="flex items-start gap-2 text-xs text-muted-foreground">
                       <Archive aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-                      Archiving hides the programme from the public catalogue. Historical
-                      enrolments, results and reports are kept.
+                      {t('editor.archiveNote')}
                     </p>
                   ) : null}
                 </fieldset>
@@ -157,9 +163,9 @@ export function ProgrammeEditorSheet({
                 <div className="grid gap-2 rounded-xl border p-4">
                   <div className="flex items-center justify-between gap-4">
                     <Label htmlFor="prog-cert" className="grid gap-0.5">
-                      <span className="font-medium">Certification</span>
+                      <span className="font-medium">{t('editor.certification')}</span>
                       <span className="text-xs font-normal text-muted-foreground">
-                        Issue a watermarked demo certificate when every condition passes.
+                        {t('editor.certificationHint')}
                       </span>
                     </Label>
                     <Switch
@@ -172,46 +178,51 @@ export function ProgrammeEditorSheet({
                   {!programme.canCertify ? (
                     <p className="flex items-start gap-2 rounded-lg bg-sand-deep/60 p-2.5 text-xs text-ink/80">
                       <Lock aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-                      {programme.code === 'B'
-                        ? 'Program B never issues a certificate. This is enforced by the server, not only this switch.'
-                        : 'Program C is an illustrative sample and does not certify. Enforced by the server.'}
+                      {programme.code === 'B' ? t('editor.lockedB') : t('editor.lockedC')}
                     </p>
                   ) : null}
                 </div>
 
                 <div className="grid gap-1 rounded-xl border bg-sand/60 p-4">
-                  <p className="text-sm font-medium">Enrolment mode</p>
-                  <p className="text-sm text-ink">{programme.enrolmentMode.label}</p>
-                  <p className="text-xs text-muted-foreground">{programme.enrolmentMode.detail}</p>
+                  <p className="text-sm font-medium">{t('editor.enrolmentMode')}</p>
+                  <p className="text-sm text-ink">{tr(programme.enrolmentMode.label, lang)}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {tr(programme.enrolmentMode.detail, lang)}
+                  </p>
                 </div>
               </div>
 
               <aside className="grid content-start gap-3">
                 <div className="flex items-center justify-between">
-                  <p className="text-sm font-medium">Public card preview</p>
+                  <p className="text-sm font-medium">{t('editor.previewTitle')}</p>
                   {changed.length ? (
                     <Badge
                       variant="outline"
                       className="border-maroon/30 bg-maroon-mist text-maroon-deep"
                     >
-                      Unsaved
+                      {t('editor.unsaved')}
                     </Badge>
                   ) : (
-                    <Badge variant="outline">Matches live card</Badge>
+                    <Badge variant="outline">{t('editor.matches')}</Badge>
                   )}
                 </div>
                 <PublicCardPreview
                   code={programme.code}
-                  title={form.title}
-                  summary={form.summary}
-                  meta={`${programme.formatLabel}, ${programme.durationLabel}`}
+                  title={tr(form.title, lang)}
+                  summary={tr(form.summary, lang)}
+                  meta={`${view.formatLabel}${lang === 'ar' ? '،' : ','} ${view.durationLabel}`}
                   image={programme.cardImagePath}
                   certifies={form.certificationEnabled}
                 />
                 {form.status !== 'published' ? (
                   <p className="flex items-start gap-2 text-xs text-muted-foreground">
                     <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-                    Not visible on the public site while {STATUS_LABEL[form.status].toLowerCase()}.
+                    {t('editor.hiddenWhile', {
+                      status:
+                        lang === 'ar'
+                          ? statusLabel(form.status)
+                          : statusLabel(form.status).toLowerCase(),
+                    })}
                   </p>
                 ) : null}
               </aside>
@@ -223,15 +234,15 @@ export function ProgrammeEditorSheet({
           <SheetFooter className="flex-row items-center justify-between gap-2 border-t bg-card px-6 py-4">
             <p className="text-xs text-muted-foreground">
               {changed.length
-                ? `${changed.length} unsaved ${changed.length === 1 ? 'change' : 'changes'}`
-                : 'No changes'}
+                ? t('editor.changes', { count: changed.length })
+                : t('editor.noChanges')}
             </p>
             <div className="flex gap-2">
               <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-                Cancel
+                {tc('actions.cancel')}
               </Button>
               <Button type="submit" disabled={!changed.length || update.isPending}>
-                {update.isPending ? 'Saving' : 'Save programme'}
+                {update.isPending ? t('editor.saving') : t('editor.save')}
               </Button>
             </div>
           </SheetFooter>
@@ -242,6 +253,9 @@ export function ProgrammeEditorSheet({
 }
 
 function ProgrammeStructure({ detail }: { detail: UseQueryResult<ProgrammeDetail, Error> }) {
+  const { t, i18n } = useTranslation('mgmt', { keyPrefix: 'programmes' })
+  const { t: tc } = useTranslation('common')
+  const lang = i18n.language
   const data = detail.data
   if (detail.isLoading)
     return (
@@ -257,9 +271,9 @@ function ProgrammeStructure({ detail }: { detail: UseQueryResult<ProgrammeDetail
         role="alert"
         className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm"
       >
-        The programme structure could not be loaded.
+        {t('structure.loadFailed')}
         <Button size="sm" variant="ghost" onClick={() => detail.refetch()}>
-          Try again
+          {tc('actions.retry')}
         </Button>
       </div>
     )
@@ -267,32 +281,35 @@ function ProgrammeStructure({ detail }: { detail: UseQueryResult<ProgrammeDetail
     <div className="grid gap-4 border-t pt-6 lg:grid-cols-3">
       <section className="grid content-start gap-3 rounded-xl border p-4">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="font-display text-lg">Stage and level structure</h3>
+          <h3 className="font-display text-lg">{t('structure.heading')}</h3>
           {data.defaultPath ? (
             <Link
               to="/admin/manage/paths/$pathId"
               params={{ pathId: data.defaultPath.id }}
               className="inline-flex items-center gap-1 text-xs font-medium text-teal hover:underline"
             >
-              Edit path <ArrowRight aria-hidden className="size-3" />
+              {t('structure.editPath')}{' '}
+              <ArrowRight aria-hidden className="size-3 rtl:-scale-x-100" />
             </Link>
           ) : null}
         </div>
         <p className="text-xs text-muted-foreground">
-          From the default path{data.defaultPath ? `, ${data.defaultPath.name}` : ''}.{' '}
-          {data.paths.length} {data.paths.length === 1 ? 'path' : 'paths'} in this programme.
+          {data.defaultPath
+            ? t('structure.fromDefaultNamed', { name: tr(data.defaultPath.name, lang) })
+            : t('structure.fromDefault')}{' '}
+          {t('structure.paths', { count: data.paths.length })}
         </p>
         <ol className="grid gap-2">
           {data.structure.map((stage) => (
             <li key={`${stage.level}-${stage.stage}`} className="grid gap-1">
               <p className="text-[11px] font-semibold tracking-wide text-teal-deep">
-                Level {stage.level}: {stage.stage}
+                {t('structure.level', { level: stage.level, stage: tr(stage.stage, lang) })}
               </p>
               <ul className="grid gap-0.5 ps-3">
                 {stage.items.map((item) => (
                   <li key={item.title} className="text-sm text-ink/80">
-                    {item.title}
-                    {item.required ? '' : ' (optional)'}
+                    {tr(item.title, lang)}
+                    {item.required ? '' : t('structure.optional')}
                   </li>
                 ))}
               </ul>
@@ -301,37 +318,42 @@ function ProgrammeStructure({ detail }: { detail: UseQueryResult<ProgrammeDetail
         </ol>
       </section>
       <section className="grid content-start gap-3 rounded-xl border p-4">
-        <h3 className="font-display text-lg">Course catalogue</h3>
+        <h3 className="font-display text-lg">{t('structure.catalogue')}</h3>
         <ul className="grid gap-2">
           {data.catalogue.map((course) => (
             <li key={course.code} className="flex items-baseline gap-2 text-sm">
               <span className="font-mono text-xs text-muted-foreground">{course.code}</span>
-              <span className="text-ink/80">{course.title}</span>
+              <span className="text-ink/80">{tr(course.title, lang)}</span>
             </li>
           ))}
         </ul>
-        <h3 className="mt-2 font-display text-lg">Assessments</h3>
+        <h3 className="mt-2 font-display text-lg">{t('structure.assessments')}</h3>
         <ul className="grid gap-1.5 text-sm">
           {data.assessments.map((a) => (
             <li key={a.code} className="flex justify-between gap-2">
               <span className="text-ink/80">
-                {a.title} <span className="text-xs text-muted-foreground">{a.version}</span>
+                {tr(a.title, lang)}{' '}
+                <span className="text-xs text-muted-foreground">{a.version}</span>
               </span>
               <span className="text-xs text-muted-foreground">
-                {a.passPercent ? `Pass ${a.passPercent}%` : 'Baseline'}
+                {a.passPercent
+                  ? t('structure.pass', { percent: a.passPercent })
+                  : t('structure.baseline')}
               </span>
             </li>
           ))}
           {data.assignments.map((a) => (
             <li key={a.code} className="flex justify-between gap-2">
-              <span className="text-ink/80">{a.title}</span>
-              <span className="text-xs text-muted-foreground">Pass {a.passPercent}%</span>
+              <span className="text-ink/80">{tr(a.title, lang)}</span>
+              <span className="text-xs text-muted-foreground">
+                {t('structure.pass', { percent: a.passPercent })}
+              </span>
             </li>
           ))}
         </ul>
       </section>
       <section className="grid content-start gap-3 rounded-xl border p-4">
-        <h3 className="font-display text-lg">Completion rules</h3>
+        <h3 className="font-display text-lg">{t('structure.rulesHeading')}</h3>
         <dl className="grid gap-2">
           {Object.entries(data.completionRules).map(([key, value]) => (
             <div
@@ -343,9 +365,7 @@ function ProgrammeStructure({ detail }: { detail: UseQueryResult<ProgrammeDetail
             </div>
           ))}
         </dl>
-        <p className="text-xs text-muted-foreground">
-          Illustrative demo thresholds, not official Qatar Tourism policy.
-        </p>
+        <p className="text-xs text-muted-foreground">{t('structure.rulesNote')}</p>
       </section>
     </div>
   )

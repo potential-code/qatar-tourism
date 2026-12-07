@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -31,6 +32,7 @@ export function ActionDialog({
   pending,
   children,
 }: ActionDialogProps) {
+  const { t } = useTranslation('review')
   return (
     <Dialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
       <DialogContent className="rounded-xl sm:max-w-md">
@@ -41,10 +43,10 @@ export function ActionDialog({
         {children}
         <DialogFooter className="gap-2">
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={pending}>
-            Cancel
+            {t('common.cancel')}
           </Button>
           <Button onClick={onConfirm} disabled={pending}>
-            {pending ? 'Saving' : confirmLabel}
+            {pending ? t('common.saving') : confirmLabel}
           </Button>
         </DialogFooter>
       </DialogContent>

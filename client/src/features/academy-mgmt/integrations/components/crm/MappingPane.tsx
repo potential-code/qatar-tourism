@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Pencil, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -21,6 +22,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { tr } from '@/i18n/localised'
 import type { MappingPreview } from '@/services/crm/mapping'
 import {
   type MappingPatch,
@@ -41,21 +43,44 @@ import {
 } from '../../queries/integrations.queries'
 import { issueMap } from '../shared'
 
-const DIRECTION_LABEL = { crm_to_lms: 'CRM to LMS', lms_to_crm: 'LMS to CRM', both: 'Both ways' }
-const DIRECTIONS = Object.entries(DIRECTION_LABEL).map(([value, label]) => ({ value, label }))
+const DIRECTION_KEY = {
+  crm_to_lms: 'crm.direction.crmToLms',
+  lms_to_crm: 'crm.direction.lmsToCrm',
+  both: 'crm.direction.bothWays',
+} as const
 const SYSTEMS = [
   { value: 'crm', label: 'CRM' },
   { value: 'lms', label: 'LMS' },
 ]
+const DATA_TYPES = ['string', 'code', 'number', 'enum'] as const
+type DataType = (typeof DATA_TYPES)[number]
+const isDataType = (value: string): value is DataType => DATA_TYPES.includes(value as DataType)
+
+/** Mapping text in the active language: data types, and transformations ("Copy", value maps). */
+function useMappingText() {
+  const { t, i18n } = useTranslation('integrations')
+  const lang = i18n.language
+  return {
+    dataType: (value: string) => (isDataType(value) ? t(`crm.mapping.types.${value}`) : value),
+    transformation: (value: string) =>
+      value === 'Copy'
+        ? t('crm.mapping.transforms.copy')
+        : value === 'Trim'
+          ? t('crm.mapping.transforms.trim')
+          : tr(value, lang),
+  }
+}
 
 /** Field Mapping: the rows, with an editor that previews the effect on a synthetic record. */
 export function MappingPane() {
+  const { t } = useTranslation('integrations')
+  const text = useMappingText()
   const query = useQuery(crmMappingsQuery())
   const [editing, setEditing] = useState<MappingRowView | null>(null)
   return (
     <Panel
-      title="Field mapping"
-      description="Which CRM field feeds which LMS field, in which direction, and which system wins a disagreement."
+      title={t('crm.mapping.title')}
+      description={t('crm.mapping.description')}
       bodyClassName="p-0"
     >
       {query.isPending ? (
@@ -70,35 +95,40 @@ export function MappingPane() {
               className="flex items-start gap-2 border-b bg-warning/10 px-6 py-3 text-sm text-ink"
             >
               <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
-              CRM programme code {query.data.unmappedCodes.join(', ')} has no LMS mapping. Events
-              that carry it pause until it is mapped (see Sync Log).
+              {t('crm.mapping.unmapped', { codes: query.data.unmappedCodes.join(', ') })}
             </p>
           ) : null}
-          <TableFrame label="Field mapping">
+          <TableFrame label={t('crm.mapping.title')}>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>CRM field</TableHead>
-                  <TableHead>LMS field</TableHead>
-                  <TableHead>Data type</TableHead>
-                  <TableHead>Direction</TableHead>
-                  <TableHead>Transformation</TableHead>
-                  <TableHead>Required</TableHead>
-                  <TableHead>Authoritative system</TableHead>
+                  <TableHead>{t('crm.mapping.crmField')}</TableHead>
+                  <TableHead>{t('crm.mapping.lmsField')}</TableHead>
+                  <TableHead>{t('crm.mapping.dataType')}</TableHead>
+                  <TableHead>{t('crm.mapping.direction')}</TableHead>
+                  <TableHead>{t('crm.mapping.transformation')}</TableHead>
+                  <TableHead>{t('crm.mapping.required')}</TableHead>
+                  <TableHead>{t('crm.mapping.authoritative')}</TableHead>
                   <TableHead>
-                    <span className="sr-only">Actions</span>
+                    <span className="sr-only">{t('crm.mapping.actions')}</span>
                   </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {query.data.fields.map((r) => (
                   <TableRow key={r.id}>
-                    <TableCell className="font-mono text-xs">{r.crmField}</TableCell>
-                    <TableCell className="font-mono text-xs">{r.lmsField}</TableCell>
-                    <TableCell>{r.dataType}</TableCell>
-                    <TableCell>{DIRECTION_LABEL[r.direction]}</TableCell>
-                    <TableCell className="max-w-xs whitespace-normal">{r.transformation}</TableCell>
-                    <TableCell>{r.required ? 'Yes' : 'No'}</TableCell>
+                    <TableCell className="font-mono text-xs" dir="ltr">
+                      {r.crmField}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs" dir="ltr">
+                      {r.lmsField}
+                    </TableCell>
+                    <TableCell>{text.dataType(r.dataType)}</TableCell>
+                    <TableCell>{t(DIRECTION_KEY[r.direction])}</TableCell>
+                    <TableCell className="max-w-xs whitespace-normal">
+                      {text.transformation(r.transformation)}
+                    </TableCell>
+                    <TableCell>{r.required ? t('crm.mapping.yes') : t('crm.mapping.no')}</TableCell>
                     <TableCell>
                       <StatusPill tone={r.authoritative === 'crm' ? 'info' : 'neutral'}>
                         {r.authoritative === 'crm' ? 'CRM' : 'LMS'}
@@ -109,9 +139,9 @@ export function MappingPane() {
                         size="sm"
                         variant="outline"
                         onClick={() => setEditing(r)}
-                        aria-label={`Edit ${r.crmField}`}
+                        aria-label={t('crm.mapping.editLabel', { field: r.crmField })}
                       >
-                        <Pencil /> Edit
+                        <Pencil /> {t('crm.mapping.edit')}
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -127,6 +157,11 @@ export function MappingPane() {
 }
 
 function MappingEditor({ row, onClose }: { row: MappingRowView | null; onClose: () => void }) {
+  const { t, i18n } = useTranslation('integrations')
+  const lang = i18n.language
+  const DIRECTIONS = (Object.keys(DIRECTION_KEY) as (keyof typeof DIRECTION_KEY)[]).map(
+    (value) => ({ value, label: t(DIRECTION_KEY[value]) }),
+  )
   const [draft, setDraft] = useState<MappingPatch>({})
   const [sample, setSample] = useState('')
   const [preview, setPreview] = useState<MappingPreview | null>(null)
@@ -152,37 +187,39 @@ function MappingEditor({ row, onClose }: { row: MappingRowView | null; onClose: 
   })
   const save = useIntegrationMutation(
     () => updateCrmMapping(row?.id ?? '', draft),
-    'Mapping saved (demo configuration).',
+    t('crm.mapping.saved'),
   )
-  const errors = issueMap(save.error ?? run.error)
+  const errors = Object.fromEntries(
+    Object.entries(issueMap(save.error ?? run.error)).map(([k, v]) => [k, tr(v, lang)]),
+  )
 
   return (
     <Dialog open={row !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl font-normal">
-            Edit {row?.crmField}
+            {t('crm.mapping.editTitle', { field: row?.crmField ?? '' })}
           </DialogTitle>
-          <DialogDescription>
-            Change the row, then preview its effect on a synthetic record before saving.
-          </DialogDescription>
+          <DialogDescription>{t('crm.mapping.editDescription')}</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="map-lms" label="LMS field" error={errors.lmsField}>
+          <Field id="map-lms" label={t('crm.mapping.lmsField')} error={errors.lmsField}>
             <Input
               id="map-lms"
+              dir="ltr"
               value={draft.lmsField ?? ''}
               onChange={(e) => setDraft({ ...draft, lmsField: e.target.value })}
             />
           </Field>
-          <Field id="map-type" label="Data type">
+          <Field id="map-type" label={t('crm.mapping.dataType')}>
             <Input
               id="map-type"
+              dir="ltr"
               value={draft.dataType ?? ''}
               onChange={(e) => setDraft({ ...draft, dataType: e.target.value })}
             />
           </Field>
-          <Field id="map-direction" label="Direction" error={errors.direction}>
+          <Field id="map-direction" label={t('crm.mapping.direction')} error={errors.direction}>
             <OptionSelect
               id="map-direction"
               value={draft.direction}
@@ -192,7 +229,7 @@ function MappingEditor({ row, onClose }: { row: MappingRowView | null; onClose: 
               options={DIRECTIONS}
             />
           </Field>
-          <Field id="map-auth" label="Authoritative system" error={errors.authoritative}>
+          <Field id="map-auth" label={t('crm.mapping.authoritative')} error={errors.authoritative}>
             <OptionSelect
               id="map-auth"
               value={draft.authoritative}
@@ -205,12 +242,13 @@ function MappingEditor({ row, onClose }: { row: MappingRowView | null; onClose: 
           <div className="sm:col-span-2">
             <Field
               id="map-transform"
-              label="Transformation"
-              hint="For a value map write entries like: Value map: QT-A to Program A, QT-B to Program B"
+              label={t('crm.mapping.transformation')}
+              hint={t('crm.mapping.transformHint')}
               error={errors.transformation}
             >
               <Input
                 id="map-transform"
+                dir="ltr"
                 value={draft.transformation ?? ''}
                 onChange={(e) => setDraft({ ...draft, transformation: e.target.value })}
               />
@@ -222,15 +260,15 @@ function MappingEditor({ row, onClose }: { row: MappingRowView | null; onClose: 
               checked={draft.required ?? false}
               onCheckedChange={(v) => setDraft({ ...draft, required: v })}
             />
-            <Label htmlFor="map-required">Required</Label>
+            <Label htmlFor="map-required">{t('crm.mapping.required')}</Label>
           </div>
         </div>
 
         <div className="grid gap-3 rounded-xl border bg-sand/50 p-4">
-          <p className="text-sm font-medium text-ink">Preview on a synthetic record</p>
+          <p className="text-sm font-medium text-ink">{t('crm.mapping.previewTitle')}</p>
           <div className="flex flex-wrap items-end gap-3">
             <div className="grid min-w-52 grow gap-1.5">
-              <Label htmlFor="map-sample">Sample CRM value</Label>
+              <Label htmlFor="map-sample">{t('crm.mapping.sample')}</Label>
               <Input id="map-sample" value={sample} onChange={(e) => setSample(e.target.value)} />
             </div>
             <Button
@@ -239,25 +277,25 @@ function MappingEditor({ row, onClose }: { row: MappingRowView | null; onClose: 
               disabled={run.isPending}
               onClick={() => run.mutate()}
             >
-              Preview effect
+              {t('crm.mapping.previewButton')}
             </Button>
           </div>
           {run.isError ? (
             <p role="alert" className="text-sm font-medium text-destructive">
-              {errorMessage(run.error)}
+              {tr(errorMessage(run.error), lang)}
             </p>
           ) : null}
           {preview ? (
             <div className="grid gap-2 text-sm" aria-live="polite">
               <p>
-                <span className="text-muted-foreground">Result: </span>
+                <span className="text-muted-foreground">{t('crm.mapping.result')}</span>
                 <span className="font-mono">
-                  {preview.output === null ? 'no value' : String(preview.output)}
+                  {preview.output === null ? t('crm.mapping.noValue') : String(preview.output)}
                 </span>
               </p>
-              <p>{preview.effect}</p>
+              <p>{tr(preview.effect, lang)}</p>
               <p>
-                <span className="text-muted-foreground">Authoritative system: </span>
+                <span className="text-muted-foreground">{t('crm.mapping.authoritativeLabel')}</span>
                 <span className="font-medium">{preview.authoritativeLabel}</span>
               </p>
               {preview.conflicts.length > 0 ? (
@@ -266,27 +304,27 @@ function MappingEditor({ row, onClose }: { row: MappingRowView | null; onClose: 
                     <li key={c} className="flex items-start gap-2 text-destructive">
                       <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
                       <span>
-                        <span className="font-medium">Conflict. </span>
-                        {c}
+                        <span className="font-medium">{t('crm.mapping.conflict')}</span>
+                        {tr(c, lang)}
                       </span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-success">No conflicts.</p>
+                <p className="text-success">{t('crm.mapping.noConflicts')}</p>
               )}
             </div>
           ) : null}
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>
-            Cancel
+            {t('crm.mapping.cancel')}
           </Button>
           <Button
             disabled={save.isPending}
             onClick={() => save.mutate(undefined, { onSuccess: onClose })}
           >
-            {save.isPending ? 'Saving' : 'Save mapping'}
+            {save.isPending ? t('crm.mapping.saving') : t('crm.mapping.save')}
           </Button>
         </DialogFooter>
       </DialogContent>

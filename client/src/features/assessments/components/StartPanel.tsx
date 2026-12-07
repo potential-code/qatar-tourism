@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { PhotoPanel } from '@/components/brand/PhotoPanel'
 import { easeOut, spring } from '@/components/motion/variants'
 import { Button } from '@/components/ui/button'
-import { PAGE_IMAGE } from '@/features/learning/utils/imagery'
+import { altText, PAGE_IMAGE } from '@/features/learning/utils/imagery'
+import { tr as seedText } from '@/i18n/localised'
 import type { AssessmentState } from '../types'
 import { StartSteps } from './StartSteps'
 
@@ -42,7 +43,7 @@ export function StartPanel({
     a.reasonCode === null
       ? null
       : a.reasonCode === 'locked'
-        ? a.reason
+        ? seedText(a.reason, i18n.language)
         : t(`reason.${a.reasonCode}`)
   const timed = a.timeLimitMinutes !== null
   const allowed = (a.attemptLimit ?? 0) + a.extraGranted
@@ -75,7 +76,7 @@ export function StartPanel({
     <>
       <PhotoPanel
         src={PAGE_IMAGE.assessments.src}
-        alt={PAGE_IMAGE.assessments.alt}
+        alt={altText(PAGE_IMAGE.assessments.alt)}
         fade="start"
         priority
         className="rounded-xl shadow-md"

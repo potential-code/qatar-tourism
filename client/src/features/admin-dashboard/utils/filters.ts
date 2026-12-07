@@ -12,6 +12,8 @@ import {
   SENIORITY_LABELS,
 } from '@shared/schemas/admin-labels'
 import { z } from 'zod'
+import i18n from '@/i18n'
+import { tr } from '@/i18n/localised'
 
 /**
  * The brief §12 top filters as URL search params, shared by the Dashboard and every report so a
@@ -74,52 +76,77 @@ export type FilterLookups = {
 
 export type FilterChip = { key: keyof FilterSearch | 'date'; label: string; value: string }
 
-const formatDay = (value: string) =>
-  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(
+const formatDay = (value: string, locale = 'en-GB') =>
+  new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(
     new Date(`${value}T12:00:00Z`),
   )
 
-/** Human-readable chips for the active-filter display (brief §12 "Display active filters"). */
-export function filterChips(search: FilterSearch, lookups?: FilterLookups): FilterChip[] {
+/**
+ * Human-readable chips for the active-filter display (brief §12 "Display active filters").
+ * English is the default and unchanged; `lang` 'ar' gives the labels and values in Arabic
+ * (`admin:filters.*` and the admin dictionary).
+ */
+export function filterChips(
+  search: FilterSearch,
+  lookups?: FilterLookups,
+  lang?: string,
+): FilterChip[] {
+  const ar = lang === 'ar'
+  const t = (key: string, english: string, options: Record<string, string> = {}) =>
+    ar ? String(i18n.t(`filters.${key}` as never, { ns: 'admin', lng: 'ar', ...options })) : english
+  const text = (value: string) => (ar ? tr(value, 'ar') : value)
+  const day = (value: string) => formatDay(value, ar ? 'ar-QA-u-nu-latn' : 'en-GB')
   const chips: FilterChip[] = []
   if (search.programme)
-    chips.push({ key: 'programme', label: 'Programme', value: PROGRAMME_LABELS[search.programme] })
-  if (search.pathId)
+    chips.push({
+      key: 'programme',
+      label: t('programme', 'Programme'),
+      value: text(PROGRAMME_LABELS[search.programme]),
+    })
+  if (search.pathId) {
+    const name = lookups?.paths.find((p) => p.id === search.pathId)?.name
     chips.push({
       key: 'pathId',
-      label: 'Path',
-      value: lookups?.paths.find((p) => p.id === search.pathId)?.name ?? 'Selected path',
+      label: t('path', 'Path'),
+      value: name ? text(name) : t('selectedPath', 'Selected path'),
     })
+  }
   if (search.organisationType)
     chips.push({
       key: 'organisationType',
-      label: 'Organisation type',
-      value: ORGANISATION_TYPE_LABELS[search.organisationType],
+      label: t('organisationType', 'Organisation type'),
+      value: text(ORGANISATION_TYPE_LABELS[search.organisationType]),
     })
-  if (search.organisationId)
+  if (search.organisationId) {
+    const name = lookups?.organisations.find((o) => o.id === search.organisationId)?.name
     chips.push({
       key: 'organisationId',
-      label: 'Organisation',
-      value:
-        lookups?.organisations.find((o) => o.id === search.organisationId)?.name ??
-        'Selected organisation',
+      label: t('organisation', 'Organisation'),
+      value: name ? text(name) : t('selectedOrganisation', 'Selected organisation'),
     })
+  }
   if (search.seniority)
-    chips.push({ key: 'seniority', label: 'Seniority', value: SENIORITY_LABELS[search.seniority] })
+    chips.push({
+      key: 'seniority',
+      label: t('seniority', 'Seniority'),
+      value: text(SENIORITY_LABELS[search.seniority]),
+    })
   if (search.status)
     chips.push({
       key: 'status',
-      label: 'Learner status',
-      value: ENROLMENT_STATUS_LABELS[search.status],
+      label: t('status', 'Learner status'),
+      value: text(ENROLMENT_STATUS_LABELS[search.status]),
     })
   if (search.from || search.to) {
-    const basis = DATE_FIELD_LABELS[search.dateField ?? 'registration']
+    const basis = text(DATE_FIELD_LABELS[search.dateField ?? 'registration'])
+    const from = search.from ? day(search.from) : ''
+    const to = search.to ? day(search.to) : ''
     const range =
       search.from && search.to
-        ? `${formatDay(search.from)} to ${formatDay(search.to)}`
+        ? t('rangeBoth', `${from} to ${to}`, { from, to })
         : search.from
-          ? `From ${formatDay(search.from)}`
-          : `Up to ${formatDay(search.to as string)}`
+          ? t('rangeFrom', `From ${from}`, { from })
+          : t('rangeTo', `Up to ${to}`, { to })
     chips.push({ key: 'date', label: basis, value: range })
   }
   return chips

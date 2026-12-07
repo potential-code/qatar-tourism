@@ -1,5 +1,6 @@
 import { ArrowRightLeft, CircleMinus, CirclePlus, PencilLine, ShieldCheck } from 'lucide-react'
 import { type FormEvent, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -13,9 +14,10 @@ import {
 } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { tr } from '@/i18n/localised'
 import { usePublishPath } from '../queries/paths.queries'
 import type { PathVersion } from '../types'
-import type { Change } from '../utils/draft'
+import type { Change, ChangePart } from '../utils/draft'
 
 const CHANGE_ICON = {
   added: CirclePlus,
@@ -43,7 +45,15 @@ export function PublishDialog({
   versions: PathVersion[]
   changes: Change[]
 }) {
+  const { t, i18n } = useTranslation('integrations')
+  const lang = i18n.language
   const publish = usePublishPath(pathId)
+  const partLabel = (part: ChangePart) =>
+    part.code === 'movedTo'
+      ? t('paths.changeDetail.movedTo', { level: part.level, stage: tr(part.stage, lang) })
+      : t(`paths.changeDetail.${part.code}`)
+  const detailText = (change: Change) =>
+    lang === 'ar' && change.parts ? change.parts.map(partLabel).join('، ') : change.detail
   const [note, setNote] = useState('')
   const [migrate, setMigrate] = useState(false)
   const [reason, setReason] = useState('')
@@ -70,11 +80,11 @@ export function PublishDialog({
       {
         onSuccess: (result) => {
           toast.success(
-            `Version ${result.version} published. ${result.migrated ? `${result.migrated} open enrolments moved; ` : ''}${result.retained} enrolments keep their version.`,
+            `${t('paths.publish.done', { version: result.version })} ${result.migrated ? t('paths.publish.migrated', { count: result.migrated }) : ''}${t('paths.publish.retained', { count: result.retained })}`,
           )
           onOpenChange(false)
         },
-        onError: (error) => toast.error(error.message),
+        onError: (error) => toast.error(tr(error.message, lang)),
       },
     )
   }
@@ -85,22 +95,19 @@ export function PublishDialog({
         <form onSubmit={submit} className="grid gap-5">
           <DialogHeader>
             <DialogTitle className="font-display text-2xl font-normal">
-              Publish version {draft.version}
+              {t('paths.publish.title', { version: draft.version })}
             </DialogTitle>
             <DialogDescription>
-              New enrolments receive version {draft.version}. Existing learners keep their assigned
-              version unless you migrate them below.
+              {t('paths.publish.description', { version: draft.version })}
             </DialogDescription>
           </DialogHeader>
 
           <section aria-labelledby="changes-title" className="grid gap-2">
             <h3 id="changes-title" className="text-sm font-medium">
-              Changes in this version
+              {t('paths.publish.changesTitle')}
             </h3>
             {changes.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                No item changes. Only the version note is new.
-              </p>
+              <p className="text-sm text-muted-foreground">{t('paths.publish.noChanges')}</p>
             ) : (
               <ul className="grid max-h-40 gap-1.5 overflow-y-auto rounded-lg border bg-sand/50 p-3">
                 {changes.map((change, i) => {
@@ -110,10 +117,15 @@ export function PublishDialog({
                     <li key={i} className="flex items-start gap-2 text-sm">
                       <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-teal" />
                       <span>
-                        <span className="font-medium capitalize">{change.type}</span>:{' '}
-                        {change.title}
+                        <span className="font-medium capitalize">
+                          {t(`paths.changeTypes.${change.type}`)}
+                        </span>
+                        : {tr(change.title, lang)}
                         {change.detail ? (
-                          <span className="text-muted-foreground">, {change.detail}</span>
+                          <span className="text-muted-foreground">
+                            {lang === 'ar' ? '، ' : ', '}
+                            {detailText(change)}
+                          </span>
                         ) : null}
                       </span>
                     </li>
@@ -125,15 +137,15 @@ export function PublishDialog({
 
           <section aria-labelledby="impact-title" className="grid gap-3">
             <h3 id="impact-title" className="text-sm font-medium">
-              Impact on existing learners
+              {t('paths.publish.impactTitle')}
             </h3>
             <dl className="grid grid-cols-4 gap-2 rounded-xl border bg-card p-3 text-center">
               {(
                 [
-                  ['Enrolled on earlier versions', total],
-                  ['Open (could migrate)', open_],
-                  ['Awaiting review (stay)', awaiting],
-                  ['Completed (preserved)', completed],
+                  [t('paths.publish.enrolledEarlier'), total],
+                  [t('paths.publish.openMigrate'), open_],
+                  [t('paths.publish.awaitingStay'), awaiting],
+                  [t('paths.publish.completedPreserved'), completed],
                 ] as const
               ).map(([label, value]) => (
                 <div key={label}>
@@ -144,14 +156,12 @@ export function PublishDialog({
             </dl>
             <p className="flex items-start gap-2 rounded-lg bg-teal-mist/70 p-3 text-xs text-teal-deep">
               <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0" />
-              Completed records are preserved on the version they were earned. Unit progress is
-              stored per course, so equivalent units already completed carry over to any learner you
-              migrate.
+              {t('paths.publish.preservedNote')}
             </p>
           </section>
 
           <div className="grid gap-1.5">
-            <Label htmlFor="publish-note">Version note</Label>
+            <Label htmlFor="publish-note">{t('paths.publish.note')}</Label>
             <Textarea
               id="publish-note"
               required
@@ -172,16 +182,16 @@ export function PublishDialog({
               />
               <Label htmlFor="publish-migrate" className="grid gap-0.5 font-normal">
                 <span className="font-medium">
-                  Also migrate {open_} open enrolments to version {draft.version}
+                  {t('paths.publish.migrate', { count: open_, version: draft.version })}
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  Not started and in-progress learners only. Off by default.
+                  {t('paths.publish.migrateHint')}
                 </span>
               </Label>
             </div>
             {migrate ? (
               <div className="grid gap-1.5">
-                <Label htmlFor="publish-reason">Migration reason</Label>
+                <Label htmlFor="publish-reason">{t('paths.publish.migrationReason')}</Label>
                 <Textarea
                   id="publish-reason"
                   required
@@ -196,10 +206,12 @@ export function PublishDialog({
 
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
+              {t('paths.common.cancel')}
             </Button>
             <Button type="submit" disabled={publish.isPending || note.trim().length < 5}>
-              {publish.isPending ? 'Publishing' : `Publish version ${draft.version}`}
+              {publish.isPending
+                ? t('paths.publish.publishing')
+                : t('paths.publish.submit', { version: draft.version })}
             </Button>
           </DialogFooter>
         </form>

@@ -16,6 +16,8 @@ import {
   ORGANISATION_TYPE_LABELS,
   SENIORITY_LABELS,
 } from '@shared/schemas/admin-labels'
+import i18n from '@/i18n'
+import { tr } from '@/i18n/localised'
 
 /** Rule-builder vocabulary (brief §14 "Rule controls"). */
 
@@ -90,8 +92,27 @@ export const OPERATOR_LABELS: Record<RuleOperator, string> = {
 export const fieldMeta = (field: RuleField) =>
   RULE_FIELDS.find((f) => f.field === field) ?? (RULE_FIELDS[0] as FieldMeta)
 
+/**
+ * Labels in the active language. English is the label above, unchanged; Arabic comes from
+ * `integrations:paths.*` (codes) or `tr()` (seed text such as organisation names).
+ */
+const isArabic = () => (i18n.resolvedLanguage ?? i18n.language) === 'ar'
+const tp = (key: string, fallback: string): string =>
+  isArabic() && i18n.exists(`paths.${key}`, { ns: 'integrations' })
+    ? String(i18n.t(`paths.${key}` as never, { ns: 'integrations' }))
+    : fallback
+
+export const fieldLabel = (field: RuleField) => tp(`fields.${field}`, fieldMeta(field).label)
+
+export const operatorLabel = (op: string) =>
+  tp(`operators.${op}`, OPERATOR_LABELS[op as RuleOperator] ?? op)
+
+export const kindLabel = (kind: PathItemKind) => tp(`kinds.${kind}`, ITEM_KIND_LABELS[kind])
+
 export function valueLabel(field: RuleField, value: string) {
-  return fieldMeta(field).options?.find((o) => o.value === value)?.label ?? value
+  const english = fieldMeta(field).options?.find((o) => o.value === value)?.label ?? value
+  if (!isArabic()) return english
+  return tp(`values.${field}.${value}`, tr(english, 'ar'))
 }
 
 export const isGroup = (node: RuleCondition | RuleGroup): node is RuleGroup => 'op' in node
@@ -101,15 +122,16 @@ export const asList = (value: RuleCondition['value']): string[] =>
 
 /** Plain-language summary: "Organisation type is Hotel AND Job function is any of …". */
 export function describeGroup(group: RuleGroup): string {
-  if (group.conditions.length === 0) return 'Default when no more specific rule matches'
+  if (group.conditions.length === 0)
+    return tp('describe.default', 'Default when no more specific rule matches')
+  const comma = isArabic() ? '، ' : ', '
   return group.conditions
     .map((node) => {
       if (isGroup(node)) return `(${describeGroup(node)})`
-      const meta = fieldMeta(node.field)
       const values = asList(node.value).map((v) => valueLabel(node.field, v))
-      return `${meta.label} ${OPERATOR_LABELS[node.operator]} ${values.join(', ') || '…'}`
+      return `${fieldLabel(node.field)} ${operatorLabel(node.operator)} ${values.join(comma) || '…'}`
     })
-    .join(` ${group.op} `)
+    .join(` ${operatorLabel(group.op)} `)
 }
 
 export function blankCondition(): RuleCondition {

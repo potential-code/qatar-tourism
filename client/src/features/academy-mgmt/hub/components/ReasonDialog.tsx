@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -36,6 +37,7 @@ export function ReasonDialog({
   destructive?: boolean
   children?: ReactNode
 }) {
+  const { t } = useTranslation('mgmt')
   const [reason, setReason] = useState('')
   const [touched, setTouched] = useState(false)
   useEffect(() => {
@@ -44,7 +46,7 @@ export function ReasonDialog({
       setTouched(false)
     }
   }, [open])
-  const error = reason.trim().length < 5 ? 'Give a reason of at least 5 characters' : null
+  const error = reason.trim().length < 5 ? t('hub.reason.tooShort') : null
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -62,11 +64,7 @@ export function ReasonDialog({
           }}
         >
           {children}
-          <Field
-            id="audit-reason"
-            label="Reason (recorded in the audit trail)"
-            error={touched ? error : null}
-          >
+          <Field id="audit-reason" label={t('hub.reason.label')} error={touched ? error : null}>
             <Textarea
               id="audit-reason"
               value={reason}
@@ -83,14 +81,14 @@ export function ReasonDialog({
               onClick={() => onOpenChange(false)}
               disabled={pending}
             >
-              Cancel
+              {t('hub.reason.cancel')}
             </Button>
             <Button
               type="submit"
               variant={destructive ? 'destructive' : 'default'}
               disabled={pending}
             >
-              {pending ? 'Saving' : confirmLabel}
+              {pending ? t('hub.reason.saving') : confirmLabel}
             </Button>
           </DialogFooter>
         </form>

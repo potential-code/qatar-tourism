@@ -1,9 +1,12 @@
 import { LockKeyhole, LockKeyholeOpen } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { SimulatedTag } from '@/components/layout/SimulatedTag'
 import { Button } from '@/components/ui/button'
+import { tr } from '@/i18n/localised'
 import { Panel } from '../../hub/components/Panel'
 import { StatusPill, type Tone } from '../../hub/components/StatusPill'
 import { qDateTime } from '../../hub/utils/format'
+import { userLabel } from '../utils/status'
 
 const LABEL: Record<string, { label: string; tone: Tone }> = {
   active: { label: 'Active', tone: 'good' },
@@ -30,31 +33,39 @@ export function AccountStatusPanel({
   lockedBy: string | null
   onToggle: () => void
 }) {
+  const { t, i18n } = useTranslation('mgmt')
   const state = LABEL[status] ?? { label: status, tone: 'neutral' as const }
   const locked = status === 'locked'
   return (
     <Panel
-      title="Account status"
-      description="Separate from programme approval, certificate validity and licence status."
-      action={<SimulatedTag label="Lock is simulated" className="whitespace-nowrap" />}
+      title={t('users.status.title')}
+      description={t('users.status.description')}
+      action={<SimulatedTag label={t('users.status.simulated')} className="whitespace-nowrap" />}
     >
       <div className="grid gap-3 text-sm">
         <p className="flex items-center gap-2">
-          <StatusPill tone={state.tone}>{state.label}</StatusPill>
+          <StatusPill tone={state.tone}>
+            {userLabel('accountStatus', status, state.label)}
+          </StatusPill>
           <span className="text-muted-foreground">
             {status === 'active'
-              ? 'The learner can sign in.'
+              ? t('users.status.activeNote')
               : locked
-                ? 'Sign-in is blocked. History, results and credentials are kept.'
-                : 'The account is disabled. Reactivate it from the page header.'}
+                ? t('users.status.lockedNote')
+                : t('users.status.disabledNote')}
           </span>
         </p>
         {locked ? (
           <p className="rounded-lg bg-sand px-3 py-2 text-ink-soft">
-            <span className="font-medium">Reason:</span> {lockReason ?? 'Not recorded'}
+            <span className="font-medium">{t('users.status.reason')}</span>{' '}
+            {tr(lockReason, i18n.language) ?? t('status.notRecorded', { ns: 'common' })}
             <span className="block text-xs text-muted-foreground">
-              Locked {qDateTime(lockedAt)}
-              {lockedBy ? ` by ${lockedBy}` : ''}
+              {lockedBy
+                ? t('users.status.lockedAtBy', {
+                    date: qDateTime(lockedAt),
+                    name: tr(lockedBy, i18n.language),
+                  })
+                : t('users.status.lockedAt', { date: qDateTime(lockedAt) })}
             </span>
           </p>
         ) : null}
@@ -62,7 +73,7 @@ export function AccountStatusPanel({
           <div>
             <Button variant={locked ? 'default' : 'outline'} onClick={onToggle}>
               {locked ? <LockKeyholeOpen /> : <LockKeyhole />}
-              {locked ? 'Unlock account' : 'Lock account'}
+              {locked ? t('users.status.unlock') : t('users.status.lock')}
             </Button>
           </div>
         ) : null}

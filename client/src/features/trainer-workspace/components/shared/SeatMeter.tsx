@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 
 /** Booked seats against capacity, with the count in text (status is never colour alone). */
@@ -14,6 +15,7 @@ export function SeatMeter({
   className?: string
   tone?: 'teal' | 'white'
 }) {
+  const { t } = useTranslation('trainer')
   const share = Math.min(100, Math.round((confirmed / Math.max(1, capacity)) * 100))
   return (
     <div className={cn('grid gap-1.5', className)}>
@@ -23,10 +25,8 @@ export function SeatMeter({
           tone === 'white' ? 'text-white/80' : 'text-muted-foreground',
         )}
       >
-        <span>
-          {confirmed} of {capacity} booked
-        </span>
-        {waitlisted > 0 ? <span>{waitlisted} waitlisted</span> : null}
+        <span>{t('shared.booked', { confirmed, capacity })}</span>
+        {waitlisted > 0 ? <span>{t('shared.waitlisted', { count: waitlisted })}</span> : null}
       </div>
       <div
         className={cn(

@@ -1,6 +1,7 @@
 import { MARKING_QUEUE_FILTERS } from '@shared/schemas/assignment-marking'
 import { Search } from 'lucide-react'
 import { motion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -14,13 +15,6 @@ import { cn } from '@/lib/utils'
 
 export type QueueStatus = (typeof MARKING_QUEUE_FILTERS)[number]
 
-const LABEL: Record<QueueStatus, string> = {
-  open: 'To mark',
-  returned: 'Returned',
-  approved: 'Approved',
-  all: 'All',
-}
-
 interface QueueFiltersProps {
   status: QueueStatus
   counts: Record<QueueStatus, number> | undefined
@@ -33,11 +27,12 @@ interface QueueFiltersProps {
 
 /** Status tabs with counts, a programme filter and a learner search. */
 export function QueueFilters(props: QueueFiltersProps) {
+  const { t } = useTranslation('review')
   return (
     <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
       <div
         role="tablist"
-        aria-label="Submission status"
+        aria-label={t('filters.tablistLabel')}
         className="flex w-full gap-1 overflow-x-auto rounded-full bg-sand-deep p-1 lg:w-fit"
       >
         {MARKING_QUEUE_FILTERS.map((key) => {
@@ -62,7 +57,7 @@ export function QueueFilters(props: QueueFiltersProps) {
                 />
               ) : null}
               <span className="relative">
-                {LABEL[key]}
+                {t(`filters.tabs.${key}`)}
                 {props.counts ? (
                   <span
                     className={cn(
@@ -80,7 +75,7 @@ export function QueueFilters(props: QueueFiltersProps) {
       </div>
       <div className="grid gap-3 sm:grid-cols-[180px_minmax(0,260px)]">
         <div className="grid gap-1.5">
-          <Label htmlFor="queue-programme">Programme</Label>
+          <Label htmlFor="queue-programme">{t('filters.programme')}</Label>
           <Select
             value={props.programme}
             onValueChange={(v) => props.onProgramme(v as 'all' | 'A' | 'B')}
@@ -89,14 +84,14 @@ export function QueueFilters(props: QueueFiltersProps) {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All programmes</SelectItem>
-              <SelectItem value="A">Program A</SelectItem>
-              <SelectItem value="B">Program B</SelectItem>
+              <SelectItem value="all">{t('filters.allProgrammes')}</SelectItem>
+              <SelectItem value="A">{t('filters.programA')}</SelectItem>
+              <SelectItem value="B">{t('filters.programB')}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div className="grid gap-1.5">
-          <Label htmlFor="queue-search">Search learners</Label>
+          <Label htmlFor="queue-search">{t('filters.searchLabel')}</Label>
           <div className="relative">
             <Search
               aria-hidden
@@ -106,7 +101,7 @@ export function QueueFilters(props: QueueFiltersProps) {
               id="queue-search"
               value={props.search}
               onChange={(event) => props.onSearch(event.target.value)}
-              placeholder="Learner ID or name"
+              placeholder={t('filters.searchPlaceholder')}
               className="bg-white ps-9"
             />
           </div>

@@ -28,16 +28,21 @@ export function RubricBreakdown({ rubric, breakdown }: RubricBreakdownProps) {
                 <span className="font-medium text-ink">{value}</span>/{item.max}
               </dd>
             </div>
-            <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-teal-mist">
+            {/* In-view on the track, not the bar: a zero-width bar never registers in RTL. */}
+            <motion.div
+              aria-hidden
+              className="h-1.5 overflow-hidden rounded-full bg-teal-mist"
+              initial={reduce ? false : 'hidden'}
+              whileInView="shown"
+              viewport={{ once: true }}
+            >
               <motion.div
-                initial={reduce ? false : { scaleX: 0 }}
-                whileInView={{ scaleX: value / item.max }}
-                viewport={{ once: true }}
+                variants={{ hidden: { scaleX: 0 }, shown: { scaleX: value / item.max } }}
                 transition={{ duration: 0.7, delay: i * 0.08, ease: easeOut }}
                 style={reduce ? { transform: `scaleX(${value / item.max})` } : undefined}
                 className="h-full origin-left rounded-full bg-teal rtl:origin-right"
               />
-            </div>
+            </motion.div>
           </div>
         )
       })}

@@ -1,21 +1,26 @@
 import { RadioGroup as RadioGroupPrimitive } from 'radix-ui'
 import * as React from 'react'
 
+import { useDirection } from '@/i18n/useDirection'
 import { cn } from '@/lib/utils'
 
 /**
  * A filter or mode switch that looks like the tab list but has no tab panels: one choice from
  * a few options (programme filter, sign-in mode, question variant). Tabs without panels leave
  * `aria-controls` pointing at nothing, so this is a radio group (arrow keys move and select,
- * Tab leaves the group), styled exactly like `TabsList` / `TabsTrigger`.
+ * Tab leaves the group), styled exactly like `TabsList` / `TabsTrigger`. It follows the
+ * language's direction (arrow keys and order mirror in Arabic) unless `dir` is passed.
  */
 const SegmentedControl = React.forwardRef<
   React.ComponentRef<typeof RadioGroupPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Root>
->(({ className, ...props }, ref) => (
+>(({ className, dir, ...props }, ref) => {
+  const direction = useDirection()
+  return (
   <RadioGroupPrimitive.Root
     ref={ref}
     data-slot="segmented-control"
+    dir={dir ?? direction}
     orientation="horizontal"
     className={cn(
       'inline-flex h-10 w-fit items-center justify-center rounded-md bg-muted p-1 text-muted-foreground',
@@ -23,7 +28,8 @@ const SegmentedControl = React.forwardRef<
     )}
     {...props}
   />
-))
+  )
+})
 SegmentedControl.displayName = 'SegmentedControl'
 
 const SegmentedControlItem = React.forwardRef<

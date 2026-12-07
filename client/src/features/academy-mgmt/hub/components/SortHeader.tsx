@@ -1,9 +1,13 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 import { TableHead } from '@/components/ui/table'
+import { activeLocale } from '@/lib/format/qatar-time'
 
 export type SortState<K extends string> = { key: K; direction: 'asc' | 'desc' }
 
-/** A column header that toggles the client-side sort; aria-sort keeps it accessible. */
+/**
+ * A column header that toggles the client-side sort; aria-sort keeps it accessible. `label` is
+ * shown as given, so callers pass it already translated.
+ */
 export function SortHeader<K extends string>({
   label,
   column,
@@ -38,7 +42,10 @@ export function SortHeader<K extends string>({
   )
 }
 
-/** Sorts rows by a key: numbers numerically, everything else with a natural string compare. */
+/**
+ * Sorts rows by a key: numbers numerically, everything else with a natural string compare in the
+ * active locale (English order is unchanged).
+ */
 export function sortRows<T, K extends keyof T & string>(
   rows: readonly T[],
   sort: SortState<K>,
@@ -51,6 +58,6 @@ export function sortRows<T, K extends keyof T & string>(
     if (x === null || x === undefined) return -1 * factor
     if (y === null || y === undefined) return 1 * factor
     if (typeof x === 'number' && typeof y === 'number') return (x - y) * factor
-    return String(x).localeCompare(String(y), 'en-GB', { numeric: true }) * factor
+    return String(x).localeCompare(String(y), activeLocale(), { numeric: true }) * factor
   })
 }

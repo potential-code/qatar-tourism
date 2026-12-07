@@ -2,6 +2,7 @@ import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { easeOut } from '@/components/motion/variants'
+import { tr } from '@/i18n/localised'
 import type { AttemptView } from '../types'
 import { scoreBand } from '../utils/labels'
 
@@ -34,9 +35,9 @@ export function ScoreReveal({ attempt }: { attempt: AttemptView }) {
   }, [attempt.totalPercent, progress, reduce])
 
   const lines = [
-    { label: t('roleplay.score.strength'), text: attempt.strength },
-    { label: t('roleplay.score.improve'), text: attempt.improve },
-    { label: t('roleplay.score.retry'), text: attempt.retry },
+    { label: t('roleplay.score.strength'), text: tr(attempt.strength, i18n.language) },
+    { label: t('roleplay.score.improve'), text: tr(attempt.improve, i18n.language) },
+    { label: t('roleplay.score.retry'), text: tr(attempt.retry, i18n.language) },
   ]
 
   return (

@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { PhotoPanel } from '@/components/brand'
 import { CornerPattern } from '@/components/brand/CornerPattern'
+import { tr } from '@/i18n/localised'
 import { cn } from '@/lib/utils'
 import { Breadcrumbs, type Crumb } from './Breadcrumbs'
 import { PORTAL_IMAGES, type PortalImage } from './portal-images'
@@ -16,7 +18,10 @@ interface PageHeaderProps {
   className?: string
 }
 
-/** Page title block: breadcrumbs (2+ levels deep), display title, one-line description, actions. */
+/**
+ * Page title block: breadcrumbs (2+ levels deep), display title, one-line description, actions.
+ * A plain-string title or description goes through `tr()`, so seed titles show in Arabic.
+ */
 export function PageHeader({
   title,
   description,
@@ -25,6 +30,8 @@ export function PageHeader({
   image,
   className,
 }: PageHeaderProps) {
+  const { i18n } = useTranslation()
+  const local = (node: ReactNode) => (typeof node === 'string' ? tr(node, i18n.language) : node)
   const photo = Boolean(image)
   const content = (
     <div
@@ -40,11 +47,11 @@ export function PageHeader({
             photo ? 'text-white md:text-5xl' : 'text-ink',
           )}
         >
-          {title}
+          {local(title)}
         </h1>
         {description ? (
           <p className={cn('max-w-[70ch]', photo ? 'text-white/85' : 'text-muted-foreground')}>
-            {description}
+            {local(description)}
           </p>
         ) : null}
       </div>

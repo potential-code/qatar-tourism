@@ -17,6 +17,7 @@ import {
   UsersRound,
 } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 import { CountUp } from '@/components/motion/CountUp'
 import { Stagger, StaggerItem } from '@/components/motion/Reveal'
 import { cardHover } from '@/components/motion/variants'
@@ -40,137 +41,124 @@ type Counts = {
   credentials: number
 }
 
+type AreaKey =
+  | 'users'
+  | 'trainers'
+  | 'programmes'
+  | 'paths'
+  | 'courses'
+  | 'sessions'
+  | 'assessments'
+  | 'roles'
+  | 'integrations'
+  | 'content'
+  | 'approvals'
+  | 'certificates'
+  | 'audit'
+
 type Area = {
   to: string
-  title: string
-  description: string
+  /** `mgmt:hub.areas.<key>` holds the title, description and counted unit. */
+  key: AreaKey
   icon: LucideIcon
   metric: (c: Counts, extra: { roles: number; integrations: number; demo: number }) => number
-  unit: string
   featured?: boolean
 }
 
 const AREAS: Area[] = [
   {
     to: '/admin/manage/users',
-    title: 'User management',
-    description:
-      'Add fictional learners, invite through the demo log, enrol, suspend and review timelines.',
+    key: 'users',
     icon: UsersRound,
     metric: (c) => c.learners,
-    unit: 'learners',
     featured: true,
   },
   {
     to: '/admin/manage/trainers',
-    title: 'Trainer management',
-    description: 'Profiles, expertise, languages and the programmes each trainer is approved for.',
+    key: 'trainers',
     icon: GraduationCap,
     metric: (c) => c.trainers,
-    unit: 'trainers',
   },
   {
     to: '/admin/manage/programmes',
-    title: 'Programme management',
-    description: 'Draft, publish and archive, with certification enforced off for Program B.',
+    key: 'programmes',
     icon: BookOpenText,
     metric: (c) => c.programmes,
-    unit: 'programmes',
   },
   {
     to: '/admin/manage/paths',
-    title: 'Learning path management',
-    description: 'Multiple paths per programme, assignment rules by profile, preview and versions.',
+    key: 'paths',
     icon: Route,
     metric: (c) => c.paths,
-    unit: 'paths',
     featured: true,
   },
   {
     to: '/admin/manage/courses',
-    title: 'Course and content management',
-    description: 'Video and transcript, resources, package type and version, completion mapping.',
+    key: 'courses',
     icon: BookOpenText,
     metric: (c) => c.courses,
-    unit: 'courses',
   },
   {
     to: '/admin/manage/sessions',
-    title: 'Session management',
-    description: 'Every session with capacity, bookings, attendance and reschedule history.',
+    key: 'sessions',
     icon: CalendarRange,
     metric: (c) => c.sessions,
-    unit: 'sessions',
   },
   {
     to: '/admin/manage/assessments',
-    title: 'Assessment and rubric management',
-    description: 'Versions, pass marks, the question bank and the scoring rubrics.',
+    key: 'assessments',
     icon: ClipboardCheck,
     metric: (c) => c.assessments,
-    unit: 'assessments',
   },
   {
     to: '/admin/manage/roles',
-    title: 'Roles and permissions',
-    description: 'The permission matrix for learners, trainers and administrators.',
+    key: 'roles',
     icon: ShieldCheck,
     metric: (_c, e) => e.roles,
-    unit: 'roles',
   },
   {
     to: '/admin/manage/integrations',
-    title: 'Integrations and Security',
-    description: 'SSO, API access, content hosting, data residency and CRM, all illustrative.',
+    key: 'integrations',
     icon: Plug,
     metric: (_c, e) => e.integrations,
-    unit: 'adapters',
   },
   {
     to: '/admin/manage/content',
-    title: 'Content Library',
-    description: 'English and Arabic SCORM and xAPI packages with previews and tracking tests.',
+    key: 'content',
     icon: FolderLock,
     metric: (c) => c.contentPackages,
-    unit: 'packages',
   },
   {
     to: '/admin/manage/approvals',
-    title: 'Enrolments and Approvals',
-    description: 'Review requests, manage waitlists and seat offers, lock or unlock accounts.',
+    key: 'approvals',
     icon: Inbox,
     metric: (c) => c.pendingApprovals,
-    unit: 'pending approvals',
   },
   {
     to: '/admin/manage/certificates',
-    title: 'Certificates and CPD',
-    description: 'Credential rules, renewals, issued credentials and external CPD reviews.',
+    key: 'certificates',
     icon: Award,
     metric: (c) => c.credentials,
-    unit: 'credentials',
   },
   {
     to: '/admin/manage/audit',
-    title: 'Audit and demo reset',
-    description:
-      'Every permission, marking, session, export and certificate event. Reset the demo.',
+    key: 'audit',
     icon: ScrollText,
     metric: (c) => c.auditEvents,
-    unit: 'audit events',
   },
 ]
 
 export function HubOverview() {
   const query = useQuery(hubOverviewQuery())
   const reduce = useReducedMotion()
+  const { t } = useTranslation('mgmt')
 
   return (
     <ManagePage
-      title="Academy Management"
+      title={t('hub.title')}
       hub
-      crumbs={[{ label: 'Academy Management' }]}
-      description="Run the Academy: people, programmes, paths, content, sessions and governance, all in one place."
+      crumbs={[{ label: t('hub.title') }]}
+      description={t('hub.description')}
     >
       {query.isPending ? (
         <CardsSkeleton count={13} className="grid gap-5 xl:grid-cols-4 lg:grid-cols-3" />
@@ -218,7 +206,7 @@ export function HubOverview() {
                       <ArrowUpRight
                         aria-hidden
                         className={cn(
-                          'size-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5',
+                          'size-5 transition-transform duration-300 rtl:-scale-x-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:group-hover:-translate-x-0.5',
                           area.featured ? 'text-white/70' : 'text-teal/50 group-hover:text-teal',
                         )}
                       />
@@ -230,7 +218,7 @@ export function HubOverview() {
                           area.featured ? 'text-white' : 'text-ink',
                         )}
                       >
-                        {area.title}
+                        {t(`hub.areas.${area.key}.title`)}
                       </h2>
                       <p
                         className={cn(
@@ -238,7 +226,7 @@ export function HubOverview() {
                           area.featured ? 'text-white/75' : 'text-muted-foreground',
                         )}
                       >
-                        {area.description}
+                        {t(`hub.areas.${area.key}.description`)}
                       </p>
                     </div>
                     <p className="mt-auto flex items-baseline gap-2">
@@ -251,7 +239,7 @@ export function HubOverview() {
                           area.featured ? 'text-white/70' : 'text-muted-foreground',
                         )}
                       >
-                        {area.unit}
+                        {t(`hub.areas.${area.key}.unit`, { count: value })}
                       </span>
                     </p>
                   </motion.article>

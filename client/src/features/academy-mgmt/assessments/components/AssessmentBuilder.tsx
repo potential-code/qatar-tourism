@@ -1,12 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
 import { Rocket } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { DemoSettingsNote } from '@/components/layout'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { SegmentedControl, SegmentedControlItem } from '@/components/ui/segmented-control'
 import { Switch } from '@/components/ui/switch'
+import { tr } from '@/i18n/localised'
 import { ApiError } from '@/lib/api-error'
 import { Field } from '../../hub/components/Field'
 import { OptionSelect } from '../../hub/components/OptionSelect'
@@ -20,18 +22,13 @@ import {
   rulesQuery,
   usePublishRule,
 } from '../queries/assessments.queries'
-import {
-  FEEDBACK_LABELS,
-  KIND_LABELS,
-  POLICY_LABELS,
-  PREREQUISITES,
-  toOptions,
-} from '../utils/labels'
+import { toOptions, useAssessLabels } from '../utils/labels'
 import { type Availability, DrawGrid } from './DrawGrid'
 import { RulePreview } from './RulePreview'
 
 /** Assessment Builder: the rule for each programme and assessment, with preview and versioned publishing. */
 export function AssessmentBuilder() {
+  const { t } = useTranslation('integrations')
   const query = useQuery(rulesQuery())
   const [programme, setProgramme] = useState<'A' | 'B'>('A')
   const [kind, setKind] = useState<'pre' | 'post'>('post')
@@ -44,20 +41,24 @@ export function AssessmentBuilder() {
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center gap-4">
         <SegmentedControl
-          aria-label="Programme"
+          aria-label={t('assess.builder.programmeAria')}
           value={programme}
           onValueChange={(v) => v && setProgramme(v as 'A' | 'B')}
         >
-          <SegmentedControlItem value="A">Program A</SegmentedControlItem>
-          <SegmentedControlItem value="B">Program B</SegmentedControlItem>
+          <SegmentedControlItem value="A">{t('assess.labels.programA')}</SegmentedControlItem>
+          <SegmentedControlItem value="B">{t('assess.labels.programB')}</SegmentedControlItem>
         </SegmentedControl>
         <SegmentedControl
-          aria-label="Assessment"
+          aria-label={t('assess.builder.assessmentAria')}
           value={kind}
           onValueChange={(v) => v && setKind(v as 'pre' | 'post')}
         >
-          <SegmentedControlItem value="pre">Pre</SegmentedControlItem>
-          <SegmentedControlItem value="post">Post</SegmentedControlItem>
+          <SegmentedControlItem value="pre">
+            {t('assess.labels.kindShort.pre')}
+          </SegmentedControlItem>
+          <SegmentedControlItem value="post">
+            {t('assess.labels.kindShort.post')}
+          </SegmentedControlItem>
         </SegmentedControl>
         <DemoSettingsNote />
       </div>
@@ -68,13 +69,16 @@ export function AssessmentBuilder() {
           available={query.data.questionsAvailable as Availability}
         />
       ) : (
-        <p className="text-sm text-muted-foreground">No rule is published for this assessment.</p>
+        <p className="text-sm text-muted-foreground">{t('assess.builder.noRule')}</p>
       )}
     </div>
   )
 }
 
 function RuleForm({ item, available }: { item: RuleItem; available: Availability }) {
+  const { t, i18n } = useTranslation('integrations')
+  const L = useAssessLabels()
+  const kindLabel = L.kind[item.kind]
   const publish = usePublishRule()
   const [config, setConfig] = useState<RuleConfig>(item.config)
   const [confirming, setConfirming] = useState(false)
@@ -88,13 +92,18 @@ function RuleForm({ item, available }: { item: RuleItem; available: Availability
       { config, reason },
       {
         onSuccess: (saved) => {
-          toast.success(`${KIND_LABELS[item.kind]} rule version ${saved.version} published`, {
-            description: 'New attempts follow it. Attempts already taken keep their snapshot.',
-          })
+          toast.success(
+            t('assess.builder.toastPublished', { kind: kindLabel, version: saved.version }),
+            { description: t('assess.builder.toastPublishedDescription') },
+          )
           setConfirming(false)
         },
         onError: (e) => {
-          toast.error(e instanceof ApiError ? e.message : 'The rule could not be published')
+          toast.error(
+            e instanceof ApiError
+              ? tr(e.message, i18n.language)
+              : t('assess.builder.publishFailed'),
+          )
           setConfirming(false)
         },
       },
@@ -103,9 +112,14 @@ function RuleForm({ item, available }: { item: RuleItem; available: Availability
   return (
     <div className="grid gap-5">
       <Panel
-        title={`${KIND_LABELS[item.kind]}, Program ${item.programme}`}
-        description={`Published version ${item.version}. Publishing creates version ${item.version + 1}.`}
-        action={<StatusPill tone="good">Version {item.version} live</StatusPill>}
+        title={t('assess.builder.panelTitle', { kind: kindLabel, programme: item.programme })}
+        description={t('assess.builder.panelDescription', {
+          version: item.version,
+          next: item.version + 1,
+        })}
+        action={
+          <StatusPill tone="good">{t('assess.builder.live', { version: item.version })}</StatusPill>
+        }
       >
         <div className="grid gap-6">
           <DrawGrid
@@ -116,10 +130,8 @@ function RuleForm({ item, available }: { item: RuleItem; available: Availability
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Field
               id="b-pass"
-              label="Pass percentage"
-              hint={
-                isPre ? 'The pre-assessment has no pass gate.' : 'Leave empty for no pass gate.'
-              }
+              label={t('assess.builder.passPercent')}
+              hint={isPre ? t('assess.builder.passHintPre') : t('assess.builder.passHint')}
             >
               <Input
                 id="b-pass"
@@ -132,7 +144,7 @@ function RuleForm({ item, available }: { item: RuleItem; available: Availability
                 className="w-28"
               />
             </Field>
-            <Field id="b-attempts" label="Attempt limit">
+            <Field id="b-attempts" label={t('assess.builder.attemptLimit')}>
               <Input
                 id="b-attempts"
                 type="number"
@@ -143,7 +155,11 @@ function RuleForm({ item, available }: { item: RuleItem; available: Availability
                 className="w-28"
               />
             </Field>
-            <Field id="b-time" label="Time limit (minutes)" hint="Leave empty for no time limit.">
+            <Field
+              id="b-time"
+              label={t('assess.builder.timeLimit')}
+              hint={t('assess.builder.timeHint')}
+            >
               <Input
                 id="b-time"
                 type="number"
@@ -154,22 +170,22 @@ function RuleForm({ item, available }: { item: RuleItem; available: Availability
                 className="w-28"
               />
             </Field>
-            <Field id="b-feedback" label="Feedback release">
+            <Field id="b-feedback" label={t('assess.builder.feedbackRelease')}>
               <OptionSelect
                 id="b-feedback"
                 value={config.feedbackRelease}
                 onChange={(v) =>
                   v && patch({ feedbackRelease: v as RuleConfig['feedbackRelease'] })
                 }
-                options={toOptions(FEEDBACK_LABELS)}
+                options={toOptions(L.feedback)}
               />
             </Field>
-            <Field id="b-policy" label="Score policy">
+            <Field id="b-policy" label={t('assess.builder.scorePolicy')}>
               <OptionSelect
                 id="b-policy"
                 value={config.scorePolicy}
                 onChange={(v) => v && patch({ scorePolicy: v as RuleConfig['scorePolicy'] })}
-                options={toOptions(POLICY_LABELS)}
+                options={toOptions(L.policy)}
               />
             </Field>
             <div className="grid content-start gap-3">
@@ -180,7 +196,7 @@ function RuleForm({ item, available }: { item: RuleItem; available: Availability
                   onCheckedChange={(v) => patch({ randomiseQuestions: v })}
                 />
                 <label htmlFor="b-rq" className="text-sm">
-                  Random question selection and order
+                  {t('assess.builder.randomQuestions')}
                 </label>
               </div>
               <div className="flex items-center gap-2">
@@ -190,29 +206,28 @@ function RuleForm({ item, available }: { item: RuleItem; available: Availability
                   onCheckedChange={(v) => patch({ randomiseOptions: v })}
                 />
                 <label htmlFor="b-ro" className="text-sm">
-                  Random option order
+                  {t('assess.builder.randomOptions')}
                 </label>
               </div>
             </div>
           </div>
           <div className="rounded-lg bg-muted/60 p-4 text-sm">
-            <p className="font-medium text-ink">Prerequisites</p>
-            <p className="mt-1 text-ink/80">{PREREQUISITES[`${item.programme}:${item.kind}`]}</p>
+            <p className="font-medium text-ink">{t('assess.builder.prerequisites')}</p>
+            <p className="mt-1 text-ink/80">{L.prerequisite(`${item.programme}:${item.kind}`)}</p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Prerequisites come from the programme gates and learning path rules, so they are shown
-              here and changed in Learning path management.
+              {t('assess.builder.prerequisitesNote')}
               {item.programme === 'A' && item.kind === 'post'
-                ? ' The Program A certificate gate currently checks the 80% demo threshold.'
+                ? t('assess.builder.prerequisitesA80')
                 : ''}
             </p>
           </div>
         </div>
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
           <p className="text-sm text-muted-foreground">
-            {total} questions per attempt. Existing attempts are not affected.
+            {t('assess.builder.perAttempt', { count: total })}
           </p>
           <Button onClick={() => setConfirming(true)} disabled={publish.isPending || total === 0}>
-            <Rocket /> Publish version {item.version + 1}
+            <Rocket /> {t('assess.builder.publishVersion', { version: item.version + 1 })}
           </Button>
         </div>
       </Panel>
@@ -220,9 +235,9 @@ function RuleForm({ item, available }: { item: RuleItem; available: Availability
       <ReasonDialog
         open={confirming}
         onOpenChange={setConfirming}
-        title={`Publish ${KIND_LABELS[item.kind]} rule version ${item.version + 1}`}
-        description="New attempts follow this rule at once. Learners keep the attempts, snapshots and results they already have."
-        confirmLabel="Publish version"
+        title={t('assess.builder.confirmTitle', { kind: kindLabel, version: item.version + 1 })}
+        description={t('assess.builder.confirmDescription')}
+        confirmLabel={t('assess.builder.confirmLabel')}
         pending={publish.isPending}
         onConfirm={submit}
       />

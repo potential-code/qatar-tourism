@@ -1,6 +1,7 @@
 import type { RuleCondition, RuleField, RuleGroup, RuleOperator } from '@shared/content/paths'
 import { Plus, Trash2 } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 import { easeOut } from '@/components/motion'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -15,10 +16,12 @@ import { cn } from '@/lib/utils'
 import {
   asList,
   blankCondition,
+  fieldLabel,
   fieldMeta,
   isGroup,
-  OPERATOR_LABELS,
+  operatorLabel,
   RULE_FIELDS,
+  valueLabel,
 } from '../utils/rules'
 
 type Node = RuleCondition | RuleGroup
@@ -38,6 +41,7 @@ export function ConditionsEditor({
   depth?: number
   idPrefix?: string
 }) {
+  const { t } = useTranslation('integrations')
   const reduce = useReducedMotion()
   const set = (index: number, node: Node) =>
     onChange({ ...group, conditions: group.conditions.map((n, i) => (i === index ? node : n)) })
@@ -53,8 +57,8 @@ export function ConditionsEditor({
     >
       <div className="flex items-center justify-between gap-2">
         <fieldset className="flex items-center gap-2">
-          <legend className="sr-only">Combine conditions with</legend>
-          <span className="text-xs text-muted-foreground">Match</span>
+          <legend className="sr-only">{t('paths.conditions.combineWith')}</legend>
+          <span className="text-xs text-muted-foreground">{t('paths.conditions.match')}</span>
           <div className="inline-flex rounded-full border bg-card p-0.5">
             {(['AND', 'OR'] as const).map((op) => (
               <button
@@ -67,7 +71,7 @@ export function ConditionsEditor({
                   group.op === op ? 'bg-teal text-white' : 'text-ink/70 hover:text-teal',
                 )}
               >
-                {op === 'AND' ? 'All (AND)' : 'Any (OR)'}
+                {op === 'AND' ? t('paths.conditions.all') : t('paths.conditions.any')}
               </button>
             ))}
           </div>
@@ -89,7 +93,7 @@ export function ConditionsEditor({
             >
               {index > 0 ? (
                 <span className="ps-1 text-[11px] font-semibold tracking-wide text-teal-deep">
-                  {group.op}
+                  {operatorLabel(group.op)}
                 </span>
               ) : null}
               {isGroup(node) ? (
@@ -105,7 +109,7 @@ export function ConditionsEditor({
                     size="icon-sm"
                     variant="ghost"
                     onClick={() => remove(index)}
-                    aria-label="Remove group"
+                    aria-label={t('paths.conditions.removeGroup')}
                   >
                     <Trash2 aria-hidden />
                   </Button>
@@ -132,7 +136,7 @@ export function ConditionsEditor({
             onChange({ ...group, conditions: [...group.conditions, blankCondition()] })
           }
         >
-          <Plus aria-hidden /> Condition
+          <Plus aria-hidden /> {t('paths.conditions.condition')}
         </Button>
         {depth === 0 ? (
           <Button
@@ -149,7 +153,7 @@ export function ConditionsEditor({
               })
             }
           >
-            <Plus aria-hidden /> Nested group
+            <Plus aria-hidden /> {t('paths.conditions.nestedGroup')}
           </Button>
         ) : null}
       </div>
@@ -168,6 +172,7 @@ function ConditionRow({
   onChange: (next: RuleCondition) => void
   onRemove: () => void
 }) {
+  const { t } = useTranslation('integrations')
   const meta = fieldMeta(condition.field)
   const values = asList(condition.value)
   const multiValue = condition.operator === 'in' || condition.operator === 'includes_any'
@@ -195,25 +200,25 @@ function ConditionRow({
     <div className="grid gap-2 rounded-lg border bg-card p-2.5">
       <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] items-center gap-2">
         <Select value={condition.field} onValueChange={(v) => changeField(v as RuleField)}>
-          <SelectTrigger aria-label="Profile field" className="w-full">
+          <SelectTrigger aria-label={t('paths.conditions.profileField')} className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {RULE_FIELDS.map((f) => (
               <SelectItem key={f.field} value={f.field}>
-                {f.label}
+                {fieldLabel(f.field)}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
         <Select value={condition.operator} onValueChange={(v) => changeOperator(v as RuleOperator)}>
-          <SelectTrigger aria-label="Operator" className="w-full">
+          <SelectTrigger aria-label={t('paths.conditions.operator')} className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {meta.operators.map((op) => (
               <SelectItem key={op} value={op}>
-                {OPERATOR_LABELS[op]}
+                {operatorLabel(op)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -223,7 +228,7 @@ function ConditionRow({
           size="icon-sm"
           variant="ghost"
           onClick={onRemove}
-          aria-label="Remove condition"
+          aria-label={t('paths.conditions.removeCondition')}
         >
           <Trash2 aria-hidden />
         </Button>
@@ -234,13 +239,13 @@ function ConditionRow({
             value={values[0] ?? ''}
             onValueChange={(v) => onChange({ ...condition, value: v })}
           >
-            <SelectTrigger aria-label="Value" className="w-full">
-              <SelectValue placeholder="Choose" />
+            <SelectTrigger aria-label={t('paths.conditions.value')} className="w-full">
+              <SelectValue placeholder={t('paths.conditions.choose')} />
             </SelectTrigger>
             <SelectContent>
               {meta.options.map((o) => (
                 <SelectItem key={o.value} value={o.value}>
-                  {o.label}
+                  {valueLabel(condition.field, o.value)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -248,10 +253,12 @@ function ConditionRow({
         ) : !meta.options ? (
           <Input
             id={`${id}-value`}
-            aria-label="Value"
+            aria-label={t('paths.conditions.value')}
             value={values.join(', ')}
             placeholder={
-              condition.field === 'jobTitle' ? 'e.g. driver' : 'e.g. Demo Pearl Hospitality'
+              condition.field === 'jobTitle'
+                ? t('paths.conditions.jobTitlePlaceholder')
+                : t('paths.conditions.organisationPlaceholder')
             }
             onChange={(e) => {
               const parts = e.target.value.split(',').map((s) => s.trimStart())
@@ -260,13 +267,17 @@ function ConditionRow({
           />
         ) : (
           <span className="text-xs text-muted-foreground">
-            {values.length ? `${values.length} selected` : 'Pick at least one below'}
+            {values.length
+              ? t('paths.conditions.selected', { count: values.length })
+              : t('paths.conditions.pickOne')}
           </span>
         )}
       </div>
       {meta.options && multiValue ? (
         <fieldset className="flex flex-wrap gap-1.5">
-          <legend className="sr-only">{meta.label} values</legend>
+          <legend className="sr-only">
+            {t('paths.conditions.valuesLegend', { field: fieldLabel(condition.field) })}
+          </legend>
           {meta.options.map((o) => {
             const on = values.includes(o.value)
             return (
@@ -282,7 +293,7 @@ function ConditionRow({
                     : 'bg-card text-ink/70 hover:border-teal/40',
                 )}
               >
-                {o.label}
+                {valueLabel(condition.field, o.value)}
               </button>
             )
           })}

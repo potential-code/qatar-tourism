@@ -1,6 +1,7 @@
 import { EXPORT_BLOCKED_MESSAGE } from '@shared/permissions'
 import { Download, ShieldAlert } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { ApiError } from '@/lib/api-error'
@@ -11,6 +12,8 @@ import { useSessionExport } from '../../queries/exports.queries'
  * shown on purpose so the demo can prove the service blocks it and records the attempt.
  */
 export function ExportActions({ sessionId }: { sessionId: string }) {
+  const { t, i18n } = useTranslation('trainer')
+  const ar = i18n.language === 'ar'
   const exporter = useSessionExport()
   const [blocked, setBlocked] = useState<string | null>(null)
 
@@ -18,11 +21,11 @@ export function ExportActions({ sessionId }: { sessionId: string }) {
     setBlocked(null)
     try {
       const { rows, name } = await exporter.mutateAsync({ sessionId, kind })
-      toast.success(`Exported ${rows} rows to ${name}. The export was recorded in the audit log.`)
+      toast.success(t('attendance.exportDone', { rows, name }))
     } catch (err) {
       if (err instanceof ApiError && err.status === 403)
-        setBlocked(err.message || EXPORT_BLOCKED_MESSAGE)
-      else toast.error(err instanceof ApiError ? err.message : 'The export failed. Try again.')
+        setBlocked(ar ? t('attendance.exportBlocked') : err.message || EXPORT_BLOCKED_MESSAGE)
+      else toast.error(err instanceof ApiError && !ar ? err.message : t('attendance.exportFailed'))
     }
   }
 
@@ -35,7 +38,7 @@ export function ExportActions({ sessionId }: { sessionId: string }) {
           onClick={() => run('marks')}
           disabled={exporter.isPending}
         >
-          <Download aria-hidden /> Export marks (learner ID and score)
+          <Download aria-hidden /> {t('attendance.exportMarks')}
         </Button>
         <Button
           variant="ghost"
@@ -43,7 +46,7 @@ export function ExportActions({ sessionId }: { sessionId: string }) {
           onClick={() => run('personal')}
           disabled={exporter.isPending}
         >
-          <Download aria-hidden /> Export personal data
+          <Download aria-hidden /> {t('attendance.exportPersonal')}
         </Button>
       </div>
       {blocked ? (
@@ -55,7 +58,7 @@ export function ExportActions({ sessionId }: { sessionId: string }) {
           <span>
             {blocked}
             <span className="block text-xs text-destructive/80">
-              This attempt was recorded in the audit log as denied.
+              {t('attendance.deniedLogged')}
             </span>
           </span>
         </p>

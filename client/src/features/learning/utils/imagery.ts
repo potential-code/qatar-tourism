@@ -1,4 +1,6 @@
 import type { ProgrammeCode } from '@shared/constants'
+import i18next from 'i18next'
+import { tr } from '@/i18n/localised'
 
 /** Official Qatar Tourism photography per programme and unit (client/public/images/official). */
 const OFFICIAL = '/images/official'
@@ -38,3 +40,6 @@ export const PAGE_IMAGE = {
   certificates: { src: `${OFFICIAL}/westbay-skyline-007.jpg`, alt: 'West Bay skyline at night' },
   completion: { src: `${OFFICIAL}/tour-operator.jpg`, alt: 'Sunset over The Pearl-Qatar marina' },
 } as const
+
+/** An image's alt text in the active language (call during render, under `useTranslation`). */
+export const altText = (alt: string) => tr(alt, i18next.language)

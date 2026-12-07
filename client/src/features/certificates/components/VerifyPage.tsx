@@ -11,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useRecordFormat } from '@/features/learner-record/utils/format'
 import { LoadError } from '@/features/learning/components/LoadError'
 import { PAGE_IMAGE } from '@/features/learning/utils/imagery'
+import { tr as seedText } from '@/i18n/localised'
 import { verifyQuery } from '../queries/certificates.queries'
 
 const CODE_PATTERN = /^QTA-DEMO-[A-Z]-\d{6}$/
@@ -20,7 +21,7 @@ const CODE_PATTERN = /^QTA-DEMO-[A-Z]-\d{6}$/
  * the sample PDF points here. Minimal fields only; it states expiry, replacement and revocation.
  */
 export function VerifyPage({ code }: { code: string }) {
-  const { t } = useTranslation('record')
+  const { t, i18n } = useTranslation('record')
   const format = useRecordFormat()
   const reduce = useReducedMotion()
   const valid = CODE_PATTERN.test(code)
@@ -111,10 +112,15 @@ export function VerifyPage({ code }: { code: string }) {
               <Outcome {...outcome} />
               <dl className="grid gap-4 border-t pt-6 sm:grid-cols-2">
                 {[
-                  [t('certificate.verify.fields.learner'), data.learnerName],
+                  [
+                    t('certificate.verify.fields.learner'),
+                    seedText(data.learnerName, i18n.language),
+                  ],
                   [
                     t('certificate.verify.fields.programme'),
-                    t('certificate.canvas.programme', { title: data.programmeTitle }),
+                    t('certificate.canvas.programme', {
+                      title: seedText(data.programmeTitle, i18n.language),
+                    }),
                   ],
                   [t('certificate.verify.fields.issued'), format.date(data.issuedAt)],
                   [t('certificate.verify.fields.expires'), format.date(data.expiresAt)],

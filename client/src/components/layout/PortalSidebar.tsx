@@ -4,9 +4,9 @@ import { ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   NAV_BY_ROLE,
+  NAV_KEY_PREFIX,
   type NavContext,
   type NavItem,
-  PORTAL_LABEL,
   visibleNav,
 } from '@/app/navigation'
 import { Logo } from '@/components/brand/Logo'
@@ -29,10 +29,19 @@ import {
 } from '@/components/ui/sidebar'
 import { DemoBadge } from './DemoBadge'
 
-/** Translated label of a learner item; other portals keep their English label. */
-function useNavLabel() {
-  const { t } = useTranslation('learner')
-  return (item: NavItem) => (item.labelKey ? t(`nav.${item.labelKey}`) : item.label)
+/**
+ * Translated label of a nav item: `labelKey` under the portal's prefix (`NAV_KEY_PREFIX`), with
+ * the English `label` as the fallback.
+ */
+function useNavLabel(portal: Role) {
+  const { t } = useTranslation()
+  return (item: NavItem) =>
+    item.labelKey
+      ? // Dynamic key across namespaces: checked by the navigation unit test, not the type system.
+        String(
+          t(`${NAV_KEY_PREFIX[portal]}${item.labelKey}` as never, { defaultValue: item.label }),
+        )
+      : item.label
 }
 
 function isActive(pathname: string, to: string, exact: boolean) {
@@ -60,7 +69,8 @@ export function PortalSidebar({
 }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const { t } = useTranslation('learner')
-  const navLabel = useNavLabel()
+  const { t: tc } = useTranslation()
+  const navLabel = useNavLabel(portal)
   const sections = visibleNav(NAV_BY_ROLE[portal], navContext)
   const home = sections[0]?.items[0]?.to ?? '/'
 
@@ -80,7 +90,7 @@ export function PortalSidebar({
           />
         </Link>
         <p className="text-xs font-semibold tracking-[0.14em] text-gold uppercase group-data-[collapsible=icon]:hidden">
-          {portal === 'learner' ? t('shell.portalLearner') : PORTAL_LABEL[portal]}
+          {portal === 'learner' ? t('shell.portalLearner') : tc(`portal.${portal}`)}
         </p>
       </SidebarHeader>
       <SidebarContent>
@@ -91,7 +101,7 @@ export function PortalSidebar({
               <SidebarMenu>
                 {section.items.map((item) =>
                   item.children ? (
-                    <NestedItem key={item.to} item={item} pathname={pathname} />
+                    <NestedItem key={item.to} item={item} pathname={pathname} navLabel={navLabel} />
                   ) : (
                     <SidebarMenuItem key={item.to}>
                       <SidebarMenuButton
@@ -121,7 +131,13 @@ export function PortalSidebar({
   )
 }
 
-function NestedItem({ item, pathname }: { item: NavItem; pathname: string }) {
+interface NestedItemProps {
+  item: NavItem
+  pathname: string
+  navLabel: (item: NavItem) => string
+}
+
+function NestedItem({ item, pathname, navLabel }: NestedItemProps) {
   const open =
     isActive(pathname, item.to, false) ||
     Boolean(item.children?.some((c) => isActive(pathname, c.to, c.to === item.to)))
@@ -130,11 +146,11 @@ function NestedItem({ item, pathname }: { item: NavItem; pathname: string }) {
       <SidebarMenuItem>
         <CollapsibleTrigger asChild>
           <SidebarMenuButton
-            tooltip={item.label}
+            tooltip={navLabel(item)}
             className={open ? 'font-medium text-white' : undefined}
           >
             {item.icon ? <item.icon aria-hidden /> : null}
-            <span>{item.label}</span>
+            <span>{navLabel(item)}</span>
             <ChevronRight
               aria-hidden
               className="ms-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 rtl:-scale-x-100"
@@ -151,7 +167,7 @@ function NestedItem({ item, pathname }: { item: NavItem; pathname: string }) {
                   className="data-[active=true]:font-medium"
                 >
                   <Link to={child.to as never}>
-                    <span>{child.label}</span>
+                    <span>{navLabel(child)}</span>
                   </Link>
                 </SidebarMenuSubButton>
               </SidebarMenuSubItem>

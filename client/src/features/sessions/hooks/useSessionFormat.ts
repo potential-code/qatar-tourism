@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { tr } from '@/i18n/localised'
 
 const TIME_ZONE = 'Asia/Qatar'
 
@@ -66,14 +67,19 @@ export function useSessionFormat() {
         meetingRef: string | null
       }): string => {
         if (session.format === 'in_person') {
-          return [session.venue, session.room].filter(Boolean).join(', ') || t('location.venueTbc')
+          return (
+            [tr(session.venue, i18n.language), tr(session.room, i18n.language)]
+              .filter(Boolean)
+              .join(t('location.sep')) || t('location.venueTbc')
+          )
         }
         return session.meetingRef
           ? t('location.demoRoom', { ref: session.meetingRef })
           : t('location.onlineTbc')
       },
       /** "27 Oct 2026, 09:00 Qatar time" */
-      dateTime: (iso: Instant) => `${date.format(toDate(iso))}, ${fmtTime(iso)} ${label}`,
+      dateTime: (iso: Instant) =>
+        `${date.format(toDate(iso))}${t('location.sep')}${fmtTime(iso)} ${label}`,
       /** "Tue 27 Oct, 09:00 to 10:00 Qatar time" */
       range: (start: Instant, end: Instant) =>
         t('range', {
@@ -83,5 +89,5 @@ export function useSessionFormat() {
           zone: label,
         }),
     }
-  }, [locale, t])
+  }, [locale, t, i18n.language])
 }

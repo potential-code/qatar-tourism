@@ -6,6 +6,7 @@ import { PersonAvatar } from '@/components/data/PersonAvatar'
 import { cn } from '@/lib/utils'
 import type { PublicTrainer } from '../queries/programmes.queries'
 import { languagesText } from '../utils/copy'
+import { useSeedText } from '../utils/seed'
 
 const SHOWCASE_TONE = {
   teal: {
@@ -50,7 +51,10 @@ export function TrainerCard({
   className?: string
 }) {
   const { t: translate } = useTranslation('public')
+  const seed = useSeedText()
   const languages = languagesText(translate, trainer.languages)
+  const name = seed(trainer.fullName)
+  const headline = seed(trainer.headline)
   if (showcase) {
     const t = SHOWCASE_TONE[tone]
     return (
@@ -77,18 +81,13 @@ export function TrainerCard({
             />
           ) : (
             <span className="flex size-full items-end justify-center pb-8">
-              <PersonAvatar
-                name={trainer.fullName}
-                src={null}
-                tone="teal"
-                className="size-20 text-xl"
-              />
+              <PersonAvatar name={name} src={null} tone="teal" className="size-20 text-xl" />
             </span>
           )}
         </ArchFrame>
         <div className="grid gap-1 px-1">
-          <p className="font-display text-xl leading-snug">{trainer.fullName}</p>
-          <p className={cn('text-sm', t.muted)}>{trainer.headline}</p>
+          <p className="font-display text-xl leading-snug">{name}</p>
+          <p className={cn('text-sm', t.muted)}>{headline}</p>
         </div>
         <p
           className={cn(
@@ -112,16 +111,14 @@ export function TrainerCard({
       )}
     >
       <PersonAvatar
-        name={trainer.fullName}
+        name={name}
         src={trainer.avatarPath}
         tone="teal"
         className="size-14 text-base"
       />
       <div className="grid gap-1">
-        <p className="font-display text-lg text-ink leading-snug group-hover:text-teal">
-          {trainer.fullName}
-        </p>
-        <p className="text-muted-foreground text-sm">{trainer.headline}</p>
+        <p className="font-display text-lg text-ink leading-snug group-hover:text-teal">{name}</p>
+        <p className="text-muted-foreground text-sm">{headline}</p>
       </div>
       <p className="mt-auto inline-flex items-center gap-1.5 text-ink/70 text-xs">
         <Languages aria-hidden className="size-3.5 text-teal" />

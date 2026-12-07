@@ -21,6 +21,7 @@
  * them through `seriesColor`. Re-run the validation afterwards; a palette
  * chosen by eye fails these gates more often than not.
  */
+import i18n from '@/i18n'
 
 /** One categorical slot, stepped for each surface. */
 export interface SeriesColor {
@@ -133,12 +134,12 @@ export interface Slice {
 
 /**
  * Caps a part-to-whole breakdown at `max` slices, summing the tail into one
- * "Other" slice. Returns the input untouched when it already fits.
+ * "Other" slice (in the active language). Returns the input untouched when it already fits.
  */
 export function foldToOther(
   slices: readonly Slice[],
   max: number = MAX_SERIES_ALL_PAIRS,
-  otherLabel = 'Other',
+  otherLabel: string = i18n.t('chart.other'),
 ): Slice[] {
   if (slices.length <= max) return [...slices]
   const kept = slices.slice(0, max - 1)

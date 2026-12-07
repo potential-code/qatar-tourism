@@ -27,9 +27,9 @@ export function ruleReasonLabel(reason: string, lang: string): string {
   if (lang !== 'ar') return reason
   const at = (text: string) => tr(text, lang)
   const match = reason.match(/^Rule match \(priority (\d+)\): (.+)$/)
-  if (match) return `تطابق قاعدة (الأولوية ${match[1]}): ${at(match[2] as string)}`
+  if (match) return `مطابقة القاعدة (الأولوية ${match[1]}): ${at(match[2] as string)}`
   const incomplete = reason.match(/^Default path \(profile incomplete\): (.+)$/)
-  if (incomplete) return `المسار الافتراضي (الملف غير مكتمل): ${at(incomplete[1] as string)}`
+  if (incomplete) return `المسار الافتراضي (الملف الشخصي غير مكتمل): ${at(incomplete[1] as string)}`
   const fallback = reason.match(/^Default path: (.+)$/)
   if (fallback) return `المسار الافتراضي: ${at(fallback[1] as string)}`
   return at(reason)

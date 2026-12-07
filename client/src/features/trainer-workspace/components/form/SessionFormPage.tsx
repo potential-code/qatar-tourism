@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { QueryErrorPanel } from '@/features/sessions/components/QueryErrorPanel'
 import { formOptionsQuery, sessionDetailQuery } from '../../queries/trainer.queries'
@@ -9,12 +10,13 @@ import { SessionForm } from './SessionForm'
 export function SessionFormPage({ sessionId }: { sessionId?: string }) {
   const options = useQuery(formOptionsQuery())
   const detail = useQuery({ ...sessionDetailQuery(sessionId ?? ''), enabled: Boolean(sessionId) })
-  const title = sessionId ? 'Edit session' : 'Create a session'
+  const { t } = useTranslation('trainer')
+  const title = sessionId ? t('form.page.editTitle') : t('form.page.createTitle')
   const header = (
     <PageHeader
       title={title}
-      breadcrumbs={[{ label: 'My sessions', to: '/trainer/sessions' }, { label: title }]}
-      description="Required fields follow the Academy session standard. Times are entered in Qatar time."
+      breadcrumbs={[{ label: t('sessions.list.title'), to: '/trainer/sessions' }, { label: title }]}
+      description={t('form.page.description')}
     />
   )
   if (options.isPending || (sessionId && detail.isPending))

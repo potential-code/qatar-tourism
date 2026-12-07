@@ -6,7 +6,7 @@ import { PhotoPanel } from '@/components/brand/PhotoPanel'
 import { easeOut } from '@/components/motion/variants'
 import { ProgrammeSwitcher } from '@/features/learning/components/ProgrammeSwitcher'
 import type { EnrolmentSummary, Journey } from '@/features/learning/types'
-import { PROGRAMME_IMAGE } from '@/features/learning/utils/imagery'
+import { altText, PROGRAMME_IMAGE } from '@/features/learning/utils/imagery'
 import { tr } from '@/i18n/localised'
 import { qatarDate } from '@/lib/format/qatar-time'
 
@@ -34,7 +34,7 @@ export function WelcomeHero({
   return (
     <PhotoPanel
       src={image.src}
-      alt={image.alt}
+      alt={altText(image.alt)}
       fade="start"
       priority
       className="rounded-xl shadow-lg"
@@ -62,7 +62,7 @@ export function WelcomeHero({
           />
           <div className="flex max-w-2xl flex-col gap-3">
             <h1 className="font-display text-4xl leading-[1.08] font-light text-white text-shadow-sm md:text-5xl">
-              {t('home.welcome', { name: learner.firstName })}
+              {t('home.welcome', { name: tr(learner.firstName, i18n.language) })}
             </h1>
             <p className="max-w-xl text-base text-white/90 md:text-lg">
               {programme === 'B'

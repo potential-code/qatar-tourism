@@ -1,14 +1,15 @@
 import type { AnalyticsAnswer } from '@shared/schemas/admin-ai'
 import { BarChart3, HelpCircle, ShieldAlert, Sparkles } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { useStreamedText } from '../hooks/useStreamedText'
 
 const KIND = {
-  answer: { icon: BarChart3, label: 'Answer' },
-  clarify: { icon: HelpCircle, label: 'Clarifying question' },
-  unsupported: { icon: ShieldAlert, label: 'Not available' },
-  refused: { icon: ShieldAlert, label: 'Not permitted' },
+  answer: { icon: BarChart3, label: 'bubble.answer' },
+  clarify: { icon: HelpCircle, label: 'bubble.clarify' },
+  unsupported: { icon: ShieldAlert, label: 'bubble.unsupported' },
+  refused: { icon: ShieldAlert, label: 'bubble.refused' },
 } as const
 
 export function UserBubble({ text }: { text: string }) {
@@ -38,6 +39,7 @@ export function AssistantBubble({
   onSelect: () => void
   onAsk: (prompt: string) => void
 }) {
+  const { t } = useTranslation('analytics')
   const reduce = useReducedMotion()
   const { text, done } = useStreamedText(answer.prose, fresh)
   const meta = KIND[answer.kind]
@@ -55,8 +57,8 @@ export function AssistantBubble({
       >
         <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-medium text-teal-deep">
           <Sparkles className="size-3" aria-hidden />
-          Demo analytics assistant
-          <span className="text-muted-foreground">· {meta.label}</span>
+          {t('page.assistant')}
+          <span className="text-muted-foreground">· {t(meta.label)}</span>
         </p>
         <p className="leading-relaxed text-ink" aria-live={fresh ? 'polite' : undefined}>
           {text}
@@ -92,7 +94,7 @@ export function AssistantBubble({
           )}
         >
           <meta.icon className="size-3" aria-hidden />
-          {selected ? 'Shown in the results canvas' : 'Show in the results canvas'}
+          {selected ? t('bubble.shown') : t('bubble.show')}
         </button>
       ) : null}
     </motion.div>

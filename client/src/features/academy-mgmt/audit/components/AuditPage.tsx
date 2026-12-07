@@ -2,6 +2,7 @@ import type { AdminAuditQuery } from '@shared/schemas/admin-governance'
 import { useQuery } from '@tanstack/react-query'
 import { Download, ScrollText, Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -15,6 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { tr } from '@/i18n/localised'
 import { ApiError } from '@/lib/api-error'
 import { ManagePage } from '../../hub/components/ManagePage'
 import { OptionSelect } from '../../hub/components/OptionSelect'
@@ -28,10 +30,7 @@ import { AuditDetailSheet, type AuditRow } from './AuditDetailSheet'
 import { DemoResetPanel } from './DemoResetPanel'
 
 type Filters = Partial<AdminAuditQuery>
-const ROLE_OPTIONS = ['admin', 'trainer', 'learner', 'system'].map((v) => ({
-  value: v,
-  label: v.charAt(0).toUpperCase() + v.slice(1),
-}))
+const ROLES = ['admin', 'trainer', 'learner', 'system'] as const
 
 /** Qatar calendar day to the UTC instant bounds the API filters on. */
 const dayStart = (d: string) => (d ? new Date(`${d}T00:00:00+03:00`).toISOString() : undefined)
@@ -44,6 +43,16 @@ export function AuditPage() {
   const [to, setTo] = useState('')
   const [open, setOpen] = useState<AuditRow | null>(null)
   const [exporting, setExporting] = useState(false)
+  const { t, i18n } = useTranslation('mgmt')
+  const lang = i18n.language
+  const roleLabel = (role: string) =>
+    (ROLES as readonly string[]).includes(role)
+      ? t(`audit.roles.${role as (typeof ROLES)[number]}`)
+      : role
+  /** Object types are codes ("seat_offer"); English shows the code, Arabic a label. */
+  const objectLabel = (type: string) =>
+    lang === 'ar' ? t(`audit.objectTypes.${type}` as never, { defaultValue: type }) : type
+  const roleOptions = ROLES.map((value) => ({ value, label: t(`audit.roles.${value}`) }))
 
   useEffect(() => {
     const id = setTimeout(
@@ -73,11 +82,11 @@ export function AuditPage() {
     setExporting(true)
     try {
       const name = await exportAuditLog(effective)
-      toast.success('Audit log exported', {
-        description: `${name} (CSV, UTF-8). Active filters applied; contact details are excluded. The export itself is audited.`,
+      toast.success(t('audit.export.success'), {
+        description: t('audit.export.successBody', { name }),
       })
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : 'The export failed. Try again.')
+      toast.error(error instanceof ApiError ? error.message : t('audit.export.failed'))
     } finally {
       setExporting(false)
     }
@@ -85,11 +94,11 @@ export function AuditPage() {
 
   return (
     <ManagePage
-      title="Audit and demo reset"
-      description="Every permission, marking, session, export, certificate and notification event, with actor, role, time, object, change and reason."
+      title={t('audit.title')}
+      description={t('audit.description')}
       actions={
         <Button variant="outline" onClick={runExport} disabled={exporting}>
-          <Download /> {exporting ? 'Exporting' : 'Export audit log (CSV)'}
+          <Download /> {exporting ? t('audit.export.exporting') : t('audit.export.button')}
         </Button>
       }
     >
@@ -105,13 +114,13 @@ export function AuditPage() {
               <Input
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                placeholder="Search action, actor, object or reason"
-                aria-label="Search the audit log"
+                placeholder={t('audit.filters.searchPlaceholder')}
+                aria-label={t('audit.filters.searchLabel')}
                 className="h-10 rounded-lg ps-9"
               />
             </div>
             <OptionSelect
-              ariaLabel="Action"
+              ariaLabel={t('audit.filters.action')}
               className="h-10 w-full rounded-lg bg-white"
               value={filters.action}
               onChange={(v) => set({ action: v ?? undefined })}
@@ -120,46 +129,46 @@ export function AuditPage() {
                 label: `${a.value} (${a.n})`,
               }))}
               allowNone
-              noneLabel="All actions"
+              noneLabel={t('audit.filters.allActions')}
             />
             <OptionSelect
-              ariaLabel="Object type"
+              ariaLabel={t('audit.filters.objectType')}
               className="h-10 w-full rounded-lg bg-white"
               value={filters.objectType}
               onChange={(v) => set({ objectType: v ?? undefined })}
               options={(query.data?.facets.objectTypes ?? []).map((a) => ({
                 value: a.value,
-                label: a.value,
+                label: objectLabel(a.value),
               }))}
               allowNone
-              noneLabel="All objects"
+              noneLabel={t('audit.filters.allObjects')}
             />
             <OptionSelect
-              ariaLabel="Actor role"
+              ariaLabel={t('audit.filters.actorRole')}
               className="h-10 w-full rounded-lg bg-white"
               value={filters.actorRole}
               onChange={(v) => set({ actorRole: (v ?? undefined) as Filters['actorRole'] })}
-              options={ROLE_OPTIONS}
+              options={roleOptions}
               allowNone
-              noneLabel="All roles"
+              noneLabel={t('audit.filters.allRoles')}
             />
             <OptionSelect
-              ariaLabel="Outcome"
+              ariaLabel={t('audit.filters.outcome')}
               className="h-10 w-full rounded-lg bg-white"
               value={filters.outcome}
               onChange={(v) => set({ outcome: (v ?? undefined) as Filters['outcome'] })}
               options={[
-                { value: 'allowed', label: 'Allowed' },
-                { value: 'denied', label: 'Denied' },
+                { value: 'allowed', label: t('audit.outcome.allowed') },
+                { value: 'denied', label: t('audit.outcome.denied') },
               ]}
               allowNone
-              noneLabel="All outcomes"
+              noneLabel={t('audit.filters.allOutcomes')}
             />
           </div>
           <div className="flex flex-wrap items-end gap-3">
             <div className="grid gap-1">
               <Label htmlFor="audit-from" className="text-xs text-muted-foreground">
-                From (event date, Qatar time)
+                {t('audit.filters.from')}
               </Label>
               <Input
                 id="audit-from"
@@ -174,7 +183,7 @@ export function AuditPage() {
             </div>
             <div className="grid gap-1">
               <Label htmlFor="audit-to" className="text-xs text-muted-foreground">
-                To
+                {t('audit.filters.to')}
               </Label>
               <Input
                 id="audit-to"
@@ -197,7 +206,7 @@ export function AuditPage() {
                   setFilters({ page: 1, pageSize: filters.pageSize })
                 }}
               >
-                Reset filters
+                {t('audit.filters.reset')}
               </Button>
             ) : null}
           </div>
@@ -211,20 +220,20 @@ export function AuditPage() {
         ) : query.data.items.length === 0 ? (
           <EmptyState
             icon={ScrollText}
-            title="No audit events match"
-            description="Widen the date range or clear a filter to see more events."
+            title={t('audit.empty.title')}
+            description={t('audit.empty.body')}
           />
         ) : (
-          <TableFrame label="Audit events">
+          <TableFrame label={t('audit.table.label')}>
             <Table>
               <TableHeader>
                 <TableRow className="bg-sand/60 hover:bg-sand/60">
-                  <TableHead className="ps-6">Time (Qatar time)</TableHead>
-                  <TableHead>Actor</TableHead>
-                  <TableHead>Action</TableHead>
-                  <TableHead>Object</TableHead>
-                  <TableHead>Outcome</TableHead>
-                  <TableHead className="pe-6">Reason</TableHead>
+                  <TableHead className="ps-6">{t('audit.table.time')}</TableHead>
+                  <TableHead>{t('audit.table.actor')}</TableHead>
+                  <TableHead>{t('audit.table.action')}</TableHead>
+                  <TableHead>{t('audit.table.object')}</TableHead>
+                  <TableHead>{t('audit.table.outcome')}</TableHead>
+                  <TableHead className="pe-6">{t('audit.table.reason')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -238,12 +247,18 @@ export function AuditPage() {
                       {qDateTime(row.createdAt)}
                     </TableCell>
                     <TableCell>
-                      <p className="text-sm font-medium">{row.actorLabel ?? 'System'}</p>
-                      <p className="text-xs text-muted-foreground capitalize">{row.actorRole}</p>
+                      <p className="text-sm font-medium">
+                        {tr(row.actorLabel, lang) ?? t('audit.roles.system')}
+                      </p>
+                      <p className="text-xs text-muted-foreground capitalize">
+                        {/* English keeps the role code, capitalised by CSS (row names stay "… trainer …"). */}
+                        {lang === 'ar' ? roleLabel(row.actorRole) : row.actorRole}
+                      </p>
                     </TableCell>
                     <TableCell>
                       <button
                         type="button"
+                        dir="ltr"
                         className="font-mono text-xs text-teal-deep hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                         onClick={(e) => {
                           e.stopPropagation()
@@ -254,15 +269,20 @@ export function AuditPage() {
                       </button>
                     </TableCell>
                     <TableCell className="max-w-48 truncate text-sm">
-                      {row.objectType} <span className="text-muted-foreground">{row.objectId}</span>
+                      {objectLabel(row.objectType)}{' '}
+                      <span dir="ltr" className="text-muted-foreground">
+                        {row.objectId}
+                      </span>
                     </TableCell>
                     <TableCell>
                       <StatusPill tone={row.outcome === 'denied' ? 'bad' : 'good'}>
-                        {row.outcome === 'denied' ? 'Denied' : 'Allowed'}
+                        {row.outcome === 'denied'
+                          ? t('audit.outcome.denied')
+                          : t('audit.outcome.allowed')}
                       </StatusPill>
                     </TableCell>
                     <TableCell className="max-w-72 truncate pe-6 text-sm text-muted-foreground">
-                      {row.reason ?? 'Not recorded'}
+                      {tr(row.reason, lang) ?? t('audit.notRecorded')}
                     </TableCell>
                   </TableRow>
                 ))}

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import {
   Table,
   TableBody,
@@ -8,28 +9,29 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { LIFECYCLE_TONE } from '@/features/learner-record/utils/status'
+import { tr } from '@/i18n/localised'
 import { Panel } from '../../hub/components/Panel'
 import { ErrorPanel, TableSkeleton } from '../../hub/components/QueryStates'
 import { StatusPill, type Tone } from '../../hub/components/StatusPill'
 import { qDate } from '../../hub/utils/format'
 import { renewalsQuery } from '../queries/certificates-admin.queries'
-import { LIFECYCLE_LABEL } from './IssuedTab'
 
-const STATE: Record<'not_started' | 'in_progress' | 'completed', { label: string; tone: Tone }> = {
-  not_started: { label: 'Not started', tone: 'muted' },
-  in_progress: { label: 'In progress', tone: 'info' },
-  completed: { label: 'Renewed', tone: 'good' },
+const STATE_TONE: Record<'not_started' | 'in_progress' | 'completed', Tone> = {
+  not_started: 'muted',
+  in_progress: 'info',
+  completed: 'good',
 }
 
 /** The renewal queue: credentials that are expiring soon or expired, plus completed renewals. */
 export function RenewalTab() {
+  const { t, i18n } = useTranslation('integrations')
   const query = useQuery(renewalsQuery())
   if (query.isError) return <ErrorPanel error={query.error} onRetry={() => void query.refetch()} />
   const rows = query.data?.items ?? []
   return (
     <Panel
-      title="Renewal"
-      description="Renewal never extends a credential. Completing the checklist issues a new credential linked to the old one, which stays on record as Superseded."
+      title={t('certs.renewal.title')}
+      description={t('certs.renewal.description')}
       bodyClassName="p-0"
     >
       {query.isPending ? (
@@ -38,20 +40,19 @@ export function RenewalTab() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Credential</TableHead>
-              <TableHead>Learner</TableHead>
-              <TableHead>Expires</TableHead>
-              <TableHead>Validity</TableHead>
-              <TableHead>Renewal</TableHead>
-              <TableHead>Checklist</TableHead>
+              <TableHead>{t('certs.columns.credential')}</TableHead>
+              <TableHead>{t('certs.columns.learner')}</TableHead>
+              <TableHead>{t('certs.columns.expires')}</TableHead>
+              <TableHead>{t('certs.columns.validity')}</TableHead>
+              <TableHead>{t('certs.columns.renewal')}</TableHead>
+              <TableHead>{t('certs.columns.checklist')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">
-                  No credentials are due for renewal. Advance the demo clock to see reminders and
-                  expiry.
+                  {t('certs.renewal.empty')}
                 </TableCell>
               </TableRow>
             ) : (
@@ -59,7 +60,7 @@ export function RenewalTab() {
                 <TableRow key={c.id}>
                   <TableCell className="font-medium whitespace-nowrap">{c.code}</TableCell>
                   <TableCell>
-                    {c.learnerName}
+                    {tr(c.learnerName, i18n.language)}
                     <span className="block text-xs text-muted-foreground">
                       {c.learnerDisplayId}
                     </span>
@@ -67,24 +68,26 @@ export function RenewalTab() {
                   <TableCell className="whitespace-nowrap">{qDate(c.expiresAt)}</TableCell>
                   <TableCell>
                     <StatusPill tone={LIFECYCLE_TONE[c.lifecycle]}>
-                      {LIFECYCLE_LABEL[c.lifecycle]}
+                      {t(`certs.lifecycle.${c.lifecycle}`)}
                     </StatusPill>
                   </TableCell>
                   <TableCell>
-                    <StatusPill tone={STATE[c.renewalState].tone}>
-                      {STATE[c.renewalState].label}
+                    <StatusPill tone={STATE_TONE[c.renewalState]}>
+                      {t(`certs.renewal.state.${c.renewalState}`)}
                     </StatusPill>
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">
                     {c.renewalState === 'completed'
-                      ? `Replaced by ${c.supersededByCode ?? 'a new credential'}`
+                      ? t('certs.issued.replacedBy', {
+                          code: c.supersededByCode ?? t('certs.renewal.newCredential'),
+                        })
                       : c.renewal?.retrainingRequired
-                        ? 'Short retraining path assigned'
+                        ? t('certs.renewal.retraining')
                         : c.renewalState === 'in_progress'
-                          ? 'Refresher, check and CPD'
+                          ? t('certs.renewal.inProgress')
                           : c.lifecycle === 'expired'
-                            ? 'Retraining path assigned when the learner starts'
-                            : 'Learner can start renewal'}
+                            ? t('certs.renewal.expired')
+                            : t('certs.renewal.canStart')}
                   </TableCell>
                 </TableRow>
               ))

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -25,6 +26,7 @@ export function CorrectionDialog({
   onCancel: () => void
   onConfirm: (reason: string) => void
 }) {
+  const { t } = useTranslation('trainer')
   const [reason, setReason] = useState('')
   const valid = reason.trim().length >= 5
   return (
@@ -32,12 +34,12 @@ export function CorrectionDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader className="text-start">
           <DialogTitle className="font-display text-2xl font-normal">
-            Correct a final record
+            {t('attendance.correction.title')}
           </DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <div className="grid gap-2">
-          <Label htmlFor="correction-reason">Reason (recorded in the audit log)</Label>
+          <Label htmlFor="correction-reason">{t('attendance.correction.reason')}</Label>
           <Textarea
             id="correction-reason"
             value={reason}
@@ -47,10 +49,10 @@ export function CorrectionDialog({
         </div>
         <DialogFooter className="gap-2">
           <Button variant="ghost" onClick={onCancel}>
-            Keep as is
+            {t('attendance.correction.keep')}
           </Button>
           <Button onClick={() => onConfirm(reason.trim())} disabled={!valid || pending}>
-            Save correction
+            {t('attendance.correction.save')}
           </Button>
         </DialogFooter>
       </DialogContent>

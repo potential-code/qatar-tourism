@@ -10,6 +10,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { StatusPill } from '@/features/academy-mgmt/hub/components/StatusPill'
+import { tr as seedText } from '@/i18n/localised'
 import type { CpdSummary } from '@/services/credentials/cpd'
 import { useRecordFormat } from '../utils/format'
 
@@ -17,7 +18,7 @@ const LINE_TONE = { earned: 'good', approved: 'good', pending: 'warn', rejected:
 
 /** Consolidated CPD ledger: earned, pending approval and required for the demo cycle. */
 export function CpdLedger({ cpd }: { cpd: CpdSummary }) {
-  const { t } = useTranslation('record')
+  const { t, i18n } = useTranslation('record')
   const format = useRecordFormat()
   const unit = t(`cpd.units.${cpd.unit}`)
   const percent = cpd.target > 0 ? Math.min(100, Math.round((cpd.earned / cpd.target) * 100)) : 100
@@ -87,7 +88,7 @@ export function CpdLedger({ cpd }: { cpd: CpdSummary }) {
               cpd.lines.map((line) => (
                 <TableRow key={line.id}>
                   <TableCell className="min-w-48 font-medium">
-                    {line.title}
+                    {seedText(line.title, i18n.language)}
                     {line.derived ? (
                       <span className="ms-2 text-xs font-normal text-muted-foreground">
                         {t('cpd.derived')}
