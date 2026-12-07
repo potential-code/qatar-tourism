@@ -10,6 +10,7 @@ import {
   sessionTimeRange,
 } from '@/features/programmes/utils/format'
 import { useSeedText } from '@/features/programmes/utils/seed'
+import { listSep } from '@/lib/format/qatar-time'
 
 /** Learn with expert trainers: the next three real sessions from the seeded schedule. */
 export function TrainersPreview() {
@@ -37,8 +38,9 @@ export function TrainersPreview() {
               {formatLabel(session.format)}
             </p>
             <p className="text-muted-foreground">
-              {sessionDay(session.startsAt)}, {sessionTimeRange(session.startsAt, session.endsAt)}{' '}
-              {qatarTimeLabel()}
+              {sessionDay(session.startsAt)}
+              {listSep()}
+              {sessionTimeRange(session.startsAt, session.endsAt)} {qatarTimeLabel()}
             </p>
           </div>
         </li>

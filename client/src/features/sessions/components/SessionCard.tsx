@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { PersonAvatar } from '@/components/data/PersonAvatar'
 import { cardHover } from '@/components/motion/variants'
 import { Badge } from '@/components/ui/badge'
+import { listSep } from '@/lib/format/qatar-time'
 import { cn } from '@/lib/utils'
 import { useSessionFormat } from '../hooks/useSessionFormat'
 import type { CatalogueSession } from '../types'
@@ -76,7 +77,9 @@ export function SessionCard({
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-soft">
           <span className="inline-flex items-center gap-1.5">
             <Format aria-hidden className="size-4 text-teal" />
-            {t(`format.${session.format}`)}, {format.location(session)}
+            {t(`format.${session.format}`)}
+            {listSep()}
+            {format.location(session)}
           </span>
           <span className="inline-flex items-center gap-2">
             <PersonAvatar

@@ -15,6 +15,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Textarea } from '@/components/ui/textarea'
 import { errorText } from '@/features/learning/utils/errorText'
 import { ApiError } from '@/lib/api-error'
+import { listSep } from '@/lib/format/qatar-time'
 import { useSessionFormat } from '../hooks/useSessionFormat'
 import { useCancelBooking, useRequestChange } from '../queries/sessions.queries'
 import type { MyBooking } from '../types'
@@ -89,7 +90,7 @@ export function BookingChangeDialog({
           </DialogTitle>
           <DialogDescription>
             {booking
-              ? `${booking.session.title}, ${format.range(booking.session.startsAt, booking.session.endsAt)}.`
+              ? `${booking.session.title}${listSep()}${format.range(booking.session.startsAt, booking.session.endsAt)}.`
               : null}{' '}
             {selfService ? t('cancelDialog.cancelBody') : t('cancelDialog.requestBody')}
           </DialogDescription>

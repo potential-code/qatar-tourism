@@ -35,6 +35,8 @@
       <file href="index.html"/>
       <file href="styles.css"/>
       <file href="runtime.js"/>
+      <file href="strings.en.js"/>
+      <file href="strings.ar.js"/>
       <file href="content.js"/>
     </resource>
   </resources>

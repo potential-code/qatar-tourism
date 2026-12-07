@@ -117,8 +117,9 @@ describe('Arabic answers', () => {
 
   test('an English question asked in Arabic mode is answered in Arabic', async () => {
     const a = await ask({ question: SUGGESTED_PROMPTS[0], lang: 'ar' })
+    // Latin letters and figures are wrapped in first-strong isolates (U+2068 … U+2069).
     expect(a.prose).toBe(
-      'يبلغ عدد المتعلّمين الفريدين 1,200، وعدد التسجيلات في البرامج 1,260. البرنامج A: 420، البرنامج B: 660 والبرنامج C: 180.',
+      'يبلغ عدد المتعلّمين الفريدين \u20681,200\u2069، وعدد التسجيلات في البرامج \u20681,260\u2069. البرنامج \u2068A\u2069: \u2068420\u2069، البرنامج \u2068B\u2069: \u2068660\u2069 والبرنامج \u2068C\u2069: \u2068180\u2069.',
     )
   })
 
@@ -147,5 +148,37 @@ describe('Arabic answers', () => {
     expect(ar.sampleSize?.value).toBe(en.sampleSize?.value as number)
     expect(ar.prose).toMatch(ARABIC)
     expect((await translateAnswer(ar, 'en')).prose).toBe(en.prose)
+  })
+})
+
+describe('Arabic wording and right-to-left order', () => {
+  test('free wording for learners per programme, with or without diacritics', () => {
+    for (const q of [
+      'ما عدد المتعلمين في كل برنامج',
+      'كم متعلم في كل برنامج',
+      'عدد المتعلمين حسب البرنامج',
+      'ما عددُ المتعلّمـين في كلِّ برنامجٍ؟',
+      'كم عدد المتعلّمين في كل برنامج؟',
+    ]) {
+      expect(intentOf(q)).toBe('programme_distribution')
+    }
+  })
+
+  test('every Latin letter and figure in an Arabic answer is isolated', async () => {
+    const bare = /[A-Za-z0-9]/
+    for (const prompt of SUGGESTED_PROMPTS_AR) {
+      const a = await ask({ question: prompt, lang: 'ar' })
+      for (const text of [a.title, a.prose, a.definition ?? '', a.period ?? '']) {
+        // Outside the isolates, no Latin letter or digit is left.
+        expect(text.replace(/\u2068[^\u2069]*\u2069/g, '')).not.toMatch(bare)
+      }
+    }
+  })
+
+  test('English answers carry no isolates', async () => {
+    for (const prompt of SUGGESTED_PROMPTS) {
+      const a = await ask({ question: prompt })
+      expect(a.prose).not.toMatch(/[\u2068\u2069]/)
+    }
   })
 })

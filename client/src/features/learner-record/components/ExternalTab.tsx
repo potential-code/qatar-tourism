@@ -45,9 +45,11 @@ function ExternalCard({ item }: { item: ExternalCertificateView }) {
     <article className="grid gap-3 rounded-xl border border-dashed bg-white p-5">
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="font-display text-lg leading-tight text-ink">{item.title}</h3>
+          <h3 className="font-display text-lg leading-tight text-ink">
+            {seedText(item.title, i18n.language)}
+          </h3>
           <p className="text-sm text-muted-foreground">
-            {item.issuer} · {item.externalRef}
+            {seedText(item.issuer, i18n.language)} · {item.externalRef}
           </p>
         </div>
         <StatusPill tone={TONE[item.status]}>{t(`external.status.${item.status}`)}</StatusPill>

@@ -7,7 +7,13 @@ import { PersonAvatar } from '@/components/data/PersonAvatar'
 import { easeOut } from '@/components/motion/variants'
 import { Button } from '@/components/ui/button'
 import { tr } from '@/i18n/localised'
-import { qatarDateShort, qatarTime, qatarTimeLabel, relativeTo } from '@/lib/format/qatar-time'
+import {
+  listSep,
+  qatarDateShort,
+  qatarTime,
+  qatarTimeLabel,
+  relativeTo,
+} from '@/lib/format/qatar-time'
 import type { OverviewData } from '../../types'
 import { useSessionLabels } from '../../utils/labels'
 import { SeatMeter } from '../shared/SeatMeter'
@@ -89,11 +95,15 @@ export function OverviewHero({ data }: { data: OverviewData }) {
             </div>
             <p className="mt-2 font-display text-2xl leading-snug">{tr(next.title, lang)}</p>
             <p className="mt-1 text-sm text-white/85">
-              {qatarDateShort(next.startsAt)}, {qatarTime(next.startsAt)} {qatarTimeLabel()}
+              {qatarDateShort(next.startsAt)}
+              {listSep()}
+              {qatarTime(next.startsAt)} {qatarTimeLabel()}
             </p>
             <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-white/80">
               <Format aria-hidden className="size-4" />
-              {labels.format(next.format)}, {labels.location(next)}
+              {labels.format(next.format)}
+              {listSep()}
+              {labels.location(next)}
             </p>
             <SeatMeter
               confirmed={next.confirmed}

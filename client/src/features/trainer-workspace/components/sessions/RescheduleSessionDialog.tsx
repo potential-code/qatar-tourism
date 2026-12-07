@@ -47,7 +47,9 @@ export function RescheduleSessionDialog({
   const [end, setEnd] = useState(qatarTime(session.endsAt))
   const [reason, setReason] = useState('')
   const original = inPerson ? locationLabel(session) : (session.meetingRef ?? '')
-  const [place, setPlace] = useState(original)
+  // The stored value is English; Arabic mode shows its translation and maps it back on save.
+  const shown = tr(original, lang)
+  const [place, setPlace] = useState(shown)
   const [error, setError] = useState<string | null>(null)
   const [key, setKey] = useState(newActionKey)
 
@@ -61,7 +63,9 @@ export function RescheduleSessionDialog({
     }
   }, [date, start, end])
   const unchanged = proposed?.startsAt === session.startsAt && proposed?.endsAt === session.endsAt
-  const placeChanged = place.trim() !== original
+  const placeChanged = place.trim() !== shown
+  /** The value to save: the original English when the shown translation was left unchanged. */
+  const placeValue = placeChanged ? place.trim() : original
 
   function close(next: boolean) {
     if (!next) {
@@ -82,7 +86,7 @@ export function RescheduleSessionDialog({
         id: session.id,
         ...proposed,
         reason: reason.trim(),
-        ...(inPerson ? { venue: place.trim() || null } : { meetingRef: place.trim() || null }),
+        ...(inPerson ? { venue: placeValue || null } : { meetingRef: placeValue || null }),
         idempotencyKey: key,
       })
       close(false)

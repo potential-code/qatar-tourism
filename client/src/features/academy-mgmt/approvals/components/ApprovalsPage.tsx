@@ -103,7 +103,7 @@ export function ApprovalsPage({
       )
       setAction(null)
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : t('approvals.toast.failed'))
+      toast.error(error instanceof ApiError ? tr(error.message, lang) : t('approvals.toast.failed'))
     }
   }
 

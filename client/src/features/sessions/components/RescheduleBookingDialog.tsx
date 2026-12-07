@@ -14,6 +14,7 @@ import {
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { errorText } from '@/features/learning/utils/errorText'
 import { ApiError } from '@/lib/api-error'
+import { listSep } from '@/lib/format/qatar-time'
 import { cn } from '@/lib/utils'
 import { useSessionFormat } from '../hooks/useSessionFormat'
 import { useMoveBooking } from '../queries/sessions.queries'
@@ -118,7 +119,9 @@ export function RescheduleBookingDialog({
                     <span className="font-medium text-ink">{s.title}</span>
                     <span className="text-ink-soft">{format.range(s.startsAt, s.endsAt)}</span>
                     <span className="text-muted-foreground">
-                      {t(`format.${s.format}`)}, {format.location(s)}. {s.trainer.name}.{' '}
+                      {t(`format.${s.format}`)}
+                      {listSep()}
+                      {format.location(s)}. {s.trainer.name}.{' '}
                       {t('moveDialog.seatsLeft', { count: s.seatsRemaining })}
                     </span>
                     {!ok ? (

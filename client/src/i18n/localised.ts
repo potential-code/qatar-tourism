@@ -196,3 +196,15 @@ export function localised<T extends object>(row: T, lang: string | undefined): T
   }
   return out as T
 }
+
+/**
+ * Editable inputs that hold a stored English value: `shownValue` is what the input shows (the
+ * Arabic translation while the value is still the stored one), and `storedValue` maps the input
+ * back, so saving an untouched translation saves the original English and no Arabic is stored.
+ */
+export function shownValue(value: string, original: string, lang: string | undefined): string {
+  return value === original ? tr(original, lang) : value
+}
+export function storedValue(input: string, original: string, lang: string | undefined): string {
+  return input === tr(original, lang) ? original : input
+}

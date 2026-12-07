@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { tr } from '@/i18n/localised'
-import { qatarDateTime } from '@/lib/format/qatar-time'
+import { listSep, qatarDateTime } from '@/lib/format/qatar-time'
 import type { LogRow } from '../types'
 import { DeliveryStateBadge } from './DeliveryStateBadge'
 
@@ -43,7 +43,9 @@ export function NotificationEventCard({
               {isKind(first.kind) ? t(`kind.${first.kind}`) : first.kind}
             </Badge>
             <span className="text-xs text-muted-foreground">
-              {first.sessionCode}, {qatarDateTime(first.createdAt)}
+              {first.sessionCode}
+              {listSep()}
+              {qatarDateTime(first.createdAt)}
             </span>
           </div>
           <p className="mt-1 font-medium text-ink">{tr(first.sessionTitle, lang)}</p>

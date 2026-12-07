@@ -1,3 +1,4 @@
+import { isolateLatin } from '@shared/content/ar/bidi'
 import { type AnalyticsAnswer, askInput } from '@shared/schemas/admin-ai'
 import { build } from './ai-analytics/answers'
 import {
@@ -75,6 +76,26 @@ const suggestions = (lang: AnswerLang) =>
 
 /** The reply to one question, written in `lang` (generated prose, so the language is explicit). */
 function answer(question: string, lang: AnswerLang): AnalyticsAnswer {
+  const reply = compose(question, lang)
+  return lang === 'ar' ? isolateAnswer(reply) : reply
+}
+
+/**
+ * Arabic sentences carry Latin letters and figures ("البرنامج A: 420"). Each is wrapped in a
+ * Unicode isolate so the right-to-left order holds; English answers are never touched.
+ */
+function isolateAnswer(reply: AnalyticsAnswer): AnalyticsAnswer {
+  const text = (value: string | null) => (value == null ? value : isolateLatin(value))
+  return {
+    ...reply,
+    title: isolateLatin(reply.title),
+    prose: isolateLatin(reply.prose),
+    definition: text(reply.definition),
+    period: text(reply.period),
+  }
+}
+
+function compose(question: string, lang: AnswerLang): AnalyticsAnswer {
   const result = match(question)
   const base = blank(question)
   const x = writer(lang)

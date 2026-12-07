@@ -66,7 +66,7 @@ p {
 
 .skip-link {
   position: absolute;
-  left: 16px;
+  inset-inline-start: 16px;
   top: -48px;
   z-index: 10;
   padding: 8px 16px;
@@ -143,7 +143,7 @@ p {
   margin: 16px auto 0;
   padding: 12px 16px;
   border: 1px solid var(--stone);
-  border-left: 4px solid var(--maroon);
+  border-inline-start: 4px solid var(--maroon);
   border-radius: 12px;
   background: var(--white);
   font-size: 14px;
@@ -291,8 +291,7 @@ p {
 }
 
 .card--center .lede {
-  margin-left: auto;
-  margin-right: auto;
+  margin-inline: auto;
 }
 
 .subhead {
@@ -314,10 +313,11 @@ p {
 .quote {
   position: relative;
   margin: 24px 0 0;
-  padding: 20px 24px 18px 28px;
+  padding-block: 20px 18px;
+  padding-inline: 28px 24px;
   border-radius: 12px;
   background: var(--teal-mist);
-  border-left: 3px solid var(--teal);
+  border-inline-start: 3px solid var(--teal);
 }
 
 .quote blockquote {
@@ -502,17 +502,17 @@ legend {
   padding: 16px 18px;
   border-radius: 12px;
   border: 1px solid var(--stone);
-  border-left-width: 4px;
+  border-inline-start-width: 4px;
   animation: scene-in 240ms var(--ease) both;
 }
 
 .feedback--good {
-  border-left-color: var(--teal);
+  border-inline-start-color: var(--teal);
   background: var(--teal-mist);
 }
 
 .feedback--warn {
-  border-left-color: var(--maroon);
+  border-inline-start-color: var(--maroon);
   background: var(--maroon-mist);
 }
 
@@ -788,4 +788,27 @@ legend {
   .btn:active:not(:disabled) {
     transform: none;
   }
+}
+
+/* ---------- Arabic ---------- */
+
+/* Arabic (lang=ar, dir=rtl): Arabic faces where installed, no tracking or capitals. */
+:root[lang="ar"] {
+  --font-display: "Noto Naskh Arabic", "Traditional Arabic", "Segoe UI", serif;
+  --font-ui: "Noto Kufi Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+}
+
+:root[lang="ar"] body {
+  line-height: 1.85;
+}
+
+:root[lang="ar"] .progress__label,
+:root[lang="ar"] .eyebrow,
+:root[lang="ar"] .quiz-q__num {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:root[lang="ar"] .quote p {
+  font-style: normal;
 }

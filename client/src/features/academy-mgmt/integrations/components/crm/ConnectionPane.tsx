@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
-import { tr } from '@/i18n/localised'
+import { shownValue, storedValue, tr } from '@/i18n/localised'
 import { CRM_CATEGORIES } from '@/services/crm/common'
 import {
   type CrmConnectionInput,
@@ -98,16 +98,23 @@ export function ConnectionPane() {
           <Field id="crm-name" label={t('crm.connection.name')} error={errors.name}>
             <Input
               id="crm-name"
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              value={shownValue(form.name, crm.name, lang)}
+              onChange={(e) =>
+                setForm({ ...form, name: storedValue(e.target.value, crm.name, lang) })
+              }
               aria-invalid={Boolean(errors.name)}
             />
           </Field>
           <Field id="crm-env" label={t('crm.connection.environment')} error={errors.environment}>
             <Input
               id="crm-env"
-              value={form.environment}
-              onChange={(e) => setForm({ ...form, environment: e.target.value })}
+              value={shownValue(form.environment, crm.environment, lang)}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  environment: storedValue(e.target.value, crm.environment, lang),
+                })
+              }
             />
           </Field>
           <Field id="crm-endpoint" label={t('crm.connection.endpoint')} error={errors.endpoint}>
@@ -122,8 +129,10 @@ export function ConnectionPane() {
           <Field id="crm-auth" label={t('crm.connection.authMethod')} error={errors.authMethod}>
             <Input
               id="crm-auth"
-              value={form.authMethod}
-              onChange={(e) => setForm({ ...form, authMethod: e.target.value })}
+              value={shownValue(form.authMethod, crm.authMethod, lang)}
+              onChange={(e) =>
+                setForm({ ...form, authMethod: storedValue(e.target.value, crm.authMethod, lang) })
+              }
             />
           </Field>
           <ReadOnlyValue

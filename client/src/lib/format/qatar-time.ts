@@ -20,6 +20,9 @@ export function activeLocale(): string {
   return (i18n.resolvedLanguage ?? i18n.language) === 'ar' ? 'ar-QA-u-nu-latn' : 'en-GB'
 }
 
+/** The list comma for the active language: "، " in Arabic, ", " in English. */
+export const listSep = (): string => (activeLocale().startsWith('ar') ? '، ' : ', ')
+
 type Instant = string | Date
 type MaybeInstant = Instant | null | undefined
 
@@ -59,7 +62,7 @@ export function qatarDateTime(
   { year = true, label = true }: { year?: boolean; label?: boolean } = {},
 ) {
   if (!iso) return ''
-  const text = `${qatarDate(iso, { year })}, ${qatarTime(iso)}`
+  const text = `${qatarDate(iso, { year })}${listSep()}${qatarTime(iso)}`
   return label ? `${text} ${qatarTimeLabel()}` : text
 }
 
@@ -86,7 +89,7 @@ export function qatarDateParts(iso: Instant) {
 
 /** "Tue 29 Oct, 09:00 to 10:00 Qatar time" */
 export function qatarRange(startIso: Instant, endIso: Instant) {
-  return `${qatarDateShort(startIso)}, ${qatarTimeRange(startIso, endIso)} ${qatarTimeLabel()}`
+  return `${qatarDateShort(startIso)}${listSep()}${qatarTimeRange(startIso, endIso)} ${qatarTimeLabel()}`
 }
 
 /** "09:00 to 10:00" */

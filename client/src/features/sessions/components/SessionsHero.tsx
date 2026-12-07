@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { PhotoPanel } from '@/components/brand/PhotoPanel'
 import { CountUp } from '@/components/motion/CountUp'
 import { easeOut } from '@/components/motion/variants'
+import { listSep } from '@/lib/format/qatar-time'
 import { useSessionFormat } from '../hooks/useSessionFormat'
 import type { CatalogueData } from '../types'
 
@@ -71,7 +72,7 @@ export function SessionsHero({
             <dt className="text-xs text-white/70">{t('hero.next')}</dt>
             <dd className="font-display text-xl font-light md:text-2xl">
               {nextStart
-                ? `${format.dateShort(nextStart)}, ${format.time(nextStart)}`
+                ? `${format.dateShort(nextStart)}${listSep()}${format.time(nextStart)}`
                 : t('hero.none')}
             </dd>
           </div>

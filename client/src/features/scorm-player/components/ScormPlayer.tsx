@@ -51,12 +51,16 @@ function SinglePackagePlayer({
   programme: ProgrammeCode
   title: string
 }) {
-  const { t } = useTranslation('content')
+  const { t, i18n } = useTranslation('content')
   const state = useQuery(scormStateQuery(programme, code))
   const runtime = useScormRuntime(code, programme)
   const restart = useScormRestart(code)
   const invalidate = useInvalidateLearning()
   const [running, setRunning] = useState(false)
+  // The package reads ?lang= and renders in that language. Fixed at launch: changing the iframe
+  // src mid-session would reload the SCO and end its runtime session.
+  const [launchLang, setLaunchLang] = useState<'en' | 'ar'>('en')
+  const portalLang = (i18n.resolvedLanguage ?? i18n.language) === 'ar' ? 'ar' : 'en'
   const [confirmRestart, setConfirmRestart] = useState(false)
   const frameRef = useRef<HTMLIFrameElement>(null)
   const { stop } = runtime
@@ -97,6 +101,7 @@ function SinglePackagePlayer({
       successStatus: cmi.successStatus,
       scoreRaw: cmi.scoreRaw,
     })
+    setLaunchLang(portalLang)
     setRunning(true)
   }
 
@@ -123,6 +128,7 @@ function SinglePackagePlayer({
             successStatus: fresh.data.cmi.successStatus,
             scoreRaw: fresh.data.cmi.scoreRaw,
           })
+          setLaunchLang(portalLang)
           setRunning(true)
         }
       },
@@ -153,7 +159,7 @@ function SinglePackagePlayer({
           <iframe
             ref={frameRef}
             title={t('single.iframeTitle', { title })}
-            src={pkg.launchUrl ?? ''}
+            src={withLang(pkg.launchUrl ?? '', launchLang)}
             sandbox="allow-scripts allow-same-origin"
             className="block h-[78dvh] min-h-[34rem] w-full bg-sand md:h-[44rem]"
           />
@@ -236,4 +242,12 @@ function SinglePackagePlayer({
       />
     </div>
   )
+}
+
+/** Adds the portal language to the package launch URL (?lang=en|ar). */
+export function withLang(launchUrl: string, lang: 'en' | 'ar'): string {
+  if (!launchUrl) return ''
+  const [path = '', hash] = launchUrl.split('#')
+  const joined = `${path}${path.includes('?') ? '&' : '?'}lang=${lang}`
+  return hash === undefined ? joined : `${joined}#${hash}`
 }

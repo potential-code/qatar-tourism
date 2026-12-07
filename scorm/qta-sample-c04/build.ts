@@ -5,7 +5,15 @@
 import { copyFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
-const PACKAGE_FILES = ['imsmanifest.xml', 'index.html', 'styles.css', 'runtime.js', 'content.js']
+const PACKAGE_FILES = [
+  'imsmanifest.xml',
+  'index.html',
+  'styles.css',
+  'runtime.js',
+  'strings.en.js',
+  'strings.ar.js',
+  'content.js',
+]
 
 const sourceDir = import.meta.dir
 const targetDir = resolve(sourceDir, '../../client/public/scorm/qta-sample-c04')

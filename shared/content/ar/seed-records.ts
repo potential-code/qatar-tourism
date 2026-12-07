@@ -1,3 +1,4 @@
+import { arabicCount, CPD_UNIT_WORDS, isolate } from './bidi'
 import type { ArabicRule } from './types'
 
 /**
@@ -7,6 +8,10 @@ import type { ArabicRule } from './types'
  */
 
 const CREDENTIALS: Record<string, string> = {
+  'Renewal refresher course': 'الدورة التنشيطية للتجديد',
+  'Refresher course completed': 'اكتملت الدورة التنشيطية',
+  'Complete the short retraining path first': 'أكمل مسار إعادة التدريب القصير أولًا',
+  'This certificate has already been decided': 'سبق البت في هذه الشهادة',
   'Program A certificate': 'شهادة البرنامج A',
   'Understanding visitor needs workshop': 'ورشة فهم احتياجات الزائر',
   'Guest Service Excellence (illustrative external course)':
@@ -233,17 +238,37 @@ const RESPONSE_START = new RegExp(
   `^(?:${SENTENCE_LIST.map(escapeRegExp).join('|')}) (?:${SENTENCE_LIST.map((s) => escapeRegExp(s.split(' ').slice(0, 2).join(' '))).join('|')})`,
 )
 
+/** Suffixes the enrolment services append to a recorded path reason ("<reason>; <suffix>"). */
+const REASON_SUFFIX: Readonly<Record<string, string>> = {
+  'overridden by an administrator': 'مع تجاوز من المسؤول',
+  'profile completed before the learner started': 'اكتمل الملف الشخصي قبل أن يبدأ المتعلّم',
+  'accepted by the learner after a profile update': 'وافق عليه المتعلّم بعد تحديث الملف الشخصي',
+}
+
+/** The base reason from `resolvePathRule` (shared/content/paths.ts), in Arabic, or null. */
+function pathReason(text: string, translate: (text: string) => string): string | null {
+  const rule = text.match(/^Rule match \(priority (\d+)\): (.+)$/)
+  if (rule) return `مطابقة القاعدة (الأولوية ${rule[1]}): ${translate(rule[2] as string)}`
+  const fallback = text.match(/^Default path( \(profile incomplete\))?: (.+)$/)
+  if (fallback) {
+    return `المسار الافتراضي${fallback[1] ? ' (الملف الشخصي غير مكتمل)' : ''}: ${translate(
+      fallback[2] as string,
+    )}`
+  }
+  return null
+}
+
 const ENROLMENT_RULES: ArabicRule[] = [
   [
-    /^Rule match \(priority (\d+)\): (.+)$/,
-    (m, translate) => `مطابقة القاعدة (الأولوية ${m[1]}): ${translate(m[2] as string)}`,
-  ],
-  [
-    /^Default path( \(profile incomplete\))?: (.+?)(; overridden by an administrator)?$/,
-    (m, translate) =>
-      `المسار الافتراضي${m[1] ? ' (الملف الشخصي غير مكتمل)' : ''}: ${translate(m[2] as string)}${
-        m[3] ? '؛ مع تجاوز من المسؤول' : ''
-      }`,
+    /^((?:Rule match \(priority \d+\)|Default path(?: \(profile incomplete\))?): .+?)((?:; [^;]+)*)$/,
+    (m, translate) => {
+      const base = pathReason(m[1] as string, translate) ?? (m[1] as string)
+      const suffixes = (m[2] ?? '')
+        .split('; ')
+        .filter(Boolean)
+        .map((suffix) => REASON_SUFFIX[suffix] ?? translate(suffix))
+      return [base, ...suffixes].join('؛ ')
+    },
   ],
 ]
 
@@ -257,7 +282,34 @@ export const RECORDS_COPY: Readonly<Record<string, string>> = {
   ...RESPONSE_SENTENCES,
 }
 
+/** A title isolated when it is still Latin (a learner-typed course name has no Arabic). */
+const titleText = (text: string) => (/[A-Za-z]/.test(text) ? isolate(text) : text)
+const unitWords = (unit: string) =>
+  unit.startsWith('credit') ? CPD_UNIT_WORDS.credit : CPD_UNIT_WORDS.hour
+
+/** Notes and errors from client/src/services/external-certificates.service.ts. */
+const EXTERNAL_RULES: ArabicRule[] = [
+  [
+    /^(.+), (\d+(?:\.\d+)?) (?:CPD )?(hours?|credits?) claimed$/,
+    (m, translate) =>
+      `${titleText(translate(m[1] as string))}، طلب احتساب ${arabicCount(
+        m[2] as string,
+        unitWords(m[3] as string),
+        { genitive: true },
+      )}${/CPD/.test(m[0]) ? ' CPD' : ''}`,
+  ],
+  [
+    /^The recognised amount must be above zero and no more than the (\d+(?:\.\d+)?) (hours?|credits?) claimed$/,
+    (m) =>
+      `يجب أن يكون المقدار المعتمد أكبر من صفر وألا يتجاوز المقدار المطلوب (${arabicCount(
+        m[1] as string,
+        unitWords(m[2] as string),
+      )})`,
+  ],
+]
+
 export const RECORDS_RULES: readonly ArabicRule[] = [
   ...ENROLMENT_RULES,
+  ...EXTERNAL_RULES,
   [RESPONSE_START, (m) => arabicResponseText(m.input as string) ?? (m.input as string)],
 ]

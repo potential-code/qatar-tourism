@@ -297,7 +297,11 @@ function DecisionDialog({
               )
               onClose()
             } catch (error) {
-              toast.error(error instanceof ApiError ? error.message : t('certs.reviews.saveFailed'))
+              toast.error(
+                error instanceof ApiError
+                  ? tr(error.message, i18n.language)
+                  : t('certs.reviews.saveFailed'),
+              )
             }
           }}
         >

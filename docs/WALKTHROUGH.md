@@ -78,10 +78,13 @@ _Spec: `e2e/01-public-and-registration.spec.ts`, second test._
      terms. **Finish my profile**.
 4. Welcome page: "Program B: Visitor Service Essentials" and "Your starting path: Hotel guest
    services" (chosen by the profile rules).
-5. **Start pre-assessment.** Answer two questions correctly and three wrongly for a 40 percent
-   baseline. Results show by competency.
+5. **Start pre-assessment.** Answer Verify information and Communicate clearly correctly and the
+   other three wrongly for a 33 percent baseline. Scoring is weighted: the Discover needs
+   scenario is worth 2 points and the other four questions 1 point each (6 in all), so two right
+   answers give 33 percent, or 50 percent if one of them is the scenario. Results show by
+   competency.
 6. **Build my learning path.** Point out the "Demo mode: scripted recommendation" label, the
-   inputs (Baseline 40%), the rationale ("lowest baseline areas"), suggested units including
+   inputs (Baseline 33%), the rationale ("lowest baseline areas"), suggested units including
    "AI complaint scenario" and a **Recommended extra**. Choose **Start this path**.
 7. Open **Welcoming every visitor** (C01). Play the captioned sample video and show the
    transcript.

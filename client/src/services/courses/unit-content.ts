@@ -134,15 +134,25 @@ export const C07_PREVIEW = {
   ],
 } as const
 
-export const MEDIA: Record<'C01' | 'C03', { src: string; captions: string; poster: string }> = {
+/**
+ * Sample videos. `captions` is the English track; `captionsAr` is the Arabic track (same cue
+ * timings), which the player makes the default when the portal is in Arabic. The title burned
+ * into the video frame stays English.
+ */
+export const MEDIA: Record<
+  'C01' | 'C03',
+  { src: string; captions: string; captionsAr: string; poster: string }
+> = {
   C01: {
     src: '/media/c01-welcoming-every-visitor.mp4',
     captions: '/media/c01-welcoming-every-visitor.en.vtt',
+    captionsAr: '/media/c01-welcoming-every-visitor.ar.vtt',
     poster: '/media/c01-poster.jpg',
   },
   C03: {
     src: '/media/c03-clear-and-inclusive-communication.mp4',
     captions: '/media/c03-clear-and-inclusive-communication.en.vtt',
+    captionsAr: '/media/c03-clear-and-inclusive-communication.ar.vtt',
     poster: '/media/c03-poster.jpg',
   },
 }
