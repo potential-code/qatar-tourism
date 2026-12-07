@@ -12,6 +12,7 @@ import { tr } from '@/i18n/localised'
 import { ApiError } from '@/lib/api-error'
 import { useSaveResource } from '../../queries/learning.queries'
 import type { UnitContent } from '../../types'
+import { assignmentLink } from '../../utils/itemLink'
 
 type Content = Extract<UnitContent, { kind: 'resource' }>
 
@@ -128,7 +129,10 @@ export function ResourceUnit({
           </Button>
           {content.completesOnApproval ? (
             <Button asChild>
-              <Link to={'/learner/assignments' as never} search={{ programme } as never}>
+              <Link
+                to={assignmentLink(programme).to as never}
+                search={assignmentLink(programme).search as never}
+              >
                 {t('learning.resource.submitShort')}{' '}
                 <ArrowRight aria-hidden className="rtl:-scale-x-100" />
               </Link>

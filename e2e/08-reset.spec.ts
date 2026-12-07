@@ -44,9 +44,14 @@ test('the named reset restores the snapshot and reproduces identical dashboard n
   await expect(page.getByRole('button', { name: /^A certificates issued 122/ })).toBeVisible()
 })
 
-test('a learner cannot see or reach the reset', async ({ page }) => {
+test('a learner cannot reach the admin reset page, but has the top-bar reset', async ({ page }) => {
   await signInAs(page, ACCOUNTS.maha, '/admin/manage/audit')
   await expect(page).toHaveURL(/\/learner$/)
   await expect(page.getByRole('button', { name: 'Reset demo data' })).toHaveCount(0)
-  await expect(page.getByRole('button', { name: /^Demo toolbar/ })).toHaveCount(0)
+  // Presenter aid (DEVIATIONS.md #16): the top bar resets from any portal, after a confirmation.
+  await page.getByRole('button', { name: 'Reset demo' }).click()
+  await expect(page.getByRole('alertdialog', { name: 'Reset demo data?' })).toBeVisible()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Reset demo' }).click()
+  await expect(page.getByText('Demo data reset', { exact: true })).toBeVisible()
+  await expect(page).toHaveURL(/\/learner/)
 })

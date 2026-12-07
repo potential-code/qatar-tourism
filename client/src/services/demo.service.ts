@@ -1,7 +1,7 @@
 import type { DemoMetaView } from '@shared/schemas'
 import { resetDemo } from '@/mocks/db'
-import { anchorClock, commit, db, delay, nowIso, requireRole, requireUser } from './api'
-import { audit } from './audit.service'
+import { anchorClock, commit, db, delay, nowIso, requireUser } from './api'
+import { recordAudit } from './audit.service'
 
 /** The demo snapshot: its metadata, and the administrator's reset (brief §17). */
 
@@ -24,16 +24,20 @@ export async function getDemoMeta(): Promise<DemoMetaView> {
 
 /**
  * Restores the deterministic snapshot: rebuilds every collection from the seed, empties
- * uploaded demo files, restarts the demo clock and keeps the administrator signed in. Admin
- * only. Audited after the rebuild, since the old audit trail is part of what a reset replaces.
+ * uploaded demo files, restarts the demo clock and keeps a seeded account signed in. Any
+ * signed-in user may reset (presenter aid in the top bar, DEVIATIONS.md, 7 Dec 2026). An account
+ * registered during the walkthrough is not in the seed, so the reset signs it out
+ * (`signedOut: true`). Audited after the rebuild, since the old audit trail is part of what a
+ * reset replaces.
  */
 export async function resetDemoData() {
   await delay(400)
-  requireRole('admin')
+  const actor = requireUser()
   await resetDemo()
+  const signedOut = !db.session
   anchorClock()
   const meta = metaView()
-  audit({
+  recordAudit(signedOut ? null : { id: actor.id, role: actor.role, name: actor.name }, {
     action: 'demo.reset',
     objectType: 'demo',
     objectId: 'snapshot',
@@ -42,7 +46,7 @@ export async function resetDemoData() {
       seedVersion: meta.seedVersion,
       counts: meta.counts,
     },
-    reason: 'Administrator restored the demonstration snapshot',
+    reason: 'Demo snapshot restored from the demo controls',
   })
   commit()
   return {
@@ -50,5 +54,6 @@ export async function resetDemoData() {
       'Demo data has been reset to the snapshot. All learner and training data is fictional.',
     resetAt: meta.now,
     meta,
+    signedOut,
   }
 }

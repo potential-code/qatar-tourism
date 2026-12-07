@@ -44,8 +44,8 @@ test('sign-in demo learner opens Noor at the profile wizard, then the B welcome 
   await expect(page.getByRole('heading', { name: 'Welcome, Noor' })).toBeVisible()
   await expect(page.getByText('Program B: Visitor Service Essentials')).toBeVisible()
 
+  // One click: the welcome's "Start pre-assessment" opens the questions directly.
   await page.getByRole('link', { name: 'Start pre-assessment' }).click()
-  await page.getByRole('button', { name: 'Start pre-assessment' }).click()
   const baseline = await answerAssessment(page, ['communicate_clearly'])
   await expect(page.getByText(`${baseline.percent}%`, { exact: true }).first()).toBeVisible()
 })

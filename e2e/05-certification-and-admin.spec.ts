@@ -28,8 +28,8 @@ test('13–14 min: Omar plans his response, submits his assignment and Amal appr
 
   await page.goto('/learner/learning?programme=A')
   await page.getByRole('link', { name: /Practical assignment/ }).click()
-  await expect(page).toHaveURL(/\/learner\/assignments/)
-  await page.getByRole('link', { name: 'Visitor service response plan' }).click()
+  // The path step opens Programme A's assignment directly, not the list.
+  await expect(page).toHaveURL(/\/learner\/assignments\/A-ASSIGN-1/)
   await page.getByLabel('Your response plan').fill(RESPONSE_PLAN)
   await page.getByRole('button', { name: /^Submit/ }).click()
   await expect(page.getByText('Version 1 is with Amal Al Nouri')).toBeVisible()

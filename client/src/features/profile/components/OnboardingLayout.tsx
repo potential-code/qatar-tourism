@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { CornerPattern, Logo } from '@/components/brand'
 import { DemoBadge } from '@/components/layout'
 import { Button } from '@/components/ui/button'
+import { DemoControls } from '@/features/demo-toolbar/components/DemoControls'
 import { useSignOut } from '@/hooks/useSession'
 import { cn } from '@/lib/utils'
 
@@ -32,6 +33,7 @@ export function OnboardingLayout({ children, aside }: { children: ReactNode; asi
           </Link>
           <div className="flex items-center gap-3">
             <DemoBadge compact className="hidden sm:flex" />
+            <DemoControls />
             <Button
               variant="ghost"
               size="sm"

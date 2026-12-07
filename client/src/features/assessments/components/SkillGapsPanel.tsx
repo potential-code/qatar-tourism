@@ -1,4 +1,5 @@
 import type { ProgrammeCode } from '@shared/constants'
+import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, Route, Target } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
@@ -6,13 +7,15 @@ import { useTranslation } from 'react-i18next'
 import { CornerPattern } from '@/components/brand/CornerPattern'
 import { spring } from '@/components/motion/variants'
 import { Button } from '@/components/ui/button'
+import { recommendationQuery } from '@/features/ai-path/queries/ai-path.queries'
 import { competencyIcon } from '../utils/competency-icons'
 
 const competencyKey = (key: string) => `competency.${key}` as 'competency.discover_needs'
 
 /**
  * After the baseline: the skill gaps sent to the AI path generator, listed as chips, beside the
- * one call to action of the screen, "Build my learning path" (brief §5 step 2).
+ * one call to action of the screen, "Build my learning path" (brief §5 step 2), or "View my
+ * learning path" once a path has been accepted.
  */
 export function SkillGapsPanel({
   gaps,
@@ -23,6 +26,8 @@ export function SkillGapsPanel({
 }) {
   const { t } = useTranslation('assessments')
   const reduce = useReducedMotion()
+  // Once the learner has accepted a path, the call to action opens it instead of building again.
+  const built = useQuery(recommendationQuery(programme)).data?.accepted === true
   return (
     <section
       aria-labelledby="gaps-title"
@@ -75,9 +80,15 @@ export function SkillGapsPanel({
         </div>
         <motion.div whileTap={reduce ? undefined : { scale: 0.97 }} transition={spring}>
           <Button asChild size="lg" variant="maroon" className="w-full sm:w-auto">
-            <Link to="/learner/learning/path" search={{ programme }}>
-              {t('result.buildPath')} <ArrowRight aria-hidden className="rtl:-scale-x-100" />
-            </Link>
+            {built ? (
+              <Link to="/learner/learning" search={{ programme }}>
+                {t('result.viewPath')} <ArrowRight aria-hidden className="rtl:-scale-x-100" />
+              </Link>
+            ) : (
+              <Link to="/learner/learning/path" search={{ programme, build: true }}>
+                {t('result.buildPath')} <ArrowRight aria-hidden className="rtl:-scale-x-100" />
+              </Link>
+            )}
           </Button>
         </motion.div>
       </div>

@@ -29,7 +29,7 @@ export function CourseLayout({
 }: {
   journey: Journey
   programme: ProgrammeCode
-  /** The open unit's code, or PATH_OVERVIEW_ID for the overview pane. */
+  /** The open unit's code, another step's path-item id, or PATH_OVERVIEW_ID for the overview. */
   currentId: string
   nowLabel: string
   headerActions?: ReactNode
@@ -38,7 +38,11 @@ export function CourseLayout({
 }) {
   const groups = useMemo(() => buildCourseMenu(journey), [journey])
   const items = useMemo(() => flattenMenu(groups), [groups])
-  const current = currentId === PATH_OVERVIEW_ID ? undefined : findUnit(items, currentId)
+  // A unit is found by its course code; any other step (an assessment) by its path-item id.
+  const current =
+    currentId === PATH_OVERVIEW_ID
+      ? undefined
+      : (findUnit(items, currentId) ?? items.find((i) => i.id === currentId))
   const index = current ? items.indexOf(current) : -1
   const unitCount = groups
     .filter((g) => !g.recommended)

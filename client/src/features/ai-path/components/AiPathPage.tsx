@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { ClipboardCheck, Wand2 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PhotoPanel } from '@/components/brand/PhotoPanel'
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
@@ -44,7 +44,21 @@ function PathSkeleton() {
 function AiPath({ ctx }: { ctx: ProgrammeContext }) {
   const { t } = useTranslation('learner')
   const rec = useQuery(recommendationQuery(ctx.programme))
-  const [phase, setPhase] = useState<'idle' | 'generating' | 'done'>('idle')
+  const search = useSearch({ strict: false }) as { build?: boolean }
+  const navigate = useNavigate()
+  // `?build=1` comes from a "Build my learning path" button: start generating at once instead of
+  // asking a second time. The flag is dropped from the URL so a reload does not build again.
+  const [phase, setPhase] = useState<'idle' | 'generating' | 'done'>(
+    search.build ? 'generating' : 'idle',
+  )
+  useEffect(() => {
+    if (!search.build) return
+    void navigate({
+      to: '.',
+      search: (prev: Record<string, unknown>) => ({ ...prev, build: undefined }),
+      replace: true,
+    } as never)
+  }, [search.build, navigate])
   const shown = phase === 'done' || (phase === 'idle' && rec.data?.accepted)
 
   return (
@@ -99,7 +113,7 @@ function AiPath({ ctx }: { ctx: ProgrammeContext }) {
                 <Link
                   to="/learner/assessments/$kind"
                   params={{ kind: 'pre' }}
-                  search={{ programme: ctx.programme }}
+                  search={{ programme: ctx.programme, start: true }}
                 >
                   {t('aiPath.startPre')}
                 </Link>

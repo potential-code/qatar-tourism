@@ -91,8 +91,11 @@ if (typeof window !== 'undefined') {
 
 /** Restores the seed and empties uploaded files. Keeps the session, so the presenter stays in. */
 export async function resetDemo(): Promise<DemoDb> {
-  const session = db.session
-  replaceDb({ ...createDemoDb(db.meta?.referenceDate ?? seedReferenceDate()), session })
+  const fresh = createDemoDb(db.meta?.referenceDate ?? seedReferenceDate())
+  // Keep the session only if its account is in the seed (not one registered in the walkthrough).
+  const session =
+    db.session && fresh.users.some((u) => u.id === db.session?.userId) ? db.session : null
+  replaceDb({ ...fresh, session })
   await clearUploads()
   await save()
   return db

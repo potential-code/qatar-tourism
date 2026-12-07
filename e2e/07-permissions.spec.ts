@@ -43,28 +43,22 @@ test('a ?mode=trainer link never grants a learner trainer access', async ({ page
   await expect(sso.getByRole('button', { name: /Simulated$/ })).toHaveCount(2)
 })
 
-test('the facilitator switch is for the demo administrator only', async ({ page }) => {
-  // A learner signed in with the form has no demo toolbar.
+test('every portal has the demo controls (presenter aid, DEVIATIONS.md #16)', async ({ page }) => {
+  // A learner signed in with the form can switch portal.
   await signInWithForm(page, EMAILS.maha)
   await expect(page).toHaveURL(/\/learner/)
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-  await expect(page.getByRole('button', { name: /^Demo toolbar/ })).toHaveCount(0)
-
-  // A trainer has none either.
-  await signInWithForm(page, EMAILS.trainer(1), 'trainer')
-  await expect(page).toHaveURL(/\/trainer/)
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-  await expect(page.getByRole('button', { name: /^Demo toolbar/ })).toHaveCount(0)
-
-  // The administrator has it, and keeps it while viewing as a persona.
-  await signInWithForm(page, EMAILS.admin, 'admin')
+  const switchPortal = page.getByRole('button', { name: 'Switch portal' })
+  await expect(switchPortal).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Reset demo' })).toBeVisible()
+  await switchPortal.click()
+  await page.getByRole('menuitem', { name: /^Academy Admin/ }).click()
   await expect(page).toHaveURL(/\/admin/)
-  const toolbar = page.getByRole('button', { name: /^Demo toolbar/ })
-  await expect(toolbar).toBeVisible()
-  await toolbar.click()
+
+  // From the admin portal, back to a persona; the controls stay.
+  await switchPortal.click()
   await page.getByRole('menuitem', { name: /^Maha/ }).click()
   await expect(page).toHaveURL(/\/learner/)
-  await expect(toolbar).toBeVisible()
+  await expect(switchPortal).toBeVisible()
 })
 
 test("Trainer 1 sees an access message on Trainer 2's session and roster URLs", async ({

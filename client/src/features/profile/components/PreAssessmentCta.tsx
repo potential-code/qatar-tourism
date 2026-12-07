@@ -35,7 +35,7 @@ export function PreAssessmentCta() {
           <Link
             to="/learner/assessments/$kind"
             params={{ kind: 'pre' }}
-            search={{ programme: 'B' }}
+            search={{ programme: 'B', start: true }}
           >
             {t('profile.welcome.startPre')}
             <ArrowRight aria-hidden className="rtl:-scale-x-100" />

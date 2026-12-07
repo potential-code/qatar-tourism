@@ -9,9 +9,12 @@ import { startSession } from './session'
  * a clearly marked demo toolbar. Keep this separate from ordinary public registration."),
  * formerly server/modules/profiles/facilitator.service.ts.
  *
- * Only the seeded demo administrator may use it. Switching signs in as one of a fixed list of
- * SEEDED demo accounts; it can never reach a newly registered account. The facilitator's
- * identity is kept on the session (`facilitatorId`), so signing out ends facilitator access.
+ * Presenter aid (DEVIATIONS.md, 7 Dec 2026): any signed-in demo user may switch, so the
+ * presenter can move between portals without signing in as the administrator first. The brief
+ * §3 rule that a learner cannot reach another portal "by changing a URL or selector" is relaxed
+ * for this clearly marked demo control only; route guards still check the signed-in role.
+ * Switching signs in as one of a fixed list of SEEDED demo accounts; it can never reach a newly
+ * registered account. The session keeps the demo administrator behind it (`facilitatorId`).
  */
 
 /** Seeded user id per target: ids are stable, sign-in addresses are derived from names. */
@@ -47,12 +50,18 @@ const PERSONA_PURPOSE: Partial<Record<FacilitatorTarget, string>> = {
 const isAdmin = (userId: string | null | undefined) =>
   Boolean(userId) && db.users.find((u) => u.id === userId)?.role === 'admin'
 
-/** The admin id behind the current session: the admin themselves, or the facilitator. */
+const DEMO_ADMIN_ID = 'user-admin'
+
+/**
+ * The admin id behind the current session: the admin themselves, the facilitator who switched,
+ * or (presenter aid) the seeded demo administrator for any other signed-in user.
+ */
 function facilitatorId(): string | null {
   const user = requireUser()
   if (user.role === 'admin') return user.id
   const behind = db.session?.facilitatorId
-  return behind && isAdmin(behind) ? behind : null
+  if (behind && isAdmin(behind)) return behind
+  return isAdmin(DEMO_ADMIN_ID) ? DEMO_ADMIN_ID : null
 }
 
 function listTargets() {
@@ -90,18 +99,18 @@ export async function getFacilitatorStatus() {
 export async function switchFacilitator(input: FacilitatorTarget) {
   await delay()
   const { target } = parseInput(facilitatorSwitchInput, { target: input })
+  const actor = requireUser()
   const adminId = facilitatorId()
-  if (!adminId) {
-    throw ApiError.forbidden('The demo toolbar is available to the demo administrator only')
-  }
+  if (!adminId) throw ApiError.forbidden('The demo toolbar is not available in this dataset')
   const account = db.users.find((u) => u.id === TARGET_USER_IDS[target])
   if (!account) throw ApiError.notFound('That demo account is not in the current dataset')
   const admin = db.users.find((u) => u.id === adminId)
   if (admin?.role !== 'admin') throw ApiError.forbidden()
 
   startSession(account, admin.id)
+  // The person who pressed the switch is the actor; the reason names the demo control.
   recordAudit(
-    { id: admin.id, role: 'admin', name: admin.name },
+    { id: actor.id, role: actor.role, name: actor.name },
     {
       action: 'demo.role_switch',
       objectType: 'user',

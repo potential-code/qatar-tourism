@@ -1,11 +1,11 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { AssessmentPage } from '@/features/assessments/components/AssessmentPage'
-import { programmeSearch } from '@/features/learning/utils/search'
+import { assessmentSearch } from '@/features/learning/utils/search'
 
 const KINDS = ['pre', 'post', 'formative'] as const
 
 export const Route = createFileRoute('/learner/assessments/$kind')({
-  validateSearch: programmeSearch,
+  validateSearch: assessmentSearch,
   beforeLoad: ({ params }) => {
     if (!KINDS.includes(params.kind as (typeof KINDS)[number])) throw notFound()
   },

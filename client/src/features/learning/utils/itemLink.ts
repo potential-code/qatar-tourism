@@ -4,11 +4,30 @@ type LinkableItem = {
   kind: string
   courseCode: string | null
   scenarioKey?: string | null
+  state?: string
+}
+
+/** Each programme's one assignment (seed catalogue), so its path step opens it directly. */
+const ASSIGNMENT_CODE: Partial<Record<ProgrammeCode, string>> = {
+  A: 'A-ASSIGN-1',
+  B: 'B-SHORT-1',
+}
+
+/** Where a programme's assignment opens: its detail page, or the list if it has none. */
+export function assignmentLink(programme: ProgrammeCode): {
+  to: string
+  search: Record<string, string>
+} {
+  const code = ASSIGNMENT_CODE[programme]
+  return code
+    ? { to: `/learner/assignments/${code}`, search: {} }
+    : { to: '/learner/assignments', search: { programme } }
 }
 
 /**
- * Where a path item lives. Units, assessments and the path are this feature's pages; practice,
- * sessions and assignments belong to other portal pages and are linked, not rebuilt.
+ * Where a path item lives. Units and assessments open inside the course layout; practice,
+ * sessions and assignments belong to other portal pages and are linked, not rebuilt. A baseline
+ * not yet taken opens straight on its questions (`start`).
  */
 export function itemLink(
   item: LinkableItem,
@@ -17,11 +36,14 @@ export function itemLink(
   const search = { programme }
   switch (item.kind) {
     case 'assessment_pre':
-      return { to: '/learner/assessments/pre', search }
+      return {
+        to: '/learner/learning/assessment/pre',
+        search: item.state === 'completed' ? search : { ...search, start: 'true' },
+      }
     case 'assessment_post':
-      return { to: '/learner/assessments/post', search }
+      return { to: '/learner/learning/assessment/post', search }
     case 'assessment_formative':
-      return { to: '/learner/assessments/formative', search }
+      return { to: '/learner/learning/assessment/formative', search }
     case 'ai_practice':
       return {
         to: '/learner/practice',
@@ -30,7 +52,7 @@ export function itemLink(
     case 'session':
       return { to: '/learner/sessions', search }
     case 'assignment':
-      return { to: '/learner/assignments', search }
+      return assignmentLink(programme)
     default:
       return item.courseCode
         ? { to: `/learner/learning/${item.courseCode}`, search }

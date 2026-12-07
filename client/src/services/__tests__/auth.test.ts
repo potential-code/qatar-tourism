@@ -70,7 +70,7 @@ describe('sign in and out', () => {
 })
 
 describe('demo facilitator toolbar', () => {
-  test('active for the admin with every seeded target; inactive for others', async () => {
+  test('active for every signed-in user with every seeded target (presenter aid)', async () => {
     actAs(db, 'user-admin')
     const status = await getFacilitatorStatus()
     expect(status.active).toBe(true)
@@ -85,8 +85,17 @@ describe('demo facilitator toolbar', () => {
       code: 'L0001',
     })
     actAs(db, 'user-l0001')
-    expect((await getFacilitatorStatus()).active).toBe(false)
-    await expect(switchFacilitator('admin')).rejects.toMatchObject({ status: 403 })
+    expect((await getFacilitatorStatus()).active).toBe(true)
+    expect(await switchFacilitator('admin')).toEqual({ role: 'admin', name: expect.any(String) })
+    expect(db.session).toEqual({ userId: 'user-admin', facilitatorId: 'user-admin' })
+    const audit = db.auditEvents.find((e) => e.action === 'demo.role_switch')
+    expect(audit).toMatchObject({ actorId: 'user-l0001', objectId: 'user-admin' })
+  })
+
+  test('is unavailable signed out', async () => {
+    actAs(db, null)
+    await expect(getFacilitatorStatus()).rejects.toMatchObject({ status: 401 })
+    await expect(switchFacilitator('admin')).rejects.toMatchObject({ status: 401 })
   })
 
   test('switching keeps the facilitator, stays available, and is audited', async () => {
@@ -107,11 +116,11 @@ describe('demo facilitator toolbar', () => {
     expect(db.session?.userId).toBe('user-l0036')
   })
 
-  test('signing out ends facilitator access', async () => {
+  test('signing out drops the facilitator behind the session', async () => {
     actAs(db, 'user-admin')
     await switchFacilitator('persona-1')
     await signOut()
     await signIn('maha.alnouri@example.com', 'password')
-    expect((await getFacilitatorStatus()).active).toBe(false)
+    expect(db.session?.facilitatorId).toBeNull()
   })
 })

@@ -21,11 +21,14 @@ export function AssessmentResultView({
   programme,
   canRetry,
   onRetry,
+  inCourse = false,
 }: {
   result: AssessmentResult
   programme: ProgrammeCode
   canRetry: boolean
   onRetry?: () => void
+  /** Opened from the course menu: the way out leads back to My learning. */
+  inCourse?: boolean
 }) {
   const { t } = useTranslation('assessments')
   const title = kindLabel(t, result.kind, programme)
@@ -106,8 +109,8 @@ export function AssessmentResultView({
           </Button>
         ) : null}
         <Button asChild size="lg" variant="outline">
-          <Link to="/learner/assessments" search={{ programme }}>
-            {t('result.all')}
+          <Link to={inCourse ? '/learner/learning' : '/learner/assessments'} search={{ programme }}>
+            {inCourse ? t('result.backToCourse') : t('result.all')}
           </Link>
         </Button>
       </div>

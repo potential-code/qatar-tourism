@@ -75,12 +75,12 @@ on 5250 (`e2e/support/env.ts`).
 
 - Each browser holds its **own copy** of the demo database in IndexedDB (`qta-demo`). Two
   browsers, or two people, never see each other's changes.
-- Learner, trainer and admin views connect **within one browser**: switch roles with the demo
-  toolbar (or sign out and in) in the same window, and each role sees the others' changes.
+- Learner, trainer and admin views connect **within one browser**: switch with **Switch portal**
+  in the top bar (or sign out and in) in the same window, and each role sees the others' changes.
 - Changes survive a reload. Files chosen for an assignment but not yet submitted do not.
-- **Reset** restores the seed: Academy Management → Audit and demo reset
-  (`/admin/manage/audit`) → **Reset demo data**, then confirm. The admin stays signed in.
-  Learners and trainers cannot reach it.
+- **Reset** restores the seed: **Reset demo** in the top bar of any portal, then confirm (also in
+  Academy Management → Audit and demo reset, `/admin/manage/audit`). A seeded account stays
+  signed in; an account registered during the walkthrough is signed out.
 - Clearing the site data for the demo's address in the browser also starts again from the seed.
 
 The seed is deterministic: the same reference date always gives the same rows, IDs and charts.
@@ -91,7 +91,7 @@ Every seeded account uses the password **`password`**.
 
 | Account                             | Role                                                             |
 | ----------------------------------- | ---------------------------------------------------------------- |
-| `admin@example.com` (Academy Admin) | Demo administrator. Has the demo toolbar                         |
+| `admin@example.com` (Academy Admin) | Demo administrator                                               |
 | `noor.haddad@example.com`           | Fresh learner L0036. Starts at the profile wizard                |
 | `maha.alnouri@example.com`          | Principal persona L0001                                          |
 | `amal.alnouri@example.com`          | Trainer T01. Every trainer is `firstname.lastname@example.com`   |
@@ -120,9 +120,9 @@ the personas below and Mariam. Addresses are name-based on purpose (`docs/DEVIAT
 | T04  | Rafael Sousa   | T09  | Hassan Farouk |
 | T05  | Noura Al Saleh | T10  | Aisha Rahman  |
 
-The **demo toolbar** appears only for `admin@example.com`. It switches between the five
-personas, the ten trainers and the admin without re-entering passwords. It cannot reach any
-other account.
+**Switch portal** in the top bar (any signed-in demo user, DEVIATIONS.md #16) switches between
+the walkthrough personas, the ten trainers and the admin without re-entering passwords. It cannot
+reach any other account.
 
 The two simulated SSO buttons sign in as fixed learners `amira.alansari@example.com` (L0013) and
 `rania.althani@example.com` (L0016).

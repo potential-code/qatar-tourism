@@ -74,6 +74,7 @@ import { Route as AdminManagePathsIndexRouteImport } from './routes/admin/manage
 import { Route as AdminManagePathsPathIdRouteImport } from './routes/admin/manage/paths.$pathId'
 import { Route as AdminManageUsersIndexRouteImport } from './routes/admin/manage/users.index'
 import { Route as AdminManageUsersUserIdRouteImport } from './routes/admin/manage/users.$userId'
+import { Route as LearnerLearningAssessmentKindRouteImport } from './routes/learner/learning/assessment.$kind'
 import { Route as LearnerPracticeAttemptsAttemptIdRouteImport } from './routes/learner/practice.attempts.$attemptId'
 import { Route as TrainerSessionsSessionIdIndexRouteImport } from './routes/trainer/sessions/$sessionId/index'
 import { Route as TrainerSessionsSessionIdEditRouteImport } from './routes/trainer/sessions/$sessionId/edit'
@@ -408,6 +409,12 @@ const AdminManageUsersUserIdRoute = AdminManageUsersUserIdRouteImport.update({
   path: '/manage/users/$userId',
   getParentRoute: () => AdminRoute,
 } as any)
+const LearnerLearningAssessmentKindRoute =
+  LearnerLearningAssessmentKindRouteImport.update({
+    id: '/learning/assessment/$kind',
+    path: '/learning/assessment/$kind',
+    getParentRoute: () => LearnerRoute,
+  } as any)
 const LearnerPracticeAttemptsAttemptIdRoute =
   LearnerPracticeAttemptsAttemptIdRouteImport.update({
     id: '/practice/attempts/$attemptId',
@@ -491,6 +498,7 @@ export interface FileRoutesByFullPath {
   '/trainer/sessions/': typeof TrainerSessionsIndexRoute
   '/admin/manage/paths/$pathId': typeof AdminManagePathsPathIdRoute
   '/admin/manage/users/$userId': typeof AdminManageUsersUserIdRoute
+  '/learner/learning/assessment/$kind': typeof LearnerLearningAssessmentKindRoute
   '/learner/practice/attempts/$attemptId': typeof LearnerPracticeAttemptsAttemptIdRoute
   '/trainer/sessions/$sessionId/edit': typeof TrainerSessionsSessionIdEditRoute
   '/admin/manage/paths/': typeof AdminManagePathsIndexRoute
@@ -558,6 +566,7 @@ export interface FileRoutesByTo {
   '/trainer/sessions': typeof TrainerSessionsIndexRoute
   '/admin/manage/paths/$pathId': typeof AdminManagePathsPathIdRoute
   '/admin/manage/users/$userId': typeof AdminManageUsersUserIdRoute
+  '/learner/learning/assessment/$kind': typeof LearnerLearningAssessmentKindRoute
   '/learner/practice/attempts/$attemptId': typeof LearnerPracticeAttemptsAttemptIdRoute
   '/trainer/sessions/$sessionId/edit': typeof TrainerSessionsSessionIdEditRoute
   '/admin/manage/paths': typeof AdminManagePathsIndexRoute
@@ -629,6 +638,7 @@ export interface FileRoutesById {
   '/trainer/sessions/': typeof TrainerSessionsIndexRoute
   '/admin/manage/paths/$pathId': typeof AdminManagePathsPathIdRoute
   '/admin/manage/users/$userId': typeof AdminManageUsersUserIdRoute
+  '/learner/learning/assessment/$kind': typeof LearnerLearningAssessmentKindRoute
   '/learner/practice/attempts/$attemptId': typeof LearnerPracticeAttemptsAttemptIdRoute
   '/trainer/sessions/$sessionId/edit': typeof TrainerSessionsSessionIdEditRoute
   '/admin/manage/paths/': typeof AdminManagePathsIndexRoute
@@ -701,6 +711,7 @@ export interface FileRouteTypes {
     | '/trainer/sessions/'
     | '/admin/manage/paths/$pathId'
     | '/admin/manage/users/$userId'
+    | '/learner/learning/assessment/$kind'
     | '/learner/practice/attempts/$attemptId'
     | '/trainer/sessions/$sessionId/edit'
     | '/admin/manage/paths/'
@@ -768,6 +779,7 @@ export interface FileRouteTypes {
     | '/trainer/sessions'
     | '/admin/manage/paths/$pathId'
     | '/admin/manage/users/$userId'
+    | '/learner/learning/assessment/$kind'
     | '/learner/practice/attempts/$attemptId'
     | '/trainer/sessions/$sessionId/edit'
     | '/admin/manage/paths'
@@ -838,6 +850,7 @@ export interface FileRouteTypes {
     | '/trainer/sessions/'
     | '/admin/manage/paths/$pathId'
     | '/admin/manage/users/$userId'
+    | '/learner/learning/assessment/$kind'
     | '/learner/practice/attempts/$attemptId'
     | '/trainer/sessions/$sessionId/edit'
     | '/admin/manage/paths/'
@@ -1323,6 +1336,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminManageUsersUserIdRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/learner/learning/assessment/$kind': {
+      id: '/learner/learning/assessment/$kind'
+      path: '/learning/assessment/$kind'
+      fullPath: '/learner/learning/assessment/$kind'
+      preLoaderRoute: typeof LearnerLearningAssessmentKindRouteImport
+      parentRoute: typeof LearnerRoute
+    }
     '/learner/practice/attempts/$attemptId': {
       id: '/learner/practice/attempts/$attemptId'
       path: '/practice/attempts/$attemptId'
@@ -1412,6 +1432,7 @@ interface LearnerRouteChildren {
   LearnerCertificatesIndexRoute: typeof LearnerCertificatesIndexRoute
   LearnerLearningIndexRoute: typeof LearnerLearningIndexRoute
   LearnerPracticeIndexRoute: typeof LearnerPracticeIndexRoute
+  LearnerLearningAssessmentKindRoute: typeof LearnerLearningAssessmentKindRoute
   LearnerPracticeAttemptsAttemptIdRoute: typeof LearnerPracticeAttemptsAttemptIdRoute
 }
 
@@ -1432,6 +1453,7 @@ const LearnerRouteChildren: LearnerRouteChildren = {
   LearnerCertificatesIndexRoute: LearnerCertificatesIndexRoute,
   LearnerLearningIndexRoute: LearnerLearningIndexRoute,
   LearnerPracticeIndexRoute: LearnerPracticeIndexRoute,
+  LearnerLearningAssessmentKindRoute: LearnerLearningAssessmentKindRoute,
   LearnerPracticeAttemptsAttemptIdRoute: LearnerPracticeAttemptsAttemptIdRoute,
 }
 

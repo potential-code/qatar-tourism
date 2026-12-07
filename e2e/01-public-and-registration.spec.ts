@@ -88,8 +88,8 @@ test('2–5 min: register, profile, baseline and a generated B path', async ({ p
   await expect(page.getByText('Your starting path: Hotel guest services')).toBeVisible()
 
   // Baseline: five questions, no pass mark.
+  // One click: the welcome's "Start pre-assessment" opens the questions directly.
   await page.getByRole('link', { name: 'Start pre-assessment' }).click()
-  await page.getByRole('button', { name: 'Start pre-assessment' }).click()
   // Questions are drawn at random, so the learner's gaps are set by competency: strong on discover
   // needs and verify information. The score is points-weighted, so it is read from the draw.
   const baseline = await answerAssessment(page, ['discover_needs', 'verify_information'])
@@ -98,7 +98,7 @@ test('2–5 min: register, profile, baseline and a generated B path', async ({ p
   await expect(page.getByRole('heading', { name: 'Your personalised learning path' })).toBeVisible()
   await expect(page.getByText('Demo mode: scripted recommendation')).toBeVisible()
   await expect(page.getByRole('heading', { name: `Baseline ${baseline.percent}%` })).toBeVisible()
-  await page.getByRole('button', { name: 'Build my learning path' }).click()
+  // One click: arriving from the result starts the generator; no second build button.
   await expect(page.getByRole('figure', { name: 'Why we recommend this' })).toContainText(
     'lowest baseline areas',
   )

@@ -26,7 +26,7 @@ says: "Demonstration environment. All learner and training data is fictional."
 | CRM registration and synchronisation                                              | Simulated  | Not connected. Integration settings shows state **"Not connected"** with the reason                                                                                                              |
 | Three-step profile wizard, draft resume                                           | Functional | Stored per learner. Drives path assignment rules                                                                                                                                                 |
 | Program A enrolment from the public site                                          | Functional | Explicit choice. Confirms under the demo approval rule shown (read-only) in Programme management. Existing B progress is kept                                                                    |
-| Demo toolbar (role switching)                                                     | Functional | Admin only. Signs in as the seeded personas, trainers and admin in the same browser, so each role sees the others' changes. Clearly marked as the demo toolbar                                   |
+| Demo controls (switch portal, reset)                                              | Functional | In every portal and onboarding top bar, for any signed-in demo user (DEVIATIONS.md #16). *Switch portal* signs in as the seeded personas, trainers and admin in the same browser, so each role sees the others' changes. *Reset demo* restores the snapshot after a confirmation |
 
 ## Learner journeys
 

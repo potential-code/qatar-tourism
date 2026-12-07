@@ -1,10 +1,12 @@
+import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, CircleCheck, Clock, ListChecks, Lock, Sparkles } from 'lucide-react'
+import { ArrowRight, CircleCheck, Clock, ListChecks, Lock, Sparkles, Wand2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SimulatedTag } from '@/components/layout/SimulatedTag'
 import { Reveal } from '@/components/motion/Reveal'
 import { Button } from '@/components/ui/button'
+import { recommendationQuery } from '@/features/ai-path/queries/ai-path.queries'
 import { tr } from '@/i18n/localised'
 import type { Journey, ProgrammeCode } from '../../types'
 import type { MenuItem } from '../../utils/courseMenu'
@@ -37,6 +39,10 @@ export function PathOverview({
   const done = required.filter((i) => i.state === 'completed').length
   const recommended = items.filter((i) => !i.required).length
   const resumeIsNext = next?.kind === 'course' && next.courseCode === journey.resume?.courseCode
+  const rec = useQuery(recommendationQuery(programme))
+  // Baseline taken but no path accepted yet: the menu shows the programme's starting path (brief
+  // §5 profile rules), so say so and offer the generator.
+  const notBuilt = Boolean(rec.data?.inputs.baseline) && rec.data?.accepted === false
 
   return (
     <article className="flex min-w-0 flex-col gap-6">
@@ -48,6 +54,22 @@ export function PathOverview({
           {t('learning.page.title')}
         </h1>
       </header>
+
+      {notBuilt ? (
+        <Reveal className="flex flex-col items-start gap-4 rounded-xl border border-dashed border-teal/40 bg-teal-mist/40 p-6 md:flex-row md:items-center md:justify-between">
+          <div className="flex max-w-xl flex-col gap-1">
+            <h2 className="font-display text-xl font-normal text-ink">
+              {t('learning.page.notBuiltTitle')}
+            </h2>
+            <p className="text-sm text-ink/80">{t('learning.page.notBuiltBody')}</p>
+          </div>
+          <Button asChild size="lg" className="shrink-0">
+            <Link to="/learner/learning/path" search={{ programme, build: true }}>
+              <Wand2 aria-hidden /> {t('aiPath.build')}
+            </Link>
+          </Button>
+        </Reveal>
+      ) : null}
 
       {next ? (
         <NextStep item={next} programme={programme} />

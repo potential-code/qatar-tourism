@@ -40,13 +40,26 @@ describe('demo reset', () => {
     expect(DB_VERSION).toBe(4)
   })
 
-  test('is 401 signed out and 403 for a learner or a trainer', async () => {
+  test('is 401 signed out; any signed-in user may reset (presenter aid)', async () => {
     actAs(db, null)
     await expect(resetDemoData()).rejects.toMatchObject({ status: 401 })
-    actAs(db, 'user-l0001')
-    await expect(resetDemoData()).rejects.toMatchObject({ status: 403 })
+    actAs(db, 'user-l0036')
+    expect((await resetDemoData()).signedOut).toBe(false)
+    expect(db.session?.userId).toBe('user-l0036')
     actAs(db, 'user-t01')
-    await expect(resetDemoData()).rejects.toMatchObject({ status: 403 })
+    expect((await resetDemoData()).signedOut).toBe(false)
+  })
+
+  test('signs out an account registered during the walkthrough', async () => {
+    db.users.push({
+      ...(db.users.find((u) => u.id === 'user-l0036') as DemoDb['users'][number]),
+      id: 'user-new',
+    })
+    actAs(db, 'user-new')
+    const result = await resetDemoData()
+    expect(result.signedOut).toBe(true)
+    expect(db.session).toBeNull()
+    expect(db.users.some((u) => u.id === 'user-new')).toBe(false)
   })
 
   test('restores the snapshot, keeps the admin signed in and audits the reset', async () => {
