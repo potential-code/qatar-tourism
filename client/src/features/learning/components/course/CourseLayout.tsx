@@ -1,4 +1,4 @@
-import { type ReactNode, useLayoutEffect, useMemo, useRef } from 'react'
+import { type ReactNode, useLayoutEffect, useMemo } from 'react'
 import type { Journey, ProgrammeCode } from '../../types'
 import { buildCourseMenu, findUnit, flattenMenu, type MenuItem } from '../../utils/courseMenu'
 import { CourseHeader } from './CourseHeader'
@@ -45,11 +45,10 @@ export function CourseLayout({
       ? undefined
       : (findUnit(items, currentId) ?? items.find((i) => i.id === currentId))
   const index = current ? items.indexOf(current) : -1
-  const bodyRef = useRef<HTMLDivElement>(null)
   // After Previous/Next or a menu click, land on the course body rather than the page top.
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs again whenever the open step changes within this layout
   useLayoutEffect(() => {
-    settleStepScroll(bodyRef.current)
+    settleStepScroll()
   }, [currentId])
   const unitCount = groups
     .filter((g) => !g.recommended)
@@ -66,7 +65,7 @@ export function CourseLayout({
         headingLevel={headingLevel}
       />
       <div
-        ref={bodyRef}
+        data-course-body=""
         className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[19rem_minmax(0,1fr)] xl:gap-8"
       >
         <CourseMenu
