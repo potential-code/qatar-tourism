@@ -8,6 +8,7 @@ import type { MenuItem } from '../../utils/courseMenu'
 import { minutesLabel } from '../../utils/format'
 import { itemLink } from '../../utils/itemLink'
 import { ItemIcon } from '../ItemIcon'
+import { markStepNavigation } from './stepScroll'
 import { useItemTypeLabel } from './useItemTypeLabel'
 
 const STATE_KEY = {
@@ -100,6 +101,8 @@ export function CourseMenuItem({
     <Link
       to={link.to as never}
       search={link.search as never}
+      resetScroll={false}
+      onClick={markStepNavigation}
       aria-current={current ? 'page' : undefined}
       className={cn(
         row,

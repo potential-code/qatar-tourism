@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import type { ProgrammeCode } from '../../types'
 import type { MenuItem } from '../../utils/courseMenu'
 import { itemLink } from '../../utils/itemLink'
+import { markStepNavigation } from './stepScroll'
 import { useItemTypeLabel } from './useItemTypeLabel'
 
 /** Previous and next steps along the course menu, plus the way back to the path. */
@@ -95,6 +96,8 @@ function StepLink({
     <Link
       to={link.to as never}
       search={link.search as never}
+      resetScroll={false}
+      onClick={markStepNavigation}
       className={cn(
         base,
         'hover:border-teal/40 hover:shadow-md focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none',

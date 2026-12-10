@@ -1,9 +1,10 @@
-import { type ReactNode, useMemo } from 'react'
+import { type ReactNode, useLayoutEffect, useMemo, useRef } from 'react'
 import type { Journey, ProgrammeCode } from '../../types'
 import { buildCourseMenu, findUnit, flattenMenu, type MenuItem } from '../../utils/courseMenu'
 import { CourseHeader } from './CourseHeader'
 import { CourseMenu, PATH_OVERVIEW_ID } from './CourseMenu'
 import { StepNavigation } from './StepNavigation'
+import { settleStepScroll } from './stepScroll'
 
 export type CourseLayoutMeta = {
   items: readonly MenuItem[]
@@ -44,6 +45,12 @@ export function CourseLayout({
       ? undefined
       : (findUnit(items, currentId) ?? items.find((i) => i.id === currentId))
   const index = current ? items.indexOf(current) : -1
+  const bodyRef = useRef<HTMLDivElement>(null)
+  // After Previous/Next or a menu click, land on the course body rather than the page top.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs again whenever the open step changes within this layout
+  useLayoutEffect(() => {
+    settleStepScroll(bodyRef.current)
+  }, [currentId])
   const unitCount = groups
     .filter((g) => !g.recommended)
     .flatMap((g) => g.items)
@@ -58,7 +65,10 @@ export function CourseLayout({
         actions={headerActions}
         headingLevel={headingLevel}
       />
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[19rem_minmax(0,1fr)] xl:gap-8">
+      <div
+        ref={bodyRef}
+        className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[19rem_minmax(0,1fr)] xl:gap-8"
+      >
         <CourseMenu
           groups={groups}
           programme={programme}
